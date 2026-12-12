@@ -652,10 +652,42 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,select,textarea,.steps textarea.in{font-size:max(16px,1em)}
 .finl{margin:-2px 0 14px;padding-left:18px;color:var(--mut)}.finl li{margin:4px 0}
 .sh input[type=file]{font-size:16px}
+.top button[data-a=help]{margin-left:auto;width:44px;padding:0;display:grid;place-items:center}
+.top button[data-a=help] svg{width:24px;height:24px}
+.help h3{font-size:17px;margin:16px 0 4px}.help p{margin:0;color:var(--mut)}
+
+/* ---------- UI v13: flacher, kompakter ---------- */
+/* Programm-Wähler: Textzeile mit ⌄ statt grauem Kasten */
+.progrow{display:inline-flex;width:auto;max-width:100%;align-items:center;gap:4px;margin:2px 0 10px;padding:4px 0;min-height:36px;background:none;border-radius:0}
+.progrow .grow{flex:0 1 auto;min-width:0}
+.progrow .pk{display:none}
+.progrow .pn{font-size:17px;font-weight:600;margin:0}
+.progrow .dn{width:16px;height:16px;opacity:.6}
+/* Segment: iOS-Höhe */
+.seg{padding:2px;border-radius:9px;margin:4px 0 14px}
+.seg button{min-height:32px;border-radius:7px;font-size:13px}
+.seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+/* Toast: höchstens zwei Zeilen */
+#toast{min-height:44px;padding:2px 2px 2px 16px;border-radius:14px;align-items:center}
+#toast span{font-size:15px;line-height:1.3;padding:0;margin:9px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#toast button{font-size:15px;min-height:40px;padding:0 12px;text-decoration:none}
+/* „?“ in der Kopfzeile wie das Zahnrad */
+.top button[data-a=help]{width:40px;height:40px;margin-left:auto;margin-right:2px;background:none;border-radius:50%}
+.top button[data-a=help] svg{width:24px;height:24px}
+.top button[data-a=help]:active{background:var(--fill)}
+/* Anleitung */
+.help h2{margin-bottom:12px}
+.help .hl{list-style:none;counter-reset:h;margin:0 0 14px;padding:0;background:var(--fill);border-radius:14px;overflow:hidden}
+.help .hl li{counter-increment:h;position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 16px 12px 52px}
+.help .hl li+li::after{content:'';position:absolute;left:52px;right:0;top:0;border-top:.5px solid var(--line)}
+.help .hl li::before{content:counter(h);position:absolute;left:16px;top:13px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:grid;place-items:center}
+.help b{font-size:16px;font-weight:600}
+.help span{font-size:15px;line-height:1.35;color:var(--mut)}
+.help .hn{display:flex;flex-direction:column;gap:2px;padding:4px 2px 10px}
 </style>
 </head>
 <body>
-<header class="top"><button id="prof" data-a="profiles">Profil</button><button data-a="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header class="top"><button id="prof" data-a="profiles">Profil</button><button data-a="help" aria-label="Anleitung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button><button data-a="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main id="app"><p class="mut">Lädt …</p></main>
 <div id="timer" hidden></div>
 <div id="toast" hidden></div>
@@ -1636,7 +1668,7 @@ Object.assign(act,{
     <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">Übernehmen</button><button class="btn2" data-a="xin">Zurück</button></div>`,{xr:r})},
   xapply:()=>{const r=sheetCtx?.xr;if(!r)return;const map=Object.create(null);sheetEl.querySelectorAll('[data-xmap]').forEach(el=>{if(el.value)map[el.dataset.xmap]=el.value});lsSet(ROOT+'.prex.'+meta.cur,JSON.stringify(items));const prev=clone(items);const out=xApply(r,map);persistNow();closeSheet();ui.plSeg='plan';
     if(ui.tab!=='plaene')location.hash='#plaene';else{ui.sub=null;render()}
-    toast(`Importiert in „${out.prog?out.prog.name:''}“: ${r.plans.length} ${r.plans.length===1?'Plan':'Pläne'}${out.created?`, ${out.created} ${out.created===1?'neue Übung':'neue Übungen'}`:''}${out.mapped?`, ${out.mapped} zugeordnet`:''}`,()=>{items=prev;persistNow();render()},null,6000)},
+    toast(`Importiert: ${r.plans.length} ${r.plans.length===1?'Plan':'Pläne'}${out.created?`, ${out.created} ${out.created===1?'neue Übung':'neue Übungen'}`:''}${out.mapped?`, ${out.mapped} zugeordnet`:''}`,()=>{items=prev;persistNow();render()},null,6000)},
   xout:()=>{closeSheet();const a=actProg(),P=progPlans(a);if(!P.length&&!all('blk').length){toast('Noch nichts zum Teilen');return}
     sheet(`<h2>Pläne teilen</h2><p class="small mut">Erzeugt einen Text ohne deine Trainings und Rekorde, nur Pläne, Blöcke und Übungen. Andere fügen ihn unter „Pläne importieren“ ein.</p>
     <div class="grp">${a?`<button class="gr" data-a="xdo" data-k="prog"><span class="grow">Programm „${esc(a.name)}“<span class="gs">${P.length} ${P.length===1?'Plan':'Pläne'}</span></span></button>`:''}${P.map(p=>`<button class="gr" data-a="xdo" data-k="plan" data-id="${esc(p.id)}"><span class="grow">Nur „${esc(p.name)}“</span></button>`).join('')}${all('blk').length?`<button class="gr" data-a="xdo" data-k="blk"><span class="grow">Alle Blöcke als Vorlagen<span class="gs">${all('blk').length}</span></span></button>`:''}</div>
@@ -1870,6 +1902,18 @@ Object.assign(act,{
   alrm:b=>{const e=items[sheetCtx&&sheetCtx.ex],v=b.dataset.v;if(!e||!e.aliases)return;e.aliases=e.aliases.filter(a=>a!==v);if(!e.aliases.length)delete e.aliases;put(e);const r=b.closest('.al');r&&r.remove();toast(`„${v}“ vergessen`,()=>{const x=items[e.id];if(!x)return;x.aliases=[...new Set([...(x.aliases||[]),v])].slice(-30);put(x)})},
   blkclean:()=>{const un=all('blk').filter(b=>!plansUsing(b.id).length).map(b=>b.id);if(!un.length)return;
     ask(un.length===1?'Nicht verwendeten Block löschen?':`${un.length} nicht verwendete Blöcke löschen?`,'Löschen',()=>{snapshotUndo(un,`${un.length} ${un.length===1?'Block':'Blöcke'} gelöscht`);un.forEach(del);closeSheet();render()},`${nameList(un)}. ${un.length===1?'Dieser Block steht':'Diese Blöcke stehen'} in keinem Plan. Übungen, Rekorde und vergangene Trainings bleiben erhalten.`)}
+});
+
+/* v13: short guide behind the "?" in the top bar */
+Object.assign(act,{
+  help:()=>sheet(`<div class="help"><h2>So funktioniert’s</h2>
+  <ol class="hl"><li><b>Programm</b><span>Dein Trainingssplit, z. B. Ober-/Unterkörper. Jeder Plan darin ist ein Trainingstag.</span></li>
+  <li><b>Blöcke</b><span>Ein Plan besteht aus Blöcken. Ein Block ist ein Bewegungsmuster mit Übungen zur Auswahl.</span></li>
+  <li><b>Training</b><span>Plan starten, pro Block eine Übung wählen, Sätze eintragen und mit ✓ abhaken. Grau steht dein letztes Mal.</span></li>
+  <li><b>Fortschritt</b><span>Rekorde und Verläufe entstehen automatisch.</span></li></ol>
+  <div class="hn"><b>Alten Plan übertragen</b><span>Pläne → „Pläne importieren“: KI-Vorlage kopieren, mit Fotos in ChatGPT, Claude oder Gemini einfügen, Antwort zurückkopieren.</span></div>
+  <div class="hn"><b>Deine Daten</b><span>Alles bleibt auf diesem Gerät. Sichere es ab und zu über das Zahnrad.</span></div></div>
+  <button class="btn2 big" style="margin-top:16px" data-a="close">Schließen</button>`)
 });
 
 loadProfile();route();tick();checkStale();
