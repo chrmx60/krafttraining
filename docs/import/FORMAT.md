@@ -51,6 +51,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 | Übung `name` | ja | max. 80 Zeichen. Gleiche Namen (ohne Groß-/Kleinschreibung) werden mit vorhandenen Übungen zusammengeführt. |
 | Übung `type` | nein | `weight` (Standard), `reps`, `assist`, `carry`, `time`. Unbekannte Arten werden zu `weight`, mit Hinweis. |
 | Übung `note` | nein | dauerhafte Übungsnotiz, max. 300 Zeichen. Überschreibt keine vorhandene Notiz. |
+| Übung `muscle` | nein | Muskelgruppe (Hauptmuskel): `brust`, `ruecken`, `schultern`, `bizeps`, `trizeps`, `unterarme`, `bauch`, `quads`, `hams`, `gesaess`, `adduktoren`, `waden`, `ganzkoerper`, `ausdauer`. Gilt nur für neu angelegte Übungen; unbekannte Werte werden mit Hinweis ignoriert. |
 | Übung `warmup`/`sets`/`reps`/`adaptive` | nein | eigene Sätze für diese Übung im Block |
 
 ## Verhalten beim Import
@@ -76,3 +77,6 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 ## KI-Vorlage
 
 Der Text steht in `KI-Vorlage.txt` und ist identisch mit dem, was die App über „KI-Vorlage kopieren“ in die Zwischenablage legt.
+
+## Muskelgruppen per KI (v11)
+In der App unter Übungen → „Muskelgruppen zuordnen“ → „Liste für eine KI kopieren“. Antwortformat: `{ "format": "krafttracker-muskelgruppen", "version": 1, "exercises": [ { "name": "Bankdrücken", "group": "brust" } ] }`. Die Antwort füllt nur die Auswahlfelder vor; gespeichert wird erst mit „Übernehmen“.
