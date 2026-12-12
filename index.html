@@ -242,6 +242,63 @@ label.cb{-webkit-user-select:none;user-select:none}
 .prm .medal{width:18px;height:18px}
 .prm b{font-size:13px;font-weight:600}
 .hs .prm{margin:0 2px 0 0;vertical-align:-3px}
+
+/* ---------- UI-Feinschliff v3: Abstände, Raster, Ausrichtung ---------- */
+h1{margin-bottom:8px}
+/* Unterseiten: Zurück sitzt in der Kopfzeile statt über dem Titel */
+.bk{display:none}
+body.sub .bk{display:inline-flex;align-items:center;gap:2px;position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 6px);left:4px;min-height:44px;padding:0 10px 0 6px;font-size:17px;color:var(--ink)}
+body.sub .bk svg{width:22px;height:22px}
+body.sub #prof{visibility:hidden}
+/* Trainingskopf */
+.sbar{margin-bottom:6px}
+.sbh{display:flex;align-items:flex-start;gap:12px}
+.sbh h1{flex:1;margin:0}
+.sbh .btn{flex:none;min-height:40px;padding:0 18px;font-size:15px;margin-top:2px}
+.sbs{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;min-height:44px}
+.tbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 11px;font-size:15px}
+.tbtn svg{width:18px;height:18px}
+/* Übungskopf: Aktionen auf Höhe des Titels */
+.ih{align-items:flex-end;gap:4px}
+.mv{margin-bottom:-6px}
+.mv .link{min-width:40px;min-height:44px;font-size:18px;color:var(--mut);text-align:center}
+.mv .link[data-a=unpick]{font-size:15px;color:var(--ink);padding:8px 0 8px 10px}
+.meta{margin:6px 0 10px}
+/* Satzraster: Wdh./kg breiter, Notiz schmaler */
+.set{grid-template-columns:28px minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.25fr) 44px;gap:6px}
+.set.reps{grid-template-columns:28px minmax(0,1fr) minmax(0,2.4fr) 44px}
+.set.head span:first-child{letter-spacing:0;white-space:nowrap;overflow:visible}
+.set.head{margin-bottom:-1px}
+/* Haken = Hauptaktion: sichtbares Häkchen, kräftigerer Rand */
+.chk{color:var(--faint);border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.chk svg{width:18px;height:18px}
+.done .chk svg{width:20px;height:20px}
+/* Satz hinzufügen: gleichwertige kleine Kapseln */
+.addrow{gap:6px;flex-wrap:nowrap;margin-top:10px}
+.addrow button,.addrow button:last-child{flex:1 1 auto;background:var(--fill);color:var(--ink);border-radius:999px;min-height:38px;padding:0 8px;font-size:14px;font-weight:500;white-space:nowrap}
+/* Block ohne Übung: Entfernen links bündig unter der Liste */
+.opts+.row{justify-content:flex-start!important}
+.opts+.row .link{padding-left:0;font-size:15px}
+.opt{min-height:52px}
+/* Training-Detail: Knöpfe gleich breit */
+.row:has(>[data-a=editsess])>button{flex:1}
+/* Plan-Editor: jeder Block als gruppierte Fläche */
+section.card[data-g]{border:0;background:var(--fill);border-radius:18px;padding:8px 16px 10px;margin-top:14px}
+section.card[data-g]>.row:first-child{min-height:44px}
+section.card[data-g]>.row:first-child .link{color:var(--mut);min-width:36px;text-align:center}
+section.card[data-g] .in,section.card[data-g] .chip{background:var(--bg)}
+section.card[data-g] .lb{margin-top:10px}
+section.card[data-g] .grid4{gap:0 12px}
+section.card[data-g] label.cb{margin-top:6px}
+section.card[data-g] [data-a=gsave]{padding-left:0}
+#pname+section.card[data-g]{margin-top:20px}
+h1+.mut{margin-bottom:14px}
+/* Listen und Statistik */
+.card{padding:16px 0 14px}
+.bars .tr{height:6px;border-radius:3px}
+.bars .br{margin:9px 0}
+.tile{padding:12px 0 14px}
+.hist .row .small{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -375,7 +432,7 @@ function seed(){
 }
 
 /* ---------- views ---------- */
-const head=(t,back)=>`<div class="row" style="margin-bottom:12px">${back?`<button class="link" data-a="back" style="padding-left:0">‹ Zurück</button>`:''}</div><h1>${t}</h1>`;
+const head=(t,back)=>`${back?`<button class="link bk" data-a="back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Zurück</button>`:''}<h1>${t}</h1>`;
 function view(){
   const {tab,sub}=ui;
   if(sub==='plan')return vPlanEdit(items[ui.id]);
@@ -404,8 +461,8 @@ function sessLi(s){const n=s.items.reduce((a,i)=>a+(i.sets[i.pick]||[]).filter(i
 
 function vSession(s){
   const editing=!!s.end;
-  return`<div class="sbar"><div><h1>${esc(s.name)}</h1><div class="small mut">${editing?'Training bearbeiten · '+dstr(s.start):`Läuft seit <b id="elapsed">${dur((Date.now()-s.start)/1000)}</b>`}</div></div>
-  <div class="row">${editing?'':`<button class="btn2" data-a="timer">Pause</button>`}<button class="btn" data-a="${editing?'editdone':'finish'}">${editing?'Fertig':'Beenden'}</button></div></div>
+  return`<div class="sbar"><div class="sbh"><h1>${esc(s.name)}</h1><button class="btn" data-a="${editing?'editdone':'finish'}">${editing?'Fertig':'Beenden'}</button></div>
+  <div class="sbs"><span class="small mut">${editing?'Training bearbeiten · '+dstr(s.start):`Läuft seit <b id="elapsed">${dur((Date.now()-s.start)/1000)}</b>`}</span>${editing?'':`<button class="btn2 tbtn" data-a="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5"/></svg>Pause</button>`}</div></div>
   ${s.items.map((it,i)=>vItem(s,it,i)).join('')}
   <div class="list" style="margin-top:14px"><button class="btn2" data-a="additem">+ Übung hinzufügen</button>${editing?'':'<button class="btn2 danger" data-a="discard">Training verwerfen</button>'}</div>`;
 }
@@ -552,7 +609,8 @@ function drawChart(){
   const ys=pts.map(q=>q.y);let y0=Math.min(...ys),y1=Math.max(...ys);if(y0===y1){y0-=1;y1+=1}const pad=(y1-y0)*.12;y0-=pad;y1+=pad;
   const x0=pts[0].x,x1=pts[pts.length-1].x||x0+1;
   const X=x=>p.l+(x1===x0?0.5:(x-x0)/(x1-x0))*(W-p.l-p.r),Y=y=>p.t+(1-(y-y0)/(y1-y0))*(H-p.t-p.b);
-  let g='';for(let k=0;k<=3;k++){const v=y0+(y1-y0)*k/3,yy=Y(v);g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${p.l-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fmt(v)}</text>`}
+  const st0=(y1-y0)/3,mag=10**Math.floor(Math.log10(st0)),stp=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=st0)||10*mag;
+  let g='';for(let v=Math.ceil(y0/stp)*stp;v<=y1+1e-9;v+=stp){const yy=Y(v);g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${p.l-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fmt(v)}</text>`}
   const d=pts.map((q,k)=>(k?'L':'M')+X(q.x).toFixed(1)+' '+Y(q.y).toFixed(1)).join(' ');
   const showDots=pts.length<=40;
   svg.innerHTML=`${g}<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>${showDots?pts.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="3" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"><title>${dshort(q.x)}: ${fmt(q.y)} ${chartUnit}</title></circle>`).join(''):''}
@@ -565,6 +623,7 @@ let lastViewKey='';
 function render(){
   const key=ui.tab+ui.sub+ui.id+ui.editing;
   app.innerHTML=view();
+  document.body.classList.toggle('sub',!!ui.sub);
   if(key!==lastViewKey){scrollTo(0,0);lastViewKey=key}
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===ui.tab));
   $('#prof').textContent=meta.profiles.find(p=>p.id===meta.cur)?.name||'Profil';
