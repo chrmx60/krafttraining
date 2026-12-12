@@ -487,6 +487,40 @@ details.blks[open] summary h2::after{content:' ⌄'}
 .card>.row:first-child{flex-wrap:nowrap}
 .card>.row:first-child .blc{min-width:0;flex:0 1 auto}
 .card>.row:first-child .blc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- UI v7: Übungswahl im Fokus, ruhige Übungsliste ---------- */
+.pkg{background:var(--fill);border-radius:14px;overflow:hidden;margin:10px 0 2px}
+.pko{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;border:0;background:none;text-align:left;font-size:17px;font-weight:500;color:var(--ink)}
+.pko+.pko::before{content:'';position:absolute;left:50px;right:0;top:0;border-top:.5px solid var(--line)}
+.pko .grow{flex:1;min-width:0}
+.pko .rd{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;font-style:normal}
+.pko.lp .rd{border-color:var(--ink)}
+.pko .pks{font-size:13px;color:var(--mut);font-weight:400}
+.pko.lp .pks{color:var(--ink);font-weight:600}
+.pko.add{color:var(--mut);font-weight:400}
+.pko .rd.pl{border:0;font-size:22px;line-height:1;color:var(--mut)}
+.pko:active{background:var(--fill2)}
+.exsw{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;min-height:32px}
+.exsw .dn{width:20px;height:20px;flex:none;opacity:.55}
+.exsw:active{opacity:.45}
+.exn{font-size:13px;color:var(--mut);margin-top:1px}
+.gr .gs{display:block;font-size:13px;color:var(--mut);margin-top:1px}
+.exl{background:var(--bg);border-radius:12px;overflow:hidden;margin:6px 0 0}
+.exr{position:relative;display:flex;align-items:center}
+.exr+.exr::before,.exl .exadd::before{content:'';position:absolute;left:14px;right:0;top:0;border-top:.5px solid var(--line)}
+.exr .cn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;padding:10px 4px 10px 14px;min-height:56px;justify-content:center;text-align:left;color:var(--ink)}
+.exr .cn .t{font-size:16px;font-weight:500}
+.exr .cn .s{font-size:13px;color:var(--mut);margin-top:1px}
+.exr .rm{flex:none;width:44px;height:44px;margin-right:4px;border:0;background:none;color:var(--faint);display:grid;place-items:center;border-radius:50%}
+.exr .rm svg{width:18px;height:18px}
+.exr .cn:active,.exadd:active{opacity:.45}
+.exadd{position:relative;display:block;width:100%;min-height:50px;border:0;background:none;text-align:left;padding:0 14px;font-size:16px;color:var(--ink);font-weight:500}
+.exh{margin:6px 2px 0}
+.ih:not(:has(small)){align-items:center}
+.blc b{color:var(--ink);font-size:17px}
+.blc{flex:1 1 auto!important}
+.gdl{display:block;width:100%;margin-top:14px;min-height:44px;border:0;border-top:.5px solid var(--line);background:none;color:var(--mut);font-size:15px;padding-top:6px}
+.gdl:active{opacity:.45}
 </style>
 </head>
 <body>
@@ -744,10 +778,10 @@ function vSession(s){
 }
 function vItem(s,it,i){
   const p=it.pick;
-  let h=`<section class="card" data-i="${i}"><div class="ih"><div><small>${esc(it.name)}</small><h3>${p?`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`:'Übung wählen'}</h3></div><button class="more" data-a="imenu" aria-label="Optionen für diesen Block"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
+  let h=`<section class="card" data-i="${i}"><div class="ih"><div>${p?`<small>${esc(it.name)}</small>`:''}<h3>${p?(it.opts.length>1?`<button class="exsw" data-a="swapm" aria-label="Übung wechseln, gewählt: ${esc(exName(p))}">${esc(exName(p))}<svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`):esc(it.name)}</h3>${p&&it.opts.length>1?`<div class="exn">${it.opts.length} Übungen zur Auswahl</div>`:''}</div><button class="more" data-a="imenu" aria-label="Optionen für diesen Block"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
   if(!p){
     const lastPick=all('sess').filter(x=>x.end&&x.id!==s.id).sort((a,b)=>b.start-a.start).flatMap(x=>x.items).find(x=>x.gid&&x.gid===it.gid)?.pick;
-    h+=`<div class="opts">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="opt" data-a="pick" data-id="${esc(id)}">${esc(exName(id))}<span>${id===lastPick?'zuletzt gewählt':l?'zuletzt '+dshort(l.s.start):''}</span></button>`}).join('')}<button class="opt add" data-a="addopt">+ Andere Übung</button></div></section>`;
+    h+=`<div class="pkg">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="pko${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${esc(exName(id))}</span><span class="pks">${id===lastPick?'Zuletzt':l?dshort(l.s.start):''}</span></button>`}).join('')}<button class="pko add" data-a="addopt"><i class="rd pl">+</i><span class="grow">Andere Übung</span></button></div></section>`;
     return h;
   }
   const type=exType(p),sets=it.sets[p]||[],last=lastOf(p,s.id);
@@ -818,10 +852,10 @@ function vPlanEdit(p){
   if(!p)return head('Nicht gefunden',1);
   const rests=[45,60,75,90,120,150,180,240,300];
   return`${head('Plan bearbeiten',1)}<label class="lb" for="pname">Name</label><input class="in" id="pname" data-f="pname" value="${esc(p.name)}" placeholder="Name des Plans"><div class="hlb">Blöcke${p.groups.length>1?' · antippen zum Bearbeiten':''}</div><div class="blist">
-  ${p.groups.map((r,gi)=>{const g=B(r),also=plansUsing(r.bid).filter(x=>x.id!==p.id);if(ui.openG!==gi)return`<div class="bl" data-g="${gi}"><button class="blh" data-a="gopen"><div class="grow"><div class="t">${esc(g.name)||'Neuer Block'}</div><div class="s">${g.warm?g.warm+' Aufw. · ':''}${g.work??3} × ${esc(g.reps||'?')} · ${mmss(g.rest||settings().rest)}${g.adapt?' · adaptiv':''}${g.ex.length?' · '+esc(exName(g.ex[0]))+(g.ex.length>1?' +'+(g.ex.length-1):''):' · keine Übung'}${also.length?' · verknüpft':''}</div></div><span class="chev">›</span></button></div>`;return`<section class="card" data-g="${gi}"><div class="row"><button class="link blc" data-a="gopen" aria-label="Block zuklappen"><b>${esc(g.name)||'Neuer Block'}</b><span class="chev">⌃</span></button><span class="sp"></span>${gi>0?'<button class="link" data-a="gup" aria-label="Nach oben">↑</button>':''}${gi<p.groups.length-1?'<button class="link" data-a="gdown" aria-label="Nach unten">↓</button>':''}<button class="link" data-a="gdel">Löschen</button></div>
+  ${p.groups.map((r,gi)=>{const g=B(r),also=plansUsing(r.bid).filter(x=>x.id!==p.id);if(ui.openG!==gi)return`<div class="bl" data-g="${gi}"><button class="blh" data-a="gopen"><div class="grow"><div class="t">${esc(g.name)||'Neuer Block'}</div><div class="s">${g.warm?g.warm+' Aufw. · ':''}${g.work??3} × ${esc(g.reps||'?')} · ${mmss(g.rest||settings().rest)}${g.adapt?' · adaptiv':''}${g.ex.length?' · '+esc(exName(g.ex[0]))+(g.ex.length>1?' +'+(g.ex.length-1):''):' · keine Übung'}${also.length?' · verknüpft':''}</div></div><span class="chev">›</span></button></div>`;return`<section class="card" data-g="${gi}"><div class="row"><button class="link blc" data-a="gopen" aria-label="Block zuklappen"><b>${esc(g.name)||'Neuer Block'}</b><span class="chev">⌃</span></button><span class="sp"></span>${gi>0?'<button class="link" data-a="gup" aria-label="Nach oben">↑</button>':''}${gi<p.groups.length-1?'<button class="link" data-a="gdown" aria-label="Nach unten">↓</button>':''}</div>
   <label class="lb">Bewegungsmuster</label><input class="in" data-f="gname" value="${esc(g.name)}" placeholder="z. B. Horizontales Drücken">
-  <label class="lb">Übungen zur Auswahl · antippen für eigene Sätze</label><div class="chips">${g.ex.map((id,ei)=>`<span class="chip"><button class="cn" data-a="gexcfg" data-id="${esc(id)}" aria-label="Sätze für ${esc(exName(id))} einstellen">${esc(exName(id))}${g.cfg&&g.cfg[id]?`<small>${cfgSum(g,id)}</small>`:''}</button><button data-a="grmex" data-e="${ei}" aria-label="Entfernen">✕</button></span>`).join('')}<button class="btn2" data-a="gaddex">+ Übung</button></div>
-  <div class="grid4"><div><label class="lb">Aufwärmsätze</label><input class="in" data-f="gwarm" inputmode="numeric" value="${g.warm??0}"></div><div><label class="lb">Arbeitssätze</label><input class="in" data-f="gwork" inputmode="numeric" value="${g.work??3}"></div><div><label class="lb">Ziel-Wdh.</label><input class="in" data-f="greps" value="${esc(g.reps||'')}" placeholder="8–12"></div><div><label class="lb">Pause</label><select class="in" data-f="grest">${rests.map(r=>`<option value="${r}" ${r==g.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select></div></div><label class="cb"><input type="checkbox" data-f="gad" ${g.adapt?'checked':''}> Letzter Arbeitssatz adaptiv (Standard für alle Übungen im Block)</label><div class="small mut lnk">${also.length?`Verknüpft, Änderungen gelten auch in: ${also.map(x=>esc(x.name)).join(', ')} <button class="link small" data-a="gunlink">Nur hier ändern</button>`:'Automatisch als Vorlage gespeichert'}</div></section>`}).join('')}</div>
+  <label class="lb">Übungen zur Auswahl</label><div class="exl">${g.ex.map((id,ei)=>`<div class="exr"><button class="cn" data-a="gexcfg" data-id="${esc(id)}" aria-label="Sätze für ${esc(exName(id))} einstellen"><span class="t">${esc(exName(id))}</span><span class="s">${g.cfg&&g.cfg[id]?'Eigene Sätze: '+cfgSum(g,id):'Sätze wie im Block'}</span></button><button class="rm" data-a="grmex" data-e="${ei}" aria-label="${esc(exName(id))} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`).join('')}<button class="exadd" data-a="gaddex">+ Übung hinzufügen</button></div><p class="small mut exh">Übung antippen, um ihr eigene Sätze zu geben.</p>
+  <div class="grid4"><div><label class="lb">Aufwärmsätze</label><input class="in" data-f="gwarm" inputmode="numeric" value="${g.warm??0}"></div><div><label class="lb">Arbeitssätze</label><input class="in" data-f="gwork" inputmode="numeric" value="${g.work??3}"></div><div><label class="lb">Ziel-Wdh.</label><input class="in" data-f="greps" value="${esc(g.reps||'')}" placeholder="8–12"></div><div><label class="lb">Pause</label><select class="in" data-f="grest">${rests.map(r=>`<option value="${r}" ${r==g.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select></div></div><label class="cb"><input type="checkbox" data-f="gad" ${g.adapt?'checked':''}> Letzter Arbeitssatz adaptiv (Standard für alle Übungen im Block)</label><div class="small mut lnk">${also.length?`Verknüpft, Änderungen gelten auch in: ${also.map(x=>esc(x.name)).join(', ')} <button class="link small" data-a="gunlink">Nur hier ändern</button>`:'Automatisch als Vorlage gespeichert'}</div><button class="gdl" data-a="gdel">Block aus Plan entfernen</button></section>`}).join('')}</div>
   <div class="list" style="margin-top:12px"><button class="btn2" data-a="gadd">+ Block hinzufügen</button><button class="btn2 danger" data-a="delplan">Plan löschen</button></div>`;
 }
 function exListHtml(q){
@@ -1007,7 +1041,7 @@ function newSession(name,planId,groups){
   const prevS=all('sess').filter(x=>x.end).sort((a,b)=>b.start-a.start);
   const lastPick=g=>{for(const x of prevS){const it=x.items.find(i=>i.gid&&i.gid===g.id);if(it&&it.pick)return it.pick}return null};
   const s={id:uid('se'),kind:'sess',plan:planId||null,name,start:Date.now(),end:null,items:groups.map(g=>{const opts=g.ex.filter(id=>items[id]&&!items[id].arch);const it={gid:g.id,name:g.name,opts,pick:null,rest:g.rest||settings().rest,warm:g.warm,work:g.work,reps:g.reps,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined,sets:{}};
-    const lp=opts.length===1?opts[0]:(lastPick(g)||opts[0]);if(lp&&opts.includes(lp)){it.pick=lp;makeSets(it,lp)}return it})};
+    const lp=opts.length===1?opts[0]:null;if(lp&&opts.includes(lp)){it.pick=lp;makeSets(it,lp)}return it})};
   put(s);ui.tab='training';ui.sub=null;history.replaceState(null,'','#training');render();
 }
 function planOf(b){const p=items[ui.id];const ge=b.closest('[data-g]');const r=ge?p.groups[+ge.dataset.g]:null;return{p,gi:ge?+ge.dataset.g:null,r,g:B(r)}}
@@ -1185,9 +1219,13 @@ Object.assign(act,{
 function actOn(i,op,id){const sec=app.querySelector(`section[data-i="${i}"]`);if(!sec)return;const f=document.createElement('button');if(id)f.dataset.id=id;sec.appendChild(f);try{act[op](f,{preventDefault(){}})}finally{f.remove()}}
 Object.assign(act,{
   imenu:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick,n=s.items.length,O=[];
-    if(p&&it.opts.length>1)O.push(['unpick','Übung tauschen']);if(p)O.push(['exeditid','Übung bearbeiten']);
+    if(p&&it.opts.length>1)O.push(['swapm','Übung wechseln']);if(p)O.push(['exinfo','Verlauf und Rekorde']);if(p)O.push(['exeditid','Übung bearbeiten']);
     if(i>0)O.push(['iup','Nach oben']);if(i<n-1)O.push(['idown','Nach unten']);
     sheet(`<h2>${esc(p?exName(p):it.name)}</h2>${O.length?`<div class="grp">${O.map(([k,l])=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span></button>`).join('')}</div>`:''}<div class="grp"><button class="gr dz" data-a="iop" data-op="rmitem"><span class="grow">Block entfernen</span></button></div><button class="btn2 big" data-a="close">Abbrechen</button>`,{mi:i,mp:p})},
+  swapm:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick;
+    sheet(`<h2>${esc(it.name)}</h2><p class="small mut" style="margin:-4px 0 12px">Eingetragene Sätze bleiben beim Wechseln gespeichert.</p><div class="grp">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow">${esc(exName(id))}${l?`<span class="gs">zuletzt ${dshort(l.s.start)}</span>`:''}</span><span class="ck">✓</span></button>`}).join('')}<button class="gr" data-a="swpick" data-id=""><span class="grow mut">+ Andere Übung</span></button></div>${p?`<div class="grp"><button class="gr" data-a="swinfo"><span class="grow">Verlauf und Rekorde: ${esc(exName(p))}</span><span class="chev">›</span></button></div>`:''}<button class="btn2 big" data-a="close">Abbrechen</button>`,{mi:i,mp:p})},
+  swpick:b=>{const c=sheetCtx||{},id=b.dataset.id;closeSheet();if(!id)return actOn(c.mi,'addopt');if(id!==c.mp)actOn(c.mi,'pick',id)},
+  swinfo:b=>{const c=sheetCtx||{};closeSheet();openSub('ex',c.mp)},
   iop:b=>{const c=sheetCtx||{},op=b.dataset.op;closeSheet();actOn(c.mi,op,c.mp)},
   smenu:()=>{const s=cur();if(!s)return;const ed=!!s.end;sheet(`<h2>${esc(s.name)}</h2><div class="grp">${ed?'':'<button class="gr" data-a="sop" data-op="timer"><span class="grow">Satzpause starten</span></button>'}<button class="gr" data-a="sop" data-op="additem"><span class="grow">Übung hinzufügen</span></button></div>${ed?'':'<div class="grp"><button class="gr dz" data-a="sop" data-op="discard"><span class="grow">Training verwerfen</span></button></div>'}<button class="btn2 big" data-a="close">Abbrechen</button>`)},
   sop:b=>{const op=b.dataset.op;closeSheet();act[op](b)},
