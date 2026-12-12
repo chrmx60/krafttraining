@@ -1,0 +1,74 @@
+# Austauschformat „krafttracker-plaene“, Version 1
+
+Mit diesem Format lassen sich Programme, Pläne und Blöcke in die App laden und teilen. Trainingsdaten, Rekorde und Notizen zu Sätzen sind nie enthalten.
+
+## So bekommen Freunde ihre Pläne in die App
+
+1. In der App: Pläne → „Pläne importieren“ → „KI-Vorlage kopieren“.
+2. Die Vorlage in eine KI (ChatGPT, Claude, Gemini …) einfügen und Screenshots oder Text des alten Plans anhängen.
+3. Die Antwort der KI komplett kopieren und in der App unter „Pläne importieren“ einfügen.
+4. „Prüfen“ zeigt eine Vorschau mit Fehlern und Hinweisen. „Übernehmen“ legt alles an. Das lässt sich direkt danach rückgängig machen.
+
+Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder einen Text im selben Format.
+
+## Aufbau
+
+```json
+{
+  "format": "krafttracker-plaene",
+  "version": 1,
+  "program": { "name": "Push Pull Beine" },
+  "plans": [
+    {
+      "name": "Push A",
+      "blocks": [
+        {
+          "name": "Horizontales Drücken",
+          "exercises": ["Bankdrücken", { "name": "Brustpresse", "sets": 4, "reps": "10–15" }],
+          "warmup": 1, "sets": 3, "reps": "8–12", "rest": 120, "adaptive": false
+        }
+      ]
+    }
+  ],
+  "blocks": []
+}
+```
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `format` | ja | immer `"krafttracker-plaene"` |
+| `version` | ja | immer `1` |
+| `program.name` | nein | Wenn vorhanden, entsteht ein neues Programm, das aktiv wird. Ohne `program` landen die Pläne im aktiven Programm. |
+| `plans[]` | `plans` oder `blocks` | Trainingstage, max. 50. `name` (Pflicht), `blocks[]` (Pflicht, max. 40) |
+| `blocks[]` (oben) | `plans` oder `blocks` | einzelne Blöcke als Vorlagen, ohne Plan, max. 200 |
+| Block `name` | ja | Bewegungsmuster, max. 80 Zeichen |
+| Block `exercises[]` | ja | 1–30 Übungen, als Text oder Objekt. Mehrere Übungen bedeuten Alternativen. |
+| Block `warmup` | nein | Aufwärmsätze 0–10, Standard 0 |
+| Block `sets` | nein | Arbeitssätze 0–20, Standard 3 |
+| Block `reps` | nein | Ziel-Wdh. als Text, z. B. `"8–12"` (Bindestrich wird zu Halbgeviertstrich) |
+| Block `rest` | nein | Pause in Sekunden 0–900, Standard aus den Einstellungen |
+| Block `adaptive` | nein | letzter Arbeitssatz adaptiv (eGym) |
+| Übung `name` | ja | max. 80 Zeichen. Gleiche Namen (ohne Groß-/Kleinschreibung) werden mit vorhandenen Übungen zusammengeführt. |
+| Übung `type` | nein | `weight` (Standard), `reps`, `assist`, `carry`, `time`. Unbekannte Arten werden zu `weight`, mit Hinweis. |
+| Übung `note` | nein | dauerhafte Übungsnotiz, max. 300 Zeichen. Überschreibt keine vorhandene Notiz. |
+| Übung `warmup`/`sets`/`reps`/`adaptive` | nein | eigene Sätze für diese Übung im Block |
+
+## Verhalten beim Import
+
+- Es wird nie etwas überschrieben oder gelöscht. Alles kommt neu dazu.
+- Vorhandene Übungen werden über den Namen wiederverwendet. Eine archivierte Übung wird dabei wiederhergestellt. Die Art einer vorhandenen Übung bleibt unverändert.
+- Ein Block, der inhaltlich genau einem vorhandenen Block entspricht, wird verknüpft statt doppelt angelegt.
+- Gleichnamige Pläne oder Programme bekommen „(2)“, „(3)“ … angehängt.
+- Vor dem Übernehmen wird der komplette Stand gesichert (Zahnrad → „Stand vor dem letzten Plan-Import wiederherstellen“, getrennt von der Sicherung beim Backup-Laden). Direkt danach gibt es außerdem „Rückgängig“.
+- Vorhandene Übungen mit anderer Art und archivierte Übungen werden in der Vorschau als Hinweis genannt.
+- Alle Namen werden als Text behandelt, HTML wird nie ausgeführt.
+- Der Text darf Codeblöcke oder Erklärungen der KI enthalten. Ausgewertet wird das erste `{` bis zur letzten `}`.
+- Ein vollständiges App-Backup wird erkannt und abgelehnt, mit Verweis auf „Backup laden“.
+
+## Versionierung
+
+`version` steigt nur bei inkompatiblen Änderungen. Neue optionale Felder kommen ohne Versionswechsel dazu und werden von älteren App-Ständen ignoriert.
+
+## KI-Vorlage
+
+Der Text steht in `KI-Vorlage.txt` und ist identisch mit dem, was die App über „KI-Vorlage kopieren“ in die Zwischenablage legt.
