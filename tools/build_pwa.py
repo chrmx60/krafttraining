@@ -43,7 +43,14 @@ self.addEventListener('fetch',e=>{{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
   if(u.origin!==location.origin){{e.respondWith(caches.open(C).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{{if(n.ok||n.type==='opaque')c.put(e.request,n.clone());return n}}))));return}}
-  e.respondWith(fetch(e.request).then(n=>{{const cp=n.clone();caches.open(C).then(c=>c.put(e.request,cp));return n}}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
+  /* network first, but after 2.5 s fall back to the cache so a weak gym signal never blocks the start */
+  e.respondWith(new Promise(res=>{{
+    let done=false;const fin=r=>{{if(!done&&r){{done=true;res(r)}}}};
+    const fromCache=()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('index.html'):undefined));
+    const tm=setTimeout(()=>fromCache().then(fin),2500);
+    fetch(e.request).then(n=>{{clearTimeout(tm);if(n.ok){{const cp=n.clone();caches.open(C).then(c=>c.put(e.request,cp))}}fin(n)}})
+      .catch(()=>{{clearTimeout(tm);fromCache().then(r=>{{if(r)fin(r);else if(!done){{done=true;res(Response.error())}}}})}});
+  }}));
 }});
 '''
 open(os.path.join(out,'sw.js'),'w').write(sw)
