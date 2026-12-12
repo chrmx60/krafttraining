@@ -341,6 +341,36 @@ h1+.mut{margin-bottom:14px}
 .lnk{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:10px;font-size:13px;line-height:1.4}
 .lnk .link{padding:0;min-height:32px;font-size:13px;font-weight:600;color:var(--ink)}
 .sh .li .lb2{flex:1;text-align:left;background:none;border:0;padding:0;min-height:44px;font-size:17px}
+
+/* ---------- UI v5: adaptiver Satz, kompakte Startseite, Anpassen ---------- */
+.set.ad{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px 44px;row-gap:6px;padding-bottom:0}
+.set.ad .adl{writing-mode:horizontal-tb;transform:none;font-size:9px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--faint);align-self:start;justify-self:center;margin-top:-2px}
+.set.ad .f .lv{font-size:10.5px}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hrow h1{margin-bottom:8px}
+.hrow .link{font-size:15px;color:var(--mut);padding-right:0}
+.plist{background:var(--fill);border-radius:18px;margin-top:8px;overflow:hidden}
+.prow{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;min-height:68px;position:relative}
+.prow+.prow::before{content:'';position:absolute;left:16px;right:0;top:0;border-top:.5px solid var(--line)}
+.prow .t{font-size:17px;font-weight:600;letter-spacing:-.2px;line-height:1.25}
+.prow .s{font-size:13px;color:var(--mut);margin-top:1px}
+.prow .pgs{font-size:13px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .nx{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.prow .play,.play{flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.play svg{width:18px;height:18px;margin:0}
+.play:active{transform:scale(.94);opacity:.8}
+.hfree{margin-top:10px}
+.prow .grow,.hcr .grow{flex:1;min-width:0}
+.hlb{font-size:13px;color:var(--mut);margin:16px 0 6px 4px}
+.hcfg{background:var(--fill);border-radius:14px;overflow:hidden;margin-bottom:6px}
+.hcr{display:flex;align-items:center;gap:4px;width:100%;min-height:50px;padding:0 8px 0 16px;border:0;background:none;text-align:left;font-size:17px;position:relative}
+.hcr+.hcr::before{content:'';position:absolute;left:16px;right:0;top:0;border-top:.5px solid var(--line)}
+.hcr .link{min-width:44px;font-size:18px;color:var(--ink);text-align:center}
+.hcr .link:disabled{opacity:.25}
+.sw{flex:none;width:51px;height:31px;border-radius:999px;background:var(--fill2);position:relative;transition:background-color .2s;margin-right:4px}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.tg[aria-checked=true] .sw{background:var(--ink)}
+.tg[aria-checked=true] .sw::after{transform:translateX(20px);background:var(--bg)}
 </style>
 </head>
 <body>
@@ -433,6 +463,8 @@ addEventListener('pagehide',persistNow);document.addEventListener('visibilitycha
 const all=k=>Object.values(items).filter(o=>o.kind===k);
 const put=o=>{o.upd=Date.now();items[o.id]=o;persist()};
 const del=id=>{delete items[id];persist()};
+const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
+const homeOpt=k=>settings().home?.[k]!==false;
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -559,17 +591,18 @@ function view(){
   return vProgress();
 }
 function vHome(){
-  const plans=all('plan').sort((a,b)=>(a.created||0)-(b.created||0));
+  const plans=all('plan').sort(planSort);
   const sess=all('sess').filter(s=>s.end).sort((a,b)=>b.start-a.start);
   if(!plans.length&&!all('ex').length)return`<div class="empty"><h1>Los geht’s</h1><p class="mut">Lege einen Trainingsplan an. Jeder Plan besteht aus Blöcken für ein Bewegungsmuster, zum Beispiel „Horizontales Drücken“ mit Bankdrücken, Kurzhantel-Bankdrücken und Brustpresse. Im Training wählst du dann eine davon.</p><div class="list"><button class="btn big" data-a="seed">Mit zwei Beispielplänen starten</button><button class="btn2 big" data-a="newplan">Eigenen Plan erstellen</button></div></div>`;
   const lastBy=id=>sess.find(s=>s.plan===id);
   const lastP=sess.find(s=>s.plan&&items[s.plan]);let next=null;
-  if(plans.length>1&&lastP){const k=plans.findIndex(p=>p.id===lastP.plan);next=plans[(k+1)%plans.length]}
+  if(homeOpt('next')&&plans.length>1&&lastP){const k=plans.findIndex(p=>p.id===lastP.plan);next=plans[(k+1)%plans.length]}
   const ordered=next?[next,...plans.filter(p=>p!==next)]:plans;
-  return`${notices()}<h1>Training starten</h1>
-  <div class="list" style="margin-top:14px">${ordered.map(p=>{const l=lastBy(p.id),nx=p===next;return`<div class="card plan${nx?' next':''}">${nx?'<div class="nx">Als Nächstes</div>':''}<div class="row"><div class="sp"><h3>${esc(p.name)}</h3><div class="small mut">${p.groups.length} Blöcke${l?' · zuletzt '+dstr(l.start):''}</div></div><button class="${!next||nx?'btn':'btn2'} play" data-a="start" data-id="${esc(p.id)}" aria-label="${esc(p.name)} starten"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg></button></div><div class="small mut pgs">${p.groups.map(g=>esc(B(g).name)).join(' · ')}</div></div>`}).join('')}
-  <button class="btn2" data-a="free">Freies Training ohne Plan</button></div>
-  ${sess.length?`<h2>Letzte Trainings</h2><div class="list">${sess.slice(0,8).map(sessLi).join('')}</div>`:''}`;
+  const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg>';
+  return`${notices()}<div class="hrow"><h1>Training starten</h1><button class="link" data-a="homecfg">Anpassen</button></div>
+  <div class="plist">${ordered.map(p=>{const l=lastBy(p.id),nx=p===next;return`<div class="prow${nx?' next':''}"><div class="grow">${nx?'<div class="nx">Als Nächstes</div>':''}<div class="t">${esc(p.name)}</div><div class="s">${p.groups.length} Blöcke${l?' · zuletzt '+dstr(l.start):''}</div>${homeOpt('blocks')?`<div class="pgs">${p.groups.map(g=>esc(B(g).name)).join(' · ')}</div>`:''}</div><button class="play" data-a="start" data-id="${esc(p.id)}" aria-label="${esc(p.name)} starten">${PLAY}</button></div>`}).join('')}</div>
+  ${homeOpt('free')||!plans.length?'<button class="btn2 big hfree" data-a="free">Freies Training ohne Plan</button>':''}
+  ${sess.length&&homeOpt('recent')?`<h2>Letzte Trainings</h2><div class="list">${sess.slice(0,8).map(sessLi).join('')}</div>`:''}`;
 }
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -618,10 +651,11 @@ function vItem(s,it,i){
       h+=`<div class="set ad ${x.d?'done':''}" data-s="${j}">${kind}
       <label class="f">${lb('Wdh.',src?.r)}<input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${x.r??''}" placeholder="${ph.r??''}" aria-label="Wiederholungen"></label>
       <label class="f">${lb('Start kg',kgv(src?.kg))}<input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}" aria-label="Startgewicht in kg"></label>
-      <label class="f">${lb('Ende kg',kgv(src?.ke))}<input data-f="ke" inputmode="decimal" value="${kgv(x.ke)}" placeholder="${kgv(ph.ke)}" aria-label="Endgewicht in kg"></label>
-      ${chk}<span class="adl">Adaptiv</span>
+      <button class="ntb${x.n?' on':''}" data-a="note" aria-label="${x.n?'Notiz: '+esc(x.n):'Notiz hinzufügen'}">${ICON.note}</button>${chk}
+      <span class="adl" aria-hidden="true">eGym</span>
       <label class="f">${lb('Gesamt kg',src?kgv(adTot(src)):null)}<input data-f="tot" inputmode="decimal" value="${kgv(x.tot)}" aria-label="Gesamtgewicht bewegt in kg"></label>
-      ${note}</div>`;
+      <label class="f">${lb('Ende kg',kgv(src?.ke))}<input data-f="ke" inputmode="decimal" value="${kgv(x.ke)}" placeholder="${kgv(ph.ke)}" aria-label="Endgewicht in kg"></label></div>`;
+      if(x.n||(src&&src.n)||ui.noteOpen[s.id+':'+i+':'+j])h+=`<div class="setnote" data-s="${j}">${note}</div>`;
     }else{
       const sg=x.sg??src?.sg??'-';
       h+=`<div class="set ${type==='reps'?'reps':''} ${warm?'warm':''} ${x.d?'done':''}" data-s="${j}">${kind}
@@ -656,7 +690,7 @@ function vSessDetail(s){
 function setLines(t,sets){let wn=0;return`<div class="hs">${sets.map(x=>{const w=x.t!=='a';if(w)wn++;return`<div class="${prOf(x)?'pr':''}"><span class="${w?'':'w'}">${prOf(x)?`<span class="prm" title="${esc(prOf(x))}">${ICON.medal}</span>`:w?wn+'.':'A'} ${setStr(t,x)}</span>${prOf(x)?` <span class="mut small">${esc(prOf(x))}</span>`:''}${x.n?` <i>– ${esc(x.n)}</i>`:''}</div>`}).join('')}</div>`}
 
 function vPlans(){
-  const plans=all('plan').sort((a,b)=>(a.created||0)-(b.created||0)),blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
+  const plans=all('plan').sort(planSort),blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
   return`<h1>Trainingspläne</h1><p class="mut small">Ein Plan besteht aus Blöcken. Ein Block steht für ein Bewegungsmuster und kann mehrere alternative Übungen enthalten.</p>
   <div class="list">${plans.map(p=>`<button class="li" data-a="editplan" data-id="${esc(p.id)}"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${p.groups.map(g=>esc(B(g).name)).join(' · ')||'Noch leer'}</div></div><span class="chev">›</span></button>`).join('')}
   <button class="btn" data-a="newplan">+ Neuer Plan</button>${!plans.length?'<button class="btn2" data-a="seed">Beispielpläne anlegen</button>':''}</div>
@@ -1016,6 +1050,16 @@ const act={
   pren:b=>{const p=meta.profiles.find(x=>x.id===b.dataset.id);sheet(`<h2>Profil umbenennen</h2><input class="in" id="prn" value="${esc(p.name)}"><div class="list" style="margin-top:10px"><button class="btn big" data-a="prensave" >Speichern</button></div>`,{pid:p.id})},
   prensave:()=>{const p=meta.profiles.find(x=>x.id===sheetCtx.pid);const n=$('#prn').value.trim();if(n)p.name=n;saveMeta();closeSheet();render()}
 };
+/* UI v5: Startseite anpassen */
+function homeCfgSheet(){const plans=all('plan').sort(planSort),O=[['next','„Als Nächstes“ oben vorschlagen'],['blocks','Blöcke unter jedem Plan zeigen'],['free','„Freies Training“ zeigen'],['recent','Letzte Trainings zeigen']];
+  sheet(`<h2>Startseite anpassen</h2><div class="hlb">Reihenfolge der Pläne</div><div class="hcfg">${plans.map((p,k)=>`<div class="hcr"><span class="grow">${esc(p.name)}</span><button class="link" data-a="hmove" data-id="${esc(p.id)}" data-d="-1" aria-label="${esc(p.name)} nach oben" ${k?'':'disabled'}>↑</button><button class="link" data-a="hmove" data-id="${esc(p.id)}" data-d="1" aria-label="${esc(p.name)} nach unten" ${k<plans.length-1?'':'disabled'}>↓</button></div>`).join('')||'<p class="small mut">Noch keine Pläne.</p>'}</div>
+  <div class="hlb">Anzeigen</div><div class="hcfg">${O.map(([k,l])=>`<button class="hcr tg" data-a="htog" data-k="${k}" role="switch" aria-checked="${homeOpt(k)}"><span class="grow">${l}</span><span class="sw"></span></button>`).join('')}</div>
+  <button class="btn big" data-a="close" style="margin-top:18px">Fertig</button>`)}
+Object.assign(act,{
+  homecfg:()=>homeCfgSheet(),
+  hmove:b=>{const plans=all('plan').sort(planSort),k=plans.findIndex(p=>p.id===b.dataset.id),j=k+(+b.dataset.d);if(k<0||j<0||j>=plans.length)return;[plans[k],plans[j]]=[plans[j],plans[k]];plans.forEach((p,i)=>{p.order=i;put(p)});const y=sheetEl.querySelector('.sh')?.scrollTop||0;homeCfgSheet();const sh=sheetEl.querySelector('.sh');if(sh){sh.style.animation='none';sh.scrollTop=y}render()},
+  htog:b=>{const st=settings();st.home={...(st.home||{}),[b.dataset.k]:!homeOpt(b.dataset.k)};put(st);const sh0=sheetEl.querySelector('.sh'),y=sh0?.scrollTop||0;homeCfgSheet();const sh=sheetEl.querySelector('.sh');if(sh){sh.style.animation='none';sh.scrollTop=y}render()}
+});
 function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;unlockAudio();const f=act[b.dataset.a];if(f)f(b,e)}
 [app,sheetEl,toastEl,timerEl,$('.top')].forEach(el=>el.addEventListener('click',onClick));
 
