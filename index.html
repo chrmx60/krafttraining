@@ -319,6 +319,28 @@ h1+.mut{margin-bottom:14px}
 /* per-exercise set settings chip */
 .chip .cn{border:0;background:none;padding:6px 2px;font:inherit;color:inherit;text-align:left;display:flex;flex-direction:column;line-height:1.2;width:auto;height:auto;border-radius:0}
 .chip .cn small{font-size:12px;color:var(--mut)}
+
+/* ---------- UI v4: Startseite und Wisch-Gesten ---------- */
+.card.plan{border:0;background:var(--fill);border-radius:20px;padding:16px 14px 16px 18px;margin:0 0 10px}
+.card.plan .row{flex-wrap:nowrap;align-items:center;gap:14px}
+.card.plan h3{font-size:22px;letter-spacing:-.4px}
+.card.plan .small.mut:not(.pgs){margin-top:2px}
+.card.plan .pgs{margin:10px 52px 0 0;line-height:1.5;color:var(--mut)}
+.card.plan.next{padding-top:14px}
+.card.plan .nx{margin-bottom:6px}
+.play{flex:none;width:54px;height:54px;min-height:54px;padding:0;border-radius:50%;display:grid;place-items:center}
+.play svg{width:22px;height:22px;margin-left:3px}
+.card.plan .btn2.play{background:var(--bg)}
+.card.plan+.btn2,.list>.card.plan:last-of-type+.btn2{margin-top:6px}
+#sheet .sh{touch-action:pan-y;will-change:transform}
+#toast{touch-action:none}
+
+/* ---------- UI v4b ---------- */
+.mv .ed{display:grid;place-items:center}
+.mv .ed svg{width:20px;height:20px}
+.lnk{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:10px;font-size:13px;line-height:1.4}
+.lnk .link{padding:0;min-height:32px;font-size:13px;font-weight:600;color:var(--ink)}
+.sh .li .lb2{flex:1;text-align:left;background:none;border:0;padding:0;min-height:44px;font-size:17px}
 </style>
 </head>
 <body>
@@ -361,7 +383,7 @@ const saveMeta=()=>lsSet(ROOT+'.meta',JSON.stringify(meta));
 const dataKey=()=>ROOT+'.data.'+meta.cur;
 function loadProfile(){const raw=lsGet(dataKey());try{items=JSON.parse(raw||'{}')||{}}catch(e){items={}}const v=items._v?.v||1;if(migrate()){if(raw&&raw.length>2)lsSet(dataKey()+'.v'+v,raw);persistNow()}}
 /* ---------- data version & migration ---------- */
-const DV=2;
+const DV=3;
 function migrate(){
   const v=items._v?.v||1;if(v>=DV)return false;
   if(v<2){
@@ -383,8 +405,26 @@ function migrate(){
       B.name='Klimmzüge';delete items[A.id];
     }
   }
+  if(v<3){
+    /* every plan block becomes a shared block doc (kind 'blk'); plans keep {id (stable gid), bid} */
+    const F=['name','ex','warm','work','reps','rest','adapt','cfg'];
+    const sig=g=>JSON.stringify([(g.name||'').trim(),g.ex||[],g.warm??null,g.work??null,g.reps||'',g.rest??null,!!g.adapt,g.cfg||null]);
+    const bySig=new Map(),blks=Object.values(items).filter(o=>o.kind==='blk');
+    for(const b of blks)if(!bySig.has(sig(b)))bySig.set(sig(b),b);
+    for(const p of Object.values(items)){if(p.kind!=='plan')continue;
+      p.groups=(p.groups||[]).map(g=>{if(g.bid&&items[g.bid])return{id:g.id,bid:g.bid};
+        let b=blks.find(x=>x.src===g.id)||bySig.get(sig(g));
+        if(b&&b.src===g.id&&sig(b)!==sig(g)){for(const k of F)b[k]=g[k]===undefined?undefined:clone(g[k]);bySig.set(sig(b),b)}
+        if(!b){b={id:uid('blk'),kind:'blk'};for(const k of F)if(g[k]!==undefined)b[k]=clone(g[k]);b.ex=b.ex||[];items[b.id]=b;blks.push(b);bySig.set(sig(b),b)}
+        delete b.src;return{id:g.id,bid:b.id}});
+    }
+  }
   items._v={id:'_v',kind:'v',v:DV};return true;
 }
+/* plan block references -> shared block doc */
+const B=g=>(g&&g.bid&&items[g.bid])||g;
+const plansUsing=bid=>all('plan').filter(p=>p.groups.some(g=>g.bid===bid));
+function newBlock(src,id){const b={id:id||uid('blk'),kind:'blk',name:'',ex:[],warm:1,work:3,reps:'8–12',rest:settings().rest};if(src)for(const k of ['name','ex','warm','work','reps','rest','adapt','cfg'])if(src[k]!==undefined)b[k]=clone(src[k]);put(b);return b}
 let saveT=0;
 let rev=0;
 function persist(){rev++;clearTimeout(saveT);saveT=setTimeout(persistNow,250)}
@@ -488,7 +528,7 @@ function lastOf(exId,sessId){const h=hist(exId,sessId);return h.length?h[h.lengt
 function seed(){
   const ex={};const mk=(n,t)=>{const o={id:uid('ex'),kind:'ex',name:n,type:t};put(o);ex[n]=o.id;return o.id};
   [['Bankdrücken','weight'],['Kurzhantel-Bankdrücken','weight'],['Brustpresse','weight'],['Kniebeuge','weight'],['Beinpresse','weight'],['Bulgarische Split-Kniebeuge','weight'],['Klimmzüge','assist'],['Latzug','weight'],['Kabelrudern','weight'],['Langhantelrudern','weight'],['Rumänisches Kreuzheben','weight'],['Hip Thrust','weight'],['Schulterdrücken','weight'],['Kurzhantel-Schulterdrücken','weight'],['Dips mit Unterstützung','assist'],['Liegestütze','reps'],['Seitheben','weight']].forEach(a=>mk(...a));
-  const g=(name,list,warm,work,reps,rest)=>({id:uid('g'),name,ex:list.map(n=>ex[n]),warm,work,reps,rest});
+  const g=(name,list,warm,work,reps,rest)=>{const b={id:uid('blk'),kind:'blk',name,ex:list.map(n=>ex[n]),warm,work,reps,rest};put(b);return{id:uid('g'),bid:b.id}};
   put({id:uid('pl'),kind:'plan',name:'Ganzkörper A',created:Date.now(),groups:[
     g('Horizontales Drücken',['Bankdrücken','Kurzhantel-Bankdrücken','Brustpresse'],2,3,'6–8',180),
     g('Kniebeuge',['Kniebeuge','Beinpresse','Bulgarische Split-Kniebeuge'],2,3,'6–10',180),
@@ -527,7 +567,7 @@ function vHome(){
   if(plans.length>1&&lastP){const k=plans.findIndex(p=>p.id===lastP.plan);next=plans[(k+1)%plans.length]}
   const ordered=next?[next,...plans.filter(p=>p!==next)]:plans;
   return`${notices()}<h1>Training starten</h1>
-  <div class="list" style="margin-top:14px">${ordered.map(p=>{const l=lastBy(p.id),nx=p===next;return`<div class="card${nx?' next':''}">${nx?'<div class="nx">Als Nächstes</div>':''}<div class="row"><div class="sp"><h3>${esc(p.name)}</h3><div class="small mut">${p.groups.length} Blöcke${l?' · zuletzt '+dstr(l.start):''}</div></div><button class="${!next||nx?'btn':'btn2'}" data-a="start" data-id="${esc(p.id)}">Starten</button></div><div class="small mut" style="margin-top:6px">${p.groups.map(g=>esc(g.name)).join(' · ')}</div></div>`}).join('')}
+  <div class="list" style="margin-top:14px">${ordered.map(p=>{const l=lastBy(p.id),nx=p===next;return`<div class="card plan${nx?' next':''}">${nx?'<div class="nx">Als Nächstes</div>':''}<div class="row"><div class="sp"><h3>${esc(p.name)}</h3><div class="small mut">${p.groups.length} Blöcke${l?' · zuletzt '+dstr(l.start):''}</div></div><button class="${!next||nx?'btn':'btn2'} play" data-a="start" data-id="${esc(p.id)}" aria-label="${esc(p.name)} starten"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg></button></div><div class="small mut pgs">${p.groups.map(g=>esc(B(g).name)).join(' · ')}</div></div>`}).join('')}
   <button class="btn2" data-a="free">Freies Training ohne Plan</button></div>
   ${sess.length?`<h2>Letzte Trainings</h2><div class="list">${sess.slice(0,8).map(sessLi).join('')}</div>`:''}`;
 }
@@ -553,7 +593,7 @@ function vSession(s){
 }
 function vItem(s,it,i){
   const p=it.pick;
-  let h=`<section class="card" data-i="${i}"><div class="ih"><div><small>${esc(it.name)}</small><h3>${p?`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`:'Übung wählen'}</h3></div><div class="mv">${i>0?`<button class="link" data-a="iup" aria-label="Block nach oben">↑</button>`:''}${i<s.items.length-1?`<button class="link" data-a="idown" aria-label="Block nach unten">↓</button>`:''}${p&&it.opts.length>1?`<button class="link" data-a="unpick">Tauschen</button>`:''}</div></div>`;
+  let h=`<section class="card" data-i="${i}"><div class="ih"><div><small>${esc(it.name)}</small><h3>${p?`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`:'Übung wählen'}</h3></div><div class="mv">${i>0?`<button class="link" data-a="iup" aria-label="Block nach oben">↑</button>`:''}${i<s.items.length-1?`<button class="link" data-a="idown" aria-label="Block nach unten">↓</button>`:''}${p?`<button class="link ed" data-a="exeditid" data-id="${esc(p)}" aria-label="Übung bearbeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`:''}${p&&it.opts.length>1?`<button class="link" data-a="unpick">Tauschen</button>`:''}</div></div>`;
   if(!p){
     const lastPick=all('sess').filter(x=>x.end&&x.id!==s.id).sort((a,b)=>b.start-a.start).flatMap(x=>x.items).find(x=>x.gid&&x.gid===it.gid)?.pick;
     h+=`<div class="opts">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="opt" data-a="pick" data-id="${esc(id)}">${esc(exName(id))}<span>${id===lastPick?'zuletzt gewählt':l?'zuletzt '+dshort(l.s.start):''}</span></button>`}).join('')}<button class="opt add" data-a="addopt">+ Andere Übung</button></div><div class="row" style="justify-content:flex-end"><button class="link danger small" data-a="rmitem">Block entfernen</button></div></section>`;
@@ -618,7 +658,7 @@ function setLines(t,sets){let wn=0;return`<div class="hs">${sets.map(x=>{const w
 function vPlans(){
   const plans=all('plan').sort((a,b)=>(a.created||0)-(b.created||0)),blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
   return`<h1>Trainingspläne</h1><p class="mut small">Ein Plan besteht aus Blöcken. Ein Block steht für ein Bewegungsmuster und kann mehrere alternative Übungen enthalten.</p>
-  <div class="list">${plans.map(p=>`<button class="li" data-a="editplan" data-id="${esc(p.id)}"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${p.groups.map(g=>esc(g.name)).join(' · ')||'Noch leer'}</div></div><span class="chev">›</span></button>`).join('')}
+  <div class="list">${plans.map(p=>`<button class="li" data-a="editplan" data-id="${esc(p.id)}"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${p.groups.map(g=>esc(B(g).name)).join(' · ')||'Noch leer'}</div></div><span class="chev">›</span></button>`).join('')}
   <button class="btn" data-a="newplan">+ Neuer Plan</button>${!plans.length?'<button class="btn2" data-a="seed">Beispielpläne anlegen</button>':''}</div>
   <h2>Gespeicherte Blöcke</h2>${blks.length?`<div class="list">${blks.map(b=>`<button class="li" data-a="blkopt" data-id="${esc(b.id)}"><div class="grow"><div class="t">${esc(b.name||'Ohne Namen')}</div><div class="s">${b.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}</div></div><span class="chev">›</span></button>`).join('')}</div>`:'<p class="small mut">Noch keine. Im Plan-Editor kannst du jeden Block mit „Als Vorlage speichern“ ablegen und dann in andere Pläne übernehmen.</p>'}`;
 }
@@ -627,10 +667,10 @@ function vPlanEdit(p){
   if(!p)return head('Nicht gefunden',1);
   const rests=[45,60,75,90,120,150,180,240,300];
   return`${head('Plan bearbeiten',1)}<label class="lb" for="pname">Name</label><input class="in" id="pname" data-f="pname" value="${esc(p.name)}">
-  ${p.groups.map((g,gi)=>`<section class="card" data-g="${gi}"><div class="row"><b class="sp">Block ${gi+1}</b><button class="link" data-a="gup" aria-label="Nach oben">↑</button><button class="link" data-a="gdown" aria-label="Nach unten">↓</button><button class="link" data-a="gdel">Löschen</button></div>
+  ${p.groups.map((r,gi)=>{const g=B(r),also=plansUsing(r.bid).filter(x=>x.id!==p.id);return`<section class="card" data-g="${gi}"><div class="row"><b class="sp">Block ${gi+1}</b><button class="link" data-a="gup" aria-label="Nach oben">↑</button><button class="link" data-a="gdown" aria-label="Nach unten">↓</button><button class="link" data-a="gdel">Löschen</button></div>
   <label class="lb">Bewegungsmuster</label><input class="in" data-f="gname" value="${esc(g.name)}" placeholder="z. B. Horizontales Drücken">
   <label class="lb">Übungen zur Auswahl · antippen für eigene Sätze</label><div class="chips">${g.ex.map((id,ei)=>`<span class="chip"><button class="cn" data-a="gexcfg" data-id="${esc(id)}" aria-label="Sätze für ${esc(exName(id))} einstellen">${esc(exName(id))}${g.cfg&&g.cfg[id]?`<small>${cfgSum(g,id)}</small>`:''}</button><button data-a="grmex" data-e="${ei}" aria-label="Entfernen">✕</button></span>`).join('')}<button class="btn2" data-a="gaddex">+ Übung</button></div>
-  <div class="grid4"><div><label class="lb">Aufwärmsätze</label><input class="in" data-f="gwarm" inputmode="numeric" value="${g.warm??0}"></div><div><label class="lb">Arbeitssätze</label><input class="in" data-f="gwork" inputmode="numeric" value="${g.work??3}"></div><div><label class="lb">Ziel-Wdh.</label><input class="in" data-f="greps" value="${esc(g.reps||'')}" placeholder="8–12"></div><div><label class="lb">Pause</label><select class="in" data-f="grest">${rests.map(r=>`<option value="${r}" ${r==g.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select></div></div><label class="cb"><input type="checkbox" data-f="gad" ${g.adapt?'checked':''}> Letzter Arbeitssatz adaptiv (Standard für alle Übungen im Block)</label><button class="link small" data-a="gsave">${all('blk').some(b=>b.src===g.id)?'Vorlage aktualisieren':'Als Vorlage speichern'}</button></section>`).join('')}
+  <div class="grid4"><div><label class="lb">Aufwärmsätze</label><input class="in" data-f="gwarm" inputmode="numeric" value="${g.warm??0}"></div><div><label class="lb">Arbeitssätze</label><input class="in" data-f="gwork" inputmode="numeric" value="${g.work??3}"></div><div><label class="lb">Ziel-Wdh.</label><input class="in" data-f="greps" value="${esc(g.reps||'')}" placeholder="8–12"></div><div><label class="lb">Pause</label><select class="in" data-f="grest">${rests.map(r=>`<option value="${r}" ${r==g.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select></div></div><label class="cb"><input type="checkbox" data-f="gad" ${g.adapt?'checked':''}> Letzter Arbeitssatz adaptiv (Standard für alle Übungen im Block)</label><div class="small mut lnk">${also.length?`Verknüpft, Änderungen gelten auch in: ${also.map(x=>esc(x.name)).join(', ')} <button class="link small" data-a="gunlink">Nur hier ändern</button>`:'Automatisch als Vorlage gespeichert'}</div></section>`}).join('')}
   <div class="list" style="margin-top:12px"><button class="btn2" data-a="gadd">+ Block hinzufügen</button><button class="btn2 danger" data-a="delplan">Plan löschen</button></div>`;
 }
 function exListHtml(q){
@@ -638,7 +678,7 @@ function exListHtml(q){
   const li=e=>{const R=records(e.id);return`<button class="li" data-a="exinfo" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${TYPES[e.type]}${R.n?` · ${R.n}× trainiert`:''}</div></div><span class="chev">›</span></button>`};
   if(ui.exGroup&&list.length){
     const groups=new Map();
-    for(const g of all('plan').flatMap(p=>p.groups).concat(all('blk'))){const n=(g.name||'').trim()||'Ohne Namen';if(!groups.has(n))groups.set(n,new Set());g.ex.forEach(id=>groups.get(n).add(id))}
+    for(const g of all('blk')){const n=(g.name||'').trim()||'Ohne Namen';if(!groups.has(n))groups.set(n,new Set());g.ex.forEach(id=>groups.get(n).add(id))}
     const ids=new Set(list.map(e=>e.id)),used=new Set();
     let h=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'de')).map(([n,set])=>{const es=list.filter(e=>set.has(e.id));es.forEach(e=>used.add(e.id));return es.length?`<h2>${esc(n)}</h2>`+es.map(li).join(''):''}).join('');
     const rest=list.filter(e=>!used.has(e.id));if(rest.length)h+=`<h2>Ohne Block</h2>`+rest.map(li).join('');
@@ -739,6 +779,27 @@ let sheetCtx=null;
 function sheet(html,ctx){sheetCtx=ctx||null;sheetEl.innerHTML=`<div class="sh" role="dialog" aria-modal="true">${html}</div>`;sheetEl.hidden=false}
 function closeSheet(){sheetEl.hidden=true;sheetEl.innerHTML='';sheetCtx=null}
 sheetEl.addEventListener('click',e=>{if(e.target===sheetEl)closeSheet()});
+/* UI v4: Sheet nach unten wegwischen. Nur wenn das Sheet ganz oben steht; geänderte Eingaben werden nie verworfen (federt zurück). */
+{let d=null,dirty=false;const BG=()=>sheetEl.style.removeProperty('background');
+sheetEl.addEventListener('input',e=>{if(!e.target.matches('[data-f=pq]'))dirty=true});
+new MutationObserver(()=>{dirty=false}).observe(sheetEl,{childList:true});
+sheetEl.addEventListener('touchstart',e=>{const sh=e.target.closest('.sh');d=null;if(!sh||e.touches.length>1||sh.scrollTop>0)return;const t=e.touches[0];d={sh,y:t.clientY,x:t.clientX,dy:0,on:false,t:0}},{passive:true});
+sheetEl.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0],dy=t.clientY-d.y,dx=t.clientX-d.x;
+  if(!d.on){if(dy>8&&dy>Math.abs(dx)&&d.sh.scrollTop<=0){d.on=true;d.t=Date.now();d.y=t.clientY;d.sh.style.transition='none'}else if(dy<-4||Math.abs(dx)>10){d=null;return}else return}
+  e.preventDefault();const y=t.clientY-d.y;d.dy=y>0?(dirty?y*.25:y):0;d.sh.style.transform=`translateY(${d.dy}px)`;
+  if(!dirty)sheetEl.style.background=`rgba(0,0,0,${(.32*Math.max(0,1-d.dy/500)).toFixed(3)})`},{passive:false});
+const end=()=>{if(!d)return;const {sh,dy,on,t}=d;d=null;if(!on)return;const v=dy/Math.max(1,Date.now()-t);
+  if(!dirty&&(dy>110||(v>.5&&dy>30))){sh.style.transition='transform .22s ease-in';sh.style.transform='translateY(110%)';sheetEl.style.background='rgba(0,0,0,0)';setTimeout(()=>{BG();closeSheet()},200)}
+  else{sh.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';sh.style.transform='';BG()}};
+sheetEl.addEventListener('touchend',end);sheetEl.addEventListener('touchcancel',end);}
+/* UI v4: Hinweis (Toast) zur Seite oder nach unten wegwischen */
+{let d=null;
+toastEl.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;const t=e.touches[0];d={x:t.clientX,y:t.clientY,dx:0,dy:0}},{passive:true});
+toastEl.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0];d.dx=t.clientX-d.x;d.dy=Math.max(0,t.clientY-d.y);e.preventDefault();toastEl.style.transition='none';toastEl.style.transform=Math.abs(d.dx)>d.dy?`translateX(${d.dx}px)`:`translateY(${d.dy}px)`;toastEl.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(d.dx)/250,d.dy/120)))},{passive:false});
+const tend=()=>{if(!d)return;const {dx,dy}=d;d=null;toastEl.style.transition='transform .2s ease-out,opacity .2s';
+  if(Math.abs(dx)>80||dy>40){toastEl.style.transform=Math.abs(dx)>80?`translateX(${dx>0?120:-120}%)`:'translateY(120%)';toastEl.style.opacity='0';setTimeout(()=>{toastEl.hidden=true;toastEl.style.cssText=''},200)}
+  else{toastEl.style.transform='';toastEl.style.opacity=''}};
+toastEl.addEventListener('touchend',tend);toastEl.addEventListener('touchcancel',tend);}
 function ask(msg,ok,fn){sheet(`<h2>${msg}</h2><div class="list"><button class="btn big" data-a="askok">${ok}</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{ok:fn})}
 let toastT=0,undoFn=null;
 function toast(msg,undo,label,ms){undoFn=undo||null;toastEl.innerHTML=`<span>${esc(msg)}</span>${undo?`<button data-a="undo">${esc(label||'Rückgängig')}</button>`:''}`;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.hidden=true;undoFn=null},ms||6000)}
@@ -749,11 +810,11 @@ function pickExercise(title,cb){sheet(`<h2>${title}</h2><input class="in" data-f
   <button class="btn2" style="width:100%" data-a="close">Abbrechen</button>`,{pick:cb})}
 function pickList(q){return all('ex').filter(e=>!e.arch).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de')).map(e=>`<button class="li" data-a="pex" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${TYPES[e.type]}</div></div></button>`).join('')||'<p class="mut">Nichts gefunden.</p>'}
 const exUsed=id=>all('sess').some(s=>(s.items||[]).some(it=>(it.sets?.[id]||[]).some(x=>x.r>0)));
-function exForm(e){const used=e&&exUsed(e.id),allowed=!used?Object.keys(TYPES):e.type==='reps'?['reps','assist']:[e.type];
+function exForm(e,o){o=o||{};const used=e&&exUsed(e.id),allowed=!used?Object.keys(TYPES):e.type==='reps'?['reps','assist']:[e.type];
   sheet(`<h2>${e?'Übung bearbeiten':'Neue Übung'}</h2><label class="lb" for="exn">Name</label><input class="in" id="exn" value="${esc(e?.name||'')}"><label class="lb" for="ext">Art der Erfassung</label><select class="in" id="ext">${allowed.map(k=>`<option value="${k}" ${e?.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select>
   ${used?`<p class="small mut">Die Art lässt sich nicht mehr frei ändern, weil es schon Einträge gibt und alte Sätze sonst falsch gelesen würden.${e.type==='reps'?' Der Wechsel zu „Körpergewicht“ geht, alte Sätze zählen dann als Körpergewicht.':''} Für eine andere Erfassung lege eine neue Übung an.</p>`:''}
   <p class="small mut">„Körpergewicht“ ist für Übungen wie Klimmzüge oder Dips: Pro Satz tippst du auf − für Unterstützung oder + für Zusatzgewicht. Weniger Unterstützung und mehr Zusatzgewicht zählen als Fortschritt. Adaptive eGym-Sätze kannst du bei Übungen mit Gewicht anlegen.</p>
-  <div class="list"><button class="btn big" data-a="exsave">Speichern</button>${e?`<button class="btn2 danger" data-a="exdel">${used?'Übung archivieren':'Übung löschen'}</button>`:''}<button class="btn2" data-a="close">Abbrechen</button></div>`,{ex:e?.id})}
+  <div class="list"><button class="btn big" data-a="exsave">Speichern</button>${e&&!o.inline?`<button class="btn2 danger" data-a="exdel">${used?'Übung archivieren':'Übung löschen'}</button>`:''}<button class="btn2" data-a="close">Abbrechen</button></div>`,{ex:e?.id})}
 
 /* ---------- timer ---------- */
 let actx=null;
@@ -795,7 +856,8 @@ function newSession(name,planId,groups){
     const lp=opts.length===1?opts[0]:lastPick(g);if(lp&&opts.includes(lp)){it.pick=lp;makeSets(it,lp)}return it})};
   put(s);ui.tab='training';ui.sub=null;history.replaceState(null,'','#training');render();
 }
-function planOf(b){const p=items[ui.id];const ge=b.closest('[data-g]');return{p,gi:ge?+ge.dataset.g:null,g:ge?p.groups[+ge.dataset.g]:null}}
+function planOf(b){const p=items[ui.id];const ge=b.closest('[data-g]');const r=ge?p.groups[+ge.dataset.g]:null;return{p,gi:ge?+ge.dataset.g:null,r,g:B(r)}}
+const saveG=(p,g)=>put(g&&g.kind==='blk'?g:p);
 /* keep every exercise that has sets, also ones swapped away during the session */
 function normalizeSess(s){
   const out=[];
@@ -845,14 +907,14 @@ function checkStale(){
 const act={
   back:()=>back(),
   seed:()=>{seed();toast('Beispielpläne und Übungen angelegt');render()},
-  start:b=>{const p=items[b.dataset.id];newSession(p.name,p.id,p.groups)},
+  start:b=>{const p=items[b.dataset.id];newSession(p.name,p.id,p.groups.map(r=>Object.assign({},B(r),{id:r.id})))},
   free:()=>newSession('Freies Training',null,[]),
   note:b=>{const {s,i,j}=ctx(b);ui.noteOpen[s.id+':'+i+':'+j]=true;render();const el=app.querySelector(`[data-i="${i}"] .setnote[data-s="${j}"] input`);el&&el.focus()},
   pick:b=>{const {s,it}=ctx(b);const prev=clone(s);it.pick=b.dataset.id;makeSets(it,it.pick);put(s);render();toast(exName(it.pick)+' gewählt',()=>{items[s.id]=prev;persist();render()})},
   unpick:b=>{const {s,it}=ctx(b);it.pick=null;put(s);render();toast('Auswahl aufgehoben, eingetragene Sätze bleiben gespeichert')},
   addopt:b=>{const {s,it}=ctx(b);pickExercise('Übung für „'+esc(it.name)+'“',id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
-    const pl=s.plan&&items[s.plan],g=pl&&it.gid&&pl.groups.find(x=>x.id===it.gid);
-    if(g&&!g.ex.includes(id)){g.ex.push(id);put(pl);toast(exName(id)+' steht jetzt auch im Plan zur Auswahl')}
+    const pl=s.plan&&items[s.plan],g=B(pl&&it.gid&&pl.groups.find(x=>x.id===it.gid));
+    if(g&&!g.ex.includes(id)){g.ex.push(id);put(g);toast(exName(id)+' steht jetzt auch im Plan zur Auswahl')}
     render()})},
   additem:()=>{const s=cur();pickExercise('Übung hinzufügen',id=>{const it={gid:null,name:'Zusätzlich',opts:[id],pick:id,rest:settings().rest,warm:0,work:3,reps:'',sets:{}};makeSets(it,id);s.items.push(it);put(s);render()})},
   rmitem:b=>{const {s,i}=ctx(b);snapshotUndo([s.id],'Block entfernt');s.items.splice(i,1);put(s);render()},
@@ -888,42 +950,42 @@ const act={
   newplan:()=>{const p={id:uid('pl'),kind:'plan',name:'Neuer Plan',created:Date.now(),groups:[]};put(p);if(ui.tab!=='plaene'){ui.tab='plaene';history.replaceState(null,'','#plaene')}openSub('plan',p.id)},
   editplan:b=>openSub('plan',b.dataset.id),
   delplan:()=>{const id=ui.id;ask('Plan löschen? Vergangene Trainings bleiben erhalten.','Löschen',()=>{snapshotUndo([id],'Plan gelöscht');del(id);back()})},
-  gadd:()=>{const p=items[ui.id];const blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));const others=all('plan').filter(x=>x.id!==p.id).flatMap(x=>x.groups.map(g=>({g,pn:x.name})));
-    const row=(label,sub,a,id)=>`<button class="li" data-a="${a}" data-id="${esc(id)}"><div class="grow"><div class="t">${esc(label||'Ohne Namen')}</div><div class="s">${sub}</div></div></button>`;
+  gadd:()=>{const p=items[ui.id];const blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
+    const row=b=>{const used=plansUsing(b.id).map(x=>x.name);return`<div class="li"><button class="grow lb2" data-a="glink" data-id="${esc(b.id)}"><div class="t">${esc(b.name||'Ohne Namen')}</div><div class="s">${b.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}${used.length?' · in '+used.map(esc).join(', '):''}</div></button><button class="link small" data-a="gcopy" data-id="${esc(b.id)}">Kopie</button></div>`};
     sheet(`<h2>Block hinzufügen</h2><div class="list"><button class="btn" data-a="gaddempty">Leerer Block</button></div>
-    ${blks.length?`<h2>Gespeicherte Blöcke</h2><div class="list">${blks.map(b=>row(b.name,b.ex.map(id=>esc(exName(id))).join(' · '),'gclone','blk:'+b.id)).join('')}</div>`:''}
-    ${others.length?`<h2>Aus anderen Plänen</h2><div class="list">${others.map(o=>row(o.g.name,esc(o.pn)+' · '+o.g.ex.map(id=>esc(exName(id))).join(' · '),'gclone','grp:'+o.g.id)).join('')}</div>`:''}
+    ${blks.length?`<h2>Gespeicherte Blöcke</h2><p class="small mut">Antippen übernimmt den Block verknüpft: Änderungen gelten dann in allen Plänen. „Kopie“ übernimmt ihn unabhängig.</p><div class="list">${blks.map(row).join('')}</div>`:''}
     <div class="list" style="margin-top:12px"><button class="btn2" data-a="close">Abbrechen</button></div>`)},
-  gaddempty:()=>{const p=items[ui.id];closeSheet();p.groups.push({id:uid('g'),name:'',ex:[],warm:1,work:3,reps:'8–12',rest:settings().rest});put(p);render()},
-  gclone:b=>{const p=items[ui.id];const [k,id]=b.dataset.id.split(':');const src=k==='blk'?items[id]:all('plan').flatMap(x=>x.groups).find(g=>g.id===id);if(!src)return;closeSheet();
-    p.groups.push({id:uid('g'),name:src.name||'',ex:src.ex.filter(e=>items[e]),warm:src.warm??1,work:src.work??3,reps:src.reps||'',rest:src.rest||settings().rest,adapt:!!src.adapt,cfg:src.cfg?clone(src.cfg):undefined});put(p);render();toast('Block übernommen, du kannst ihn jetzt anpassen')},
+  gaddempty:()=>{const p=items[ui.id];closeSheet();const b=newBlock();p.groups.push({id:uid('g'),bid:b.id});put(p);render()},
+  glink:b=>{const p=items[ui.id],o=items[b.dataset.id];if(!o)return;closeSheet();p.groups.push({id:uid('g'),bid:o.id});put(p);render();toast(plansUsing(o.id).length>1?'Block verknüpft übernommen':'Block übernommen')},
+  gcopy:b=>{const p=items[ui.id],o=items[b.dataset.id];if(!o)return;closeSheet();const n=newBlock(o);n.ex=n.ex.filter(e=>items[e]);put(n);p.groups.push({id:uid('g'),bid:n.id});put(p);render();toast('Block als unabhängige Kopie übernommen')},
+  gunlink:b=>{const {p,r,g}=planOf(b);const nid=uid('blk');snapshotUndo([p.id,nid],'Block ist jetzt nur in diesem Plan');const n=newBlock(g,nid);r.bid=n.id;put(p);render()},
   gexcfg:b=>{const {p,gi,g}=planOf(b);const id=b.dataset.id,c=cfgOf(g,id),own=!!(g.cfg&&g.cfg[id]);
     sheet(`<h2>${esc(exName(id))}</h2><p class="small mut">Sätze für diese Übung im Block „${esc(g.name||'Block')}“. ${own?'Eigene Einstellung aktiv.':'Gerade gilt der Block-Standard.'}</p>
     <div class="grid2"><div><label class="lb" for="cw">Aufwärmsätze</label><input class="in" id="cw" inputmode="numeric" value="${c.warm??0}"></div><div><label class="lb" for="ck">Arbeitssätze</label><input class="in" id="ck" inputmode="numeric" value="${c.work??3}"></div></div>
     <label class="lb" for="cr">Ziel-Wdh.</label><input class="in" id="cr" value="${esc(c.reps||'')}" placeholder="8–12">
     ${exType(id)==='weight'?`<label class="cb"><input type="checkbox" id="ca" ${c.adapt?'checked':''}> Letzter Arbeitssatz adaptiv (eGym)</label>`:''}
-    <div class="list" style="margin-top:12px"><button class="btn big" data-a="gexsave">Für diese Übung speichern</button>${own?'<button class="btn2" data-a="gexreset">Block-Standard verwenden</button>':''}<button class="btn2" data-a="close">Abbrechen</button></div>`,{pid:p.id,gi,ex:id})},
-  gexsave:()=>{const c=sheetCtx,p=items[c.pid],g=p.groups[c.gi];const a=$('#ca');g.cfg=g.cfg||{};g.cfg[c.ex]={warm:Math.max(0,parseInt($('#cw').value)||0),work:Math.max(0,parseInt($('#ck').value)||0),reps:$('#cr').value.trim(),adapt:a?a.checked:false};put(p);closeSheet();render();toast('Eigene Sätze für '+exName(c.ex)+' gespeichert')},
-  gexreset:()=>{const c=sheetCtx,p=items[c.pid],g=p.groups[c.gi];if(g.cfg){delete g.cfg[c.ex];if(!Object.keys(g.cfg).length)delete g.cfg}put(p);closeSheet();render()},
-  gsave:b=>{const {g}=planOf(b);const ex=all('blk').find(x=>x.src===g.id);const o=ex||{id:uid('blk'),kind:'blk',src:g.id};Object.assign(o,{name:g.name||'',ex:[...g.ex],warm:g.warm,work:g.work,reps:g.reps,rest:g.rest,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined});put(o);render();toast(ex?'Vorlage aktualisiert':'Block als Vorlage gespeichert')},
+    <div class="list" style="margin-top:12px"><button class="btn big" data-a="gexsave">Für diese Übung speichern</button><button class="btn2" data-a="exeditid" data-id="${esc(id)}">Übung bearbeiten (Name, Art)</button>${own?'<button class="btn2" data-a="gexreset">Block-Standard verwenden</button>':''}<button class="btn2" data-a="close">Abbrechen</button></div>`,{pid:p.id,gi,ex:id})},
+  gexsave:()=>{const c=sheetCtx,p=items[c.pid],g=B(p.groups[c.gi]);const a=$('#ca');g.cfg=g.cfg||{};g.cfg[c.ex]={warm:Math.max(0,parseInt($('#cw').value)||0),work:Math.max(0,parseInt($('#ck').value)||0),reps:$('#cr').value.trim(),adapt:a?a.checked:false};saveG(p,g);closeSheet();render();toast('Eigene Sätze für '+exName(c.ex)+' gespeichert')},
+  gexreset:()=>{const c=sheetCtx,p=items[c.pid],g=B(p.groups[c.gi]);if(g.cfg){delete g.cfg[c.ex];if(!Object.keys(g.cfg).length)delete g.cfg}saveG(p,g);closeSheet();render()},
   blkopt:b=>{const o=items[b.dataset.id];sheet(`<h2>${esc(o.name||'Block')}</h2><p class="small mut">${o.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}<br>${o.warm??0} Aufwärm- und ${o.work??3} Arbeitssätze · ${esc(o.reps||'')} Wdh. · Pause ${mmss(o.rest||settings().rest)}</p><p class="small mut">Übernehmen kannst du ihn im Plan-Editor über „+ Block hinzufügen“.</p><div class="list"><button class="btn2 danger" data-a="blkdel">Vorlage löschen</button><button class="btn2" data-a="close">Schließen</button></div>`,{blk:o.id})},
-  blkdel:()=>{const id=sheetCtx.blk;closeSheet();snapshotUndo([id],'Vorlage gelöscht');del(id);render()},
+  blkdel:()=>{const id=sheetCtx.blk;const u=plansUsing(id);if(u.length){toast('Wird noch verwendet in: '+u.map(x=>x.name).join(', ')+'. Entferne ihn dort zuerst.');return}closeSheet();snapshotUndo([id],'Vorlage gelöscht');del(id);render()},
+  exeditid:b=>{const e=items[b.dataset.id];if(e){closeSheet();exForm(e,{inline:true})}},
   exgroup:b=>{ui.exGroup=b.dataset.v==='1';render()},
   iup:b=>{const {s,i}=ctx(b);if(i>0){[s.items[i-1],s.items[i]]=[s.items[i],s.items[i-1]];put(s);render()}},
   idown:b=>{const {s,i}=ctx(b);if(i<s.items.length-1){[s.items[i+1],s.items[i]]=[s.items[i],s.items[i+1]];put(s);render()}},
-  gdel:b=>{const {p,gi}=planOf(b);snapshotUndo([p.id],'Block gelöscht');p.groups.splice(gi,1);put(p);render()},
+  gdel:b=>{const {p,gi,r,g}=planOf(b);const bid=r&&r.bid,empty=g&&!(g.name||'').trim()&&!(g.ex||[]).length;snapshotUndo([p.id].concat(bid?[bid]:[]),empty?'Block entfernt':'Block aus dem Plan entfernt, er bleibt als Vorlage gespeichert');p.groups.splice(gi,1);put(p);if(empty&&bid&&!plansUsing(bid).length)del(bid);render()},
   gup:b=>{const {p,gi}=planOf(b);if(gi>0){[p.groups[gi-1],p.groups[gi]]=[p.groups[gi],p.groups[gi-1]];put(p);render()}},
   gdown:b=>{const {p,gi}=planOf(b);if(gi<p.groups.length-1){[p.groups[gi+1],p.groups[gi]]=[p.groups[gi],p.groups[gi+1]];put(p);render()}},
-  gaddex:b=>{const {p,g}=planOf(b);pickExercise('Übung zum Block hinzufügen',id=>{if(!g.ex.includes(id))g.ex.push(id);if(!g.name)g.name=exName(id);put(p);render()})},
-  grmex:b=>{const {p,g}=planOf(b);g.ex.splice(+b.dataset.e,1);put(p);render()},
+  gaddex:b=>{const {p,g}=planOf(b);pickExercise('Übung zum Block hinzufügen',id=>{if(!g.ex.includes(id))g.ex.push(id);if(!g.name)g.name=exName(id);saveG(p,g);render()})},
+  grmex:b=>{const {p,g}=planOf(b);g.ex.splice(+b.dataset.e,1);saveG(p,g);render()},
   newex:()=>exForm(null),
   exedit:()=>exForm(items[ui.id]),
   exsave:()=>{const n=$('#exn').value.trim();if(!n){$('#exn').focus();return}const id=sheetCtx?.ex;const o=id?items[id]:{id:uid('ex'),kind:'ex'};o.name=n;o.type=$('#ext').value;put(o);closeSheet();render()},
   exdel:()=>{const id=sheetCtx.ex,e=items[id];closeSheet();const used=exUsed(id);
-    const refs=all('plan').filter(p=>p.groups.some(g=>g.ex.includes(id))).concat(all('blk').filter(b=>b.ex.includes(id))).map(o=>o.id);
+    const refs=all('plan').filter(p=>p.groups.some(g=>g.ex&&g.ex.includes(id))).concat(all('blk').filter(b=>b.ex.includes(id))).map(o=>o.id);
     ask(used?'Übung archivieren? Sie verschwindet aus Listen und Plänen. Vergangene Trainings und Rekorde bleiben mit Namen erhalten, und du kannst sie jederzeit wiederherstellen.':'Übung löschen? Sie wird auch aus allen Plänen entfernt.',used?'Archivieren':'Löschen',()=>{
       snapshotUndo([id,...refs],used?'Übung archiviert':'Übung gelöscht');
-      for(const rid of refs){const o=items[rid];(o.groups||[o]).forEach(g=>{g.ex=g.ex.filter(x=>x!==id)});put(o)}
+      for(const rid of refs){const o=items[rid];(o.groups||[o]).forEach(g=>{if(g.ex)g.ex=g.ex.filter(x=>x!==id)});put(o)}
       if(used){e.arch=true;put(e)}else del(id);back()})},
   exunarch:()=>{const e=items[ui.id];if(!e)return;delete e.arch;put(e);render();toast('Wiederhergestellt. Füge die Übung bei Bedarf wieder einem Plan hinzu.')},
   pex:b=>{const cb=sheetCtx?.pick;closeSheet();cb&&cb(b.dataset.id)},
@@ -961,7 +1023,7 @@ function onInput(e){
   const t=e.target,f=t.dataset.f;if(!f)return;
   if(['r','kg','ke','tot','n'].includes(f)){const {s,sets,j}=ctx(t);if(!s||j==null)return;const x=sets[j];if(f==='n')x.n=t.value;else{x[f]=num(t.value);if(f==='r'&&x.r!=null)x.r=Math.round(x.r)}put(s);return}
   if(f==='pname'){const p=items[ui.id];p.name=t.value;put(p);return}
-  if(f[0]==='g'){const {p,g}=planOf(t);if(f==='gname')g.name=t.value;if(f==='gwarm')g.warm=Math.max(0,parseInt(t.value)||0);if(f==='gwork')g.work=Math.max(0,parseInt(t.value)||0);if(f==='greps')g.reps=t.value;if(f==='grest')g.rest=+t.value;if(f==='gad')g.adapt=t.checked;put(p);return}
+  if(f[0]==='g'){const {p,g}=planOf(t);if(f==='gname')g.name=t.value;if(f==='gwarm')g.warm=Math.max(0,parseInt(t.value)||0);if(f==='gwork')g.work=Math.max(0,parseInt(t.value)||0);if(f==='greps')g.reps=t.value;if(f==='grest')g.rest=+t.value;if(f==='gad')g.adapt=t.checked;saveG(p,g);return}
   if(f==='exq'){$('#exlist').innerHTML=exListHtml(t.value);return}
   if(f==='pq'){$('#pl').innerHTML=pickList(t.value);return}
   if(f==='drest'){const st=settings();st.rest=+t.value;put(st);return}
