@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Krafttraining Tracker</title>
@@ -620,6 +620,38 @@ button.done,.btn2.done{background:var(--ink)!important;color:var(--bg)!important
 .mgbar .link.mgnone{display:inline;margin:0;padding:6px 0;min-height:44px;font-size:14px;color:var(--mut);text-align:right;white-space:nowrap}
 #exlist h2{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:22px 0 2px}
 #exlist h2:first-child{margin-top:8px}
+body:has(#sheet:not([hidden])) #toast{z-index:30;top:calc(env(safe-area-inset-top) + 10px);bottom:auto}
+.xpr{display:flex;align-items:center;gap:16px;margin-top:6px}.xpr .filepick{margin:0}
+
+/* ---------- UI v12: Warnaktionen, ⋯, Satznummer ---------- */
+/* ⋯ überall gleich groß (überschreibt die Textvariante) */
+button.more{flex:none;width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%;display:inline-grid;place-items:center;color:var(--ink);font-size:24px;line-height:1}
+button.more svg{width:22px;height:22px}
+button.more:active{background:var(--fill)}
+.link.exedb{font-size:15px;font-weight:600;padding:8px 6px 8px 12px;flex:none}
+/* Warnaktionen: kein Rot, aber eindeutig – schwarze Kontur, fette Schrift, Papierkorb */
+.btn2.danger,.gdl{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--ink)!important;border:0!important;font-weight:600!important;opacity:1!important}
+.gdl{border-radius:999px;margin-top:16px;padding-top:0}
+.btn2.danger::before,.gdl::before,.gr.dz .grow::before{content:'';display:inline-block;width:16px;height:16px;margin:0 8px -2px 0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Löschen in Menüs: linksbündig wie die anderen Einträge */
+.gr.dz{justify-content:flex-start}
+.gr.dz .grow{text-align:left;font-weight:600}
+/* Satznummer: sieht nach Knopf aus */
+.set:not(.head) .kind{align-self:center;width:28px;height:30px;border-radius:8px;background:var(--fill);color:var(--ink);font-size:15px}
+.set.warm .kind{color:var(--mut)}
+.set:not(.head) .kind::before{inset:-9px -8px}
+.set.done .kind{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.set:not(.head) .kind:active{background:var(--fill2)}
+/* Neue Elemente */
+.xpr{gap:6px}
+.xpr .link{min-height:36px;padding:0 14px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:600}
+.xpr .filepick{padding-left:8px}
+.sh p.small.mut .link[data-a=mgall]{display:inline;min-height:0;padding:0;font-size:inherit;font-weight:600;color:var(--ink)}
+.link.mgnone{color:var(--ink)}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+input,select,textarea,.steps textarea.in{font-size:max(16px,1em)}
+.finl{margin:-2px 0 14px;padding-left:18px;color:var(--mut)}.finl li{margin:4px 0}
+.sh input[type=file]{font-size:16px}
 </style>
 </head>
 <body>
@@ -651,7 +683,7 @@ const durL=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.flo
 const dur=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}:${String(m).padStart(2,'0')} h`:`${m}:${String(s%60).padStart(2,'0')}`};
 const dstr=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
 const dshort=t=>new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
-const MG=[['brust','Brust'],['ruecken','Rücken'],['schultern','Schultern'],['bizeps','Bizeps'],['trizeps','Trizeps'],['unterarme','Unterarme'],['bauch','Bauch & Rumpf'],['quads','Quadrizeps'],['hams','Beinbeuger'],['gesaess','Gesäß'],['adduktoren','Adduktoren'],['waden','Waden'],['ganzkoerper','Ganzkörper'],['ausdauer','Ausdauer & Dehnen']];
+const MG=[['brust','Brust'],['ruecken','Rücken'],['schultern','Schultern'],['bizeps','Bizeps'],['trizeps','Trizeps'],['unterarme','Unterarme'],['bauch','Bauch & Rumpf'],['quads','Quadrizeps'],['hams','Beinrückseite'],['gesaess','Gesäß'],['adduktoren','Adduktoren'],['waden','Waden'],['ganzkoerper','Ganzkörper'],['ausdauer','Ausdauer & Dehnen']];
 const MGL=Object.assign(Object.create(null),Object.fromEntries(MG));
 const mgOf=e=>e&&typeof e.mg==='string'&&MGL[e.mg]?e.mg:'';
 const TYPES={weight:'Wdh. + Gewicht',reps:'Nur Wiederholungen',assist:'Körpergewicht + Zusatz oder Unterstützung',carry:'Gewicht + Bahnen/Runden',time:'Nur Zeit (z. B. Dehnen, Laufband)'};
@@ -734,7 +766,7 @@ const actProg=()=>{const st=settings();return st.prog&&items[st.prog]&&items[st.
 const progPlans=pr=>{pr=pr===undefined?actProg():pr;return all('plan').filter(p=>!pr||p.prog===pr.id).sort(planSort)};
 /* plan block references -> shared block doc */
 const B=g=>(g&&g.bid&&items[g.bid])||g;
-const plansUsing=bid=>all('plan').filter(p=>p.groups.some(g=>g.bid===bid));
+const plansUsing=bid=>all('plan').filter(p=>(p.groups||[]).some(g=>g.bid===bid));
 /* blocks used by the given plans and by no other plan in any program */
 const blocksOnlyIn=planIds=>{const set=new Set(planIds),out=new Set();for(const id of planIds)for(const g of items[id]?.groups||[])if(g.bid&&items[g.bid]&&items[g.bid].kind==='blk'&&plansUsing(g.bid).every(x=>set.has(x.id)))out.add(g.bid);return[...out]};
 const nameList=ids=>{const n=ids.map(id=>'„'+((items[id]&&items[id].name)||'Ohne Namen')+'“');return n.length>6?n.slice(0,6).join(', ')+` und ${n.length-6} weitere`:n.join(', ')};
@@ -773,7 +805,7 @@ function hist(exId,excl){
 function metr(sets){
   const w=sets.filter(isW);if(!w.length)return null;
   const n=sets.filter(isN),ad=sets.filter(x=>x.t==='ad'&&x.r>0),kg=x=>x.kg||0;
-  return{top:mxx(n.map(kg)),e1:mxx(n.map(x=>e1(kg(x),x.r)).filter(Boolean)),vol:n.reduce((a,x)=>a+kg(x)*x.r,0)+ad.reduce((a,x)=>a+adTot(x),0),tot:w.reduce((a,x)=>a+x.r,0),maxR:mxx(n.map(x=>x.r)),load:mxx(n.map(ld)),adTot:mxx(ad.map(adTot)),adS:mxx(ad.map(kg)),adE:mxx(ad.map(x=>x.ke??x.kg??0)),adR:mxx(ad.map(x=>x.r)),n:w.length};
+  return{top:mxx(n.filter(x=>x.kg>0).map(kg)),e1:mxx(n.map(x=>e1(kg(x),x.r)).filter(Boolean)),vol:n.reduce((a,x)=>a+kg(x)*x.r,0)+ad.reduce((a,x)=>a+adTot(x),0),tot:w.reduce((a,x)=>a+x.r,0),maxR:mxx(n.map(x=>x.r)),load:mxx(n.map(ld)),adTot:mxx(ad.map(adTot)),adS:mxx(ad.map(kg)),adE:mxx(ad.map(x=>x.ke??x.kg??0)),adR:mxx(ad.map(x=>x.r)),n:w.length};
 }
 function records(exId,excl){
   const h=hist(exId,excl),R={n:h.length,h};
@@ -800,7 +832,7 @@ function prTest(exId,x,earlier){
   if(type==='weight'){
     if(gt(kg,mx(pool.map(y=>y.kg||0))))return'Schwerstes Gewicht';
     const e=e1(kg,x.r),eb=mx(pool.map(y=>e1(y.kg||0,y.r)||0));if(e&&eb&&e>eb+0.05)return'Bestes geschätztes 1RM';
-    const at=mx(pool.filter(y=>(y.kg||0)>=kg-1e-6).map(y=>y.r));if(at&&x.r>at)return`Meiste Wdh. mit ${fmt(kg)} kg`;
+    if(kg>0){const at=mx(pool.filter(y=>(y.kg||0)>=kg-1e-6).map(y=>y.r));if(at&&x.r>at)return`Meiste Wdh. mit ${fmt(kg)} kg`}
   }else if(type==='carry'){
     if(gt(kg,mx(pool.map(y=>y.kg||0))))return'Schwerstes Gewicht';
     const at=mx(pool.filter(y=>(y.kg||0)>=kg-1e-6).map(y=>y.r));if(at&&x.r>at)return`Meiste Bahnen mit ${fmt(kg)} kg`;
@@ -888,8 +920,8 @@ function vHome(){
   const ordered=next?[next,...plans.filter(p=>p!==next)]:plans;
   const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg>';
   return`${notices()}${progs().length>1&&prog?`<button class="hprog" data-a="progsw" aria-label="Programm wechseln, aktiv: ${esc(prog.name)}"><span>${esc(prog.name)}</span><svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:''}<div class="hrow"><h1>Training starten</h1><button class="link" data-a="homecfg">Anpassen</button></div>
-  <div class="plist">${ordered.filter(p=>p.groups.length).map(p=>{const l=lastBy(p.id),nx=p===next;return`<div class="prow${nx?' next':''}" data-a="planprev" data-id="${esc(p.id)}" role="button" tabindex="0"><div class="grow">${nx?'<div class="nx">Als Nächstes</div>':''}<div class="t">${esc(p.name)}</div><div class="s">${p.groups.length} Blöcke${l?' · zuletzt '+dstr(l.start):''}</div>${homeOpt('blocks')?`<div class="pgs">${p.groups.map(g=>esc(B(g).name)).join(' · ')}</div>`:''}</div><button class="play" data-a="start" data-id="${esc(p.id)}" aria-label="${esc(p.name)} starten">${PLAY}</button></div>`}).join('')}</div>
-  ${!plans.filter(p=>p.groups.length).length?`<p class="mut small hempty">${prog?`Im Programm „${esc(prog.name)}“ gibt es noch keine Pläne mit Blöcken.`:'Noch keine Pläne.'} <a href="#plaene">Pläne anlegen oder importieren</a></p>`:''}
+  <div class="plist">${ordered.filter(p=>p.groups.length).map(p=>{const l=lastBy(p.id),nx=p===next;return`<div class="prow${nx?' next':''}" data-a="planprev" data-id="${esc(p.id)}" role="button" tabindex="0"><div class="grow">${nx?'<div class="nx">Als Nächstes</div>':''}<div class="t">${esc(p.name)}</div><div class="s">${p.groups.length} ${p.groups.length===1?'Block':'Blöcke'}${l?' · zuletzt '+dstr(l.start):''}</div>${homeOpt('blocks')?`<div class="pgs">${p.groups.map(g=>esc(B(g).name)).join(' · ')}</div>`:''}</div><button class="play" data-a="start" data-id="${esc(p.id)}" aria-label="${esc(p.name)} starten">${PLAY}</button></div>`}).join('')}</div>
+  ${!plans.filter(p=>p.groups.length).length?`<p class="mut hempty">Noch kein Plan${prog&&progs().length>1?` in „${esc(prog.name)}“`:''}.</p><div class="list"><button class="btn big" data-a="xin">Plan per KI übertragen</button><button class="btn2 big" data-a="newplan">Eigenen Plan erstellen</button></div>`:''}
   ${homeOpt('free')||!plans.filter(p=>p.groups.length).length?'<button class="btn2 big hfree" data-a="free">Freies Training ohne Plan</button>':''}
   ${sess.length&&homeOpt('recent')?`<h2>Letzte Trainings</h2><div class="list">${sess.slice(0,8).map(sessLi).join('')}</div>`:''}`;
 }
@@ -940,7 +972,7 @@ function vItem(s,it,i){
     const chk=`<button class="chk" data-a="done" aria-label="Satz erledigt">${ICON.check}</button>`;
     const kind=`<button class="kind" data-a="kind" aria-label="${warm?'Aufwärmsatz':ad?'Adaptiver Satz':'Arbeitssatz'} ${warm?an:wn}${prOf(x)?', Rekord':''}, Optionen">${warm?'A':wn}${prOf(x)?ICON.pr:''}</button>`;
     if(ad){
-      h+=`<div class="set ad ${x.d?'done':''}" data-s="${j}">${kind}
+      h+=`<div class="set ad ${x.d?'done':''}" data-s="${j}"${src?' data-ls="1"':''}>${kind}
       <label class="f">${lb('Start kg',kgv(src?.kg))}<input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}" aria-label="Startgewicht in kg"></label>
       <label class="f">${lb('Wdh.',src?.r)}<input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${x.r??''}" placeholder="${ph.r??''}" aria-label="Wiederholungen"></label>
       <button class="ntb${x.n?' on':''}" data-a="note" aria-label="${x.n?'Notiz: '+esc(x.n):'Notiz hinzufügen'}">${ICON.note}</button>${chk}
@@ -950,10 +982,10 @@ function vItem(s,it,i){
       if(x.n||(src&&src.n)||ui.noteOpen[s.id+':'+(it.k||i)+':'+j])h+=`<div class="setnote" data-s="${j}">${note}</div>`;
     }else{
       const sg=x.sg??src?.sg??'-';
-      h+=`<div class="set ${one?'reps':''} ${warm?'warm':''} ${x.d?'done':''}" data-s="${j}">${kind}
-      ${type==='weight'||type==='carry'?`<label class="f">${lv(src&&kgv(src.kg||0))}<input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}" aria-label="Gewicht in kg${src?', letztes Mal '+kgv(src.kg||0):''}"></label>`:''}
+      h+=`<div class="set ${one?'reps':''} ${warm?'warm':''} ${x.d?'done':''}" data-s="${j}"${src?' data-ls="1"':''}>${kind}
+      ${type==='weight'||type==='carry'?`<label class="f">${lv(src&&!(x.kg!=null&&kgv(x.kg)===kgv(src.kg||0))?kgv(src.kg||0):null)}<input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}" aria-label="Gewicht in kg${src?', letztes Mal '+kgv(src.kg||0):''}"></label>`:''}
       ${type==='assist'?`<div class="f sgn"><button class="sg" data-a="sign" data-sg="${sg}" aria-label="${sg==='+'?'Zusatzgewicht, tippen für Unterstützung':'Unterstützung, tippen für Zusatzgewicht'}">${sg==='+'?'+':'−'}</button>${src?`<span class="lv">${src.sg==='+'?'+':'−'}${kgv(src.kg||0)}</span>`:''}<input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}" aria-label="${sg==='+'?'Zusatzgewicht':'Unterstützung'} in kg"></div>`:''}
-      ${type==='time'?`<label class="f">${lv(src?tStr(src.r):null)}<input data-f="sec" inputmode="numeric" pattern="[0-9]*" value="${tStr(x.r)}" placeholder="${ph.r?tStr(ph.r):'m:ss'}" aria-label="Zeit, Minuten und Sekunden${src?', letztes Mal '+tStr(src.r):''}"></label>`:`<label class="f">${lv(src?.r)}<input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${x.r??''}" placeholder="${ph.r??''}" aria-label="${type==='carry'?'Bahnen':'Wiederholungen'}${src?', letztes Mal '+src.r:''}"></label>`}
+      ${type==='time'?`<label class="f">${lv(src?tStr(src.r):null)}<input data-f="sec" inputmode="numeric" pattern="[0-9]*" value="${tStr(x.r)}" placeholder="${ph.r?tStr(ph.r):'m:ss'}" aria-label="Zeit, Minuten und Sekunden${src?', letztes Mal '+tStr(src.r):''}"></label>`:`<label class="f">${lv(src&&x.r!==src.r?src.r:null)}<input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${x.r??''}" placeholder="${ph.r??''}" aria-label="${type==='carry'?'Bahnen':'Wiederholungen'}${src?', letztes Mal '+src.r:''}"></label>`}
       <button class="ntb${x.n?' on':''}" data-a="note" aria-label="${x.n?'Notiz: '+esc(x.n):'Notiz hinzufügen'}">${ICON.note}</button>${chk}</div>`;
       if(x.n||(src&&src.n)||ui.noteOpen[s.id+':'+(it.k||i)+':'+j])h+=`<div class="setnote" data-s="${j}">${note}</div>`;
     }
@@ -1021,7 +1053,7 @@ function vPlanEdit(p){
 function exListHtml(q){
   const mf=ui.exMg||'',mgOk=e=>!mf||(mf==='_none'?!mgOf(e):mgOf(e)===mf);
   const list=all('ex').filter(e=>!e.arch).filter(mgOk).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  const li=e=>{const R=records(e.id),m=mgOf(e);return`<button class="li" data-a="exinfo" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${TYPES[e.type]}${m&&ui.exGroup!=='mg'?' · '+esc(MGL[m]):''}${R.n?` · ${R.n}× trainiert`:''}</div></div><span class="chev">›</span></button>`};
+  const li=e=>{const R=records(e.id),m=mgOf(e);return`<button class="li" data-a="exinfo" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${[e.type!=='weight'?TYPES[e.type]:'',m&&ui.exGroup!=='mg'?esc(MGL[m]):'',R.n?`${R.n}× trainiert`:''].filter(Boolean).join(' · ')}</div></div><span class="chev">›</span></button>`};
   if(ui.exGroup==='mg'&&list.length)return mgSections(list,li,'h2');
   if(ui.exGroup&&list.length){
     const groups=new Map();
@@ -1038,9 +1070,8 @@ function exListHtml(q){
 function mgSections(list,li,tag){const by=new Map();for(const e of list){const m=mgOf(e);if(!by.has(m))by.set(m,[]);by.get(m).push(e)}
   const hd=t=>tag==='h2'?`<h2>${esc(t)}</h2>`:`<div class="hlb">${esc(t)}</div>`;
   return MG.filter(([k])=>by.has(k)).map(([k,l])=>hd(l)+by.get(k).map(li).join('')).join('')+(by.has('')?hd('Ohne Muskelgruppe')+by.get('').map(li).join(''):'')}
-function mgFilterRow(){const ex=all('ex').filter(e=>!e.arch);if(!ex.length)return'';const mf=ui.exMg||'',none=ex.filter(e=>!mgOf(e)).length;
-  const lab=!mf?'Alle Muskelgruppen':mf==='_none'?'Ohne Muskelgruppe':MGL[mf]||'Alle Muskelgruppen';
-  return`<button class="progrow mgrow" data-a="mgfilter" aria-label="Nach Muskelgruppe filtern"><span class="grow"><span class="pk">Muskelgruppe</span><span class="pn">${esc(lab)}</span></span><svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>${none?`<button class="link mgnone" data-a="mgassign">${none} ohne Gruppe · Zuordnen</button>`:''}`}
+function mgFilterRow(){const ex=all('ex').filter(e=>!e.arch);if(!ex.length)return'';const none=ex.filter(e=>!mgOf(e)).length;ui.exMg='';
+  return none?`<button class="link mgnone" data-a="mgassign">${none} ohne Muskelgruppe · Zuordnen</button>`:''}
 function vExList(){
   return`<h1>Übungen</h1><div class="row" style="margin:12px 0"><input class="in sp" data-f="exq" placeholder="Suchen" aria-label="Übungen suchen" style="flex:1"><button class="btn" data-a="newex">+ Neu</button></div><div class="seg" role="tablist"><button class="${ui.exGroup?'':'on'}" data-a="exgroup" data-v="0">A–Z</button><button class="${ui.exGroup==='mg'?'on':''}" data-a="exgroup" data-v="mg">Muskelgruppe</button><button class="${ui.exGroup===true?'on':''}" data-a="exgroup" data-v="1">Block</button></div><div class="mgbar">${mgFilterRow()}</div><div class="list" id="exlist">${exListHtml('')}</div>`;
 }
@@ -1064,10 +1095,12 @@ function vExercise(id){
   chartPts=R.h.map(h=>({x:h.s.start,y:metr(h.sets)?.[mk]})).filter(p=>p.y!=null).reduce((a,q)=>{const l=a[a.length-1];if(l&&new Date(l.x).toDateString()===new Date(q.x).toDateString()){if(mk==='minA'?q.y<l.y:q.y>l.y)l.y=q.y}else a.push({...q});return a},[]);chartUnit=md[2];chartD=['e1','vol','adTot'].includes(mk)?1:3;
   let rm='';
   if(t==='weight'&&R.w.length){
-    const rows=[1,2,3,5,8,10,12].map(r=>{const c=R.w.filter(x=>x.r>=r);if(!c.length)return'';const b=c.reduce((a,x)=>x.kg>a.kg?x:a);return`<tr><td>${r} Wdh.</td><td><b>${fmt(b.kg)} kg</b></td><td class="mut">${dshort(b.at)}</td></tr>`}).join('');
+    const best=[];for(let r=1;r<=15;r++){const c=R.w.filter(x=>x.r>=r&&x.kg>0);if(!c.length)break;best.push({r,b:c.reduce((a,x)=>x.kg>a.kg?x:a)})}
+    const grp=[];for(const o of best){const l=grp[grp.length-1];if(l&&Math.abs(l.b.kg-o.b.kg)<1e-6)l.to=o.r;else grp.push({from:o.r,to:o.r,b:o.b})}
+    const rows=grp.map(g=>`<tr><td>${g.from===g.to?g.from:g.from+'–'+g.to} Wdh.</td><td><b>${fmt(g.b.kg)} kg</b></td><td class="mut">${dshort(g.b.at)}</td></tr>`).join('');
     rm=`<h2>Wiederholungs-Rekorde</h2><p class="small mut">Schwerstes Gewicht, das du mindestens so oft bewegt hast.</p><table><thead><tr><th>Wdh.</th><th>Gewicht</th><th>Datum</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
-  return`${head(esc(e.name),1)}<div class="row mut small" style="margin-top:4px"><span class="sp">${e.arch?'Archiviert · ':''}${TYPES[t]}${mgOf(e)?' · '+esc(MGL[mgOf(e)]):''}</span><button class="more" data-a="exmenu" aria-label="Optionen für ${esc(e.name)}">⋯</button></div>${e.note?`<button class="exnote" data-a="exnote" data-id="${esc(e.id)}" aria-label="Notiz zur Übung bearbeiten: ${esc(e.note)}">${ICON.note}<span>${esc(e.note)}</span></button>`:''}
+  return`${head(esc(e.name),1)}<div class="row mut small" style="margin-top:4px"><span class="sp">${e.arch?'Archiviert · ':''}${TYPES[t]}${mgOf(e)?' · '+esc(MGL[mgOf(e)]):''}</span>${e.arch?'':'<button class="link exedb" data-a="exedit">Bearbeiten</button>'}<button class="more" data-a="exmenu" aria-label="Weitere Optionen für ${esc(e.name)}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>${e.note?`<button class="exnote" data-a="exnote" data-id="${esc(e.id)}" aria-label="Notiz zur Übung bearbeiten: ${esc(e.note)}">${ICON.note}<span>${esc(e.note)}</span></button>`:''}
   ${R.n?`<h2>Rekorde</h2><div class="grid2">${tiles}</div>
   <h2>Verlauf</h2><div class="seg">${ms.map(m=>`<button class="${m[0]===mk?'on':''}" data-a="metric" data-m="${m[0]}">${(t==='time'?{maxR:'Längste Zeit',tot:'Zeit gesamt'}[m[0]]:SHORT[m[0]])||m[1]}</button>`).join('')}</div>
   <svg id="chart" role="img" aria-label="Verlauf ${esc(md[1])}"></svg>${rm}
@@ -1078,9 +1111,9 @@ function vProgress(){
   const sess=all('sess').filter(s=>s.end).sort((a,b)=>b.start-a.start);
   if(!sess.length)return`<h1>Fortschritt</h1><div class="empty"><p class="mut">Noch keine abgeschlossenen Trainings. Nach deinem ersten Training siehst du hier Wochen, Volumen, Rekorde und Verläufe pro Übung.</p></div>`;
   const now=new Date(),wk=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getTime()};
-  const w0=wk(now),first=wk(sess[sess.length-1].start),NW=Math.min(8,Math.max(1,Math.round((w0-first)/(7*864e5))+1)),weeks=[...Array(NW)].map((_,k)=>{const st=new Date(w0);st.setDate(st.getDate()-7*(NW-1-k));return{st:st.getTime(),n:0,vol:0}});
+  const w0=wk(now),first=wk(sess[sess.length-1].start),NW=8,weeks=[...Array(NW)].map((_,k)=>{const st=new Date(w0);st.setDate(st.getDate()-7*(NW-1-k));return{st:st.getTime(),n:0,vol:0}});
   for(const s of sess){const w=weeks.find(x=>x.st===wk(s.start));if(!w)continue;w.n++;for(const it of s.items){if(exType(it.pick)==='weight')w.vol+=metr(it.sets[it.pick]||[])?.vol||0}}
-  const mxn=Math.max(1,...weeks.map(w=>w.n));
+  const mxn=Math.max(4,...weeks.map(w=>w.n));
   const prs=sess.flatMap(s=>sessPrs(s).map(p=>({...p,at:s.start}))).slice(0,10);
   const exs=all('ex').map(e=>({e,h:hist(e.id)})).filter(x=>x.h.length).sort((a,b)=>b.h[b.h.length-1].s.start-a.h[a.h.length-1].s.start);
   const month=sess.filter(s=>s.start>Date.now()-30*864e5).length;
@@ -1099,7 +1132,7 @@ const chartRO=new ResizeObserver(()=>drawChart());
 function drawChart(){
   const svg=$('#chart');if(!svg)return;const W=svg.clientWidth||320,H=220,p={l:44,r:14,t:14,b:28};
   const pts=chartPts;
-  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Ab zwei Einheiten erscheint hier der Verlauf</text>`;return}
+  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Ab zwei Trainingstagen erscheint hier der Verlauf</text>`;return}
   const ys=pts.map(q=>q.y);let y0=Math.min(...ys),y1=Math.max(...ys);if(y0===y1){y0-=1;y1+=1}const pad=(y1-y0)*.12;y0-=pad;y1+=pad;
   const x0=pts[0].x,x1=pts[pts.length-1].x||x0+1;
   const X=x=>p.l+(x1===x0?0.5:(x-x0)/(x1-x0))*(W-p.l-p.r),Y=y=>p.t+(1-(y-y0)/(y1-y0))*(H-p.t-p.b);
@@ -1125,7 +1158,7 @@ function render(){
   $('#prof').textContent=meta.profiles.find(p=>p.id===meta.cur)?.name||'Profil';
   const c=$('#chart');chartRO.disconnect();if(c){chartRO.observe(c);drawChart()}
 }
-function go(tab){dropEmptyBlk();ui.tab=tab;ui.sub=null;ui.id=null;ui.back=null;ui.openG=null;render()}
+function go(tab){dropEmptyBlk();if(!undoFn){toastEl.hidden=true}ui.tab=tab;ui.sub=null;ui.id=null;ui.back=null;ui.openG=null;render()}
 function openSub(sub,id){ui.back={tab:ui.tab,sub:ui.sub,id:ui.id,y:scrollY,stack:ui.back};ui.sub=sub;ui.id=id;try{history.pushState({kt:1},'',location.href)}catch(e){}render()}
 addEventListener('popstate',()=>{if(ui.sub){closeSheet();back()}});
 function dropEmptyBlk(){if(ui.sub!=='blk')return;const g=items[ui.id];if(g&&g.kind==='blk'&&!(g.name||'').trim()&&!(g.ex||[]).length&&!plansUsing(g.id).length)del(g.id)}
@@ -1169,7 +1202,7 @@ function snapshotUndo(ids,msg){const prev=ids.map(id=>[id,items[id]?clone(items[
 function pickExercise(title,cb){sheet(`<h2>${title}</h2><input class="in" data-f="pq" placeholder="Suchen" aria-label="Übung suchen"><div class="list" id="pl" style="margin:10px 0">${pickList('')}</div>
   <div class="card"><b>Neue Übung anlegen</b><input class="in" id="nxn" placeholder="Name" style="margin-top:8px"><select class="in" id="nxt" style="margin-top:8px">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn" style="margin-top:8px;width:100%" data-a="pnew">Anlegen und auswählen</button></div>
   <button class="btn2" style="width:100%" data-a="close">Abbrechen</button>`,{pick:cb})}
-function pickList(q){const L=all('ex').filter(e=>!e.arch).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de')),li=e=>`<button class="li" data-a="pex" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${TYPES[e.type]}</div></div></button>`;
+function pickList(q){const L=all('ex').filter(e=>!e.arch).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de')),li=e=>`<button class="li" data-a="pex" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div>${e.type!=='weight'?`<div class="s">${TYPES[e.type]}</div>`:''}</div></button>`;
   return (L.some(mgOf)?mgSections(L,li,'hlb'):L.map(li).join(''))||(q.trim()?`<button class="li pcr" data-a="pcreate" data-q="${esc(q.trim())}"><div class="grow"><div class="t">„${esc(q.trim())}“ anlegen</div><div class="s">Neue Übung mit diesem Namen</div></div></button>`:'<p class="mut">Noch keine Übungen. Lege unten eine an.</p>')}
 const exUsed=id=>all('sess').some(s=>(s.items||[]).some(it=>(it.sets?.[id]||[]).some(x=>x.r>0)));
 function exForm(e,o){o=o||{};const used=e&&exUsed(e.id),allowed=!used?Object.keys(TYPES):e.type==='reps'?['reps','assist']:[e.type];
@@ -1239,24 +1272,43 @@ const hasSets=s=>s.items.some(it=>Object.values(it.sets||{}).some(a=>a.some(x=>x
 /* set rows that are not ticked, empty, but show values from last time */
 const rIn=row=>row.querySelector('[data-f=r],[data-f=sec]');
 const rPh=ri=>ri.dataset.f==='sec'?(/\d/.test(ri.placeholder)?parseT(ri.placeholder):null):num(ri.placeholder);
-const pendingRows=()=>[...app.querySelectorAll('.set[data-s]:not(.done):not(.head)')].filter(row=>{const ri=rIn(row);return ri&&!ri.value&&rPh(ri)>0});
+const pendingRows=()=>[...app.querySelectorAll('.set[data-s][data-ls]:not(.done):not(.head)')].filter(row=>{const ri=rIn(row);return ri&&!ri.value&&rPh(ri)>0});
 function fillRow(row,x){
   const ri=rIn(row),ki=row.querySelector('[data-f=kg]'),ke=row.querySelector('[data-f=ke]'),sgb=row.querySelector('[data-a=sign]');
-  if(x.r==null&&ri&&rPh(ri)!=null)x.r=rPh(ri);
+  if(!(x.r>0)&&ri&&rPh(ri)>0)x.r=rPh(ri);
   if(ki&&x.kg==null&&num(ki.placeholder)!=null)x.kg=num(ki.placeholder);
   if(ke&&x.ke==null&&num(ke.placeholder)!=null)x.ke=num(ke.placeholder);
   if(sgb&&x.sg==null)x.sg=sgb.dataset.sg;
 }
+/* sets with some input (kg, note …) but no reps yet */
+const hasInput=x=>x.kg!=null||x.ke!=null||x.tot!=null||!!(x.n&&String(x.n).trim());
+function partRows(){return[...app.querySelectorAll('.set[data-s]:not(.head)')].map(row=>{const c=ctx(row),x=c.sets&&c.sets[c.j];return x&&!(x.r>0)&&hasInput(x)?{row,x,ex:c.it.pick}:null}).filter(Boolean)}
+function fillPart(){for(const {row,x} of partRows()){fillRow(row,x);if(x.r>0){x.d=true;x.at=x.at||Date.now()}}}
+/* sets that would be dropped because they have input but no reps */
+const lostSets=s=>{let n=0;for(const it of s.items||[])for(const a of Object.values(it.sets||{}))for(const x of a||[])if(!(x.r>0)&&hasInput(x))n++;return n};
 function finishSession(){
   const s=active();if(!s)return;
-  const pend=pendingRows();
-  if(!hasSets(s)&&!pend.length){ask('Noch keine Sätze eingetragen. Training verwerfen?','Verwerfen',()=>{snapshotUndo([s.id],'Training verworfen');del(s.id);stopTimer();render()});return}
-  if(pend.length){sheet(`<h2>${pend.length===1?'1 Satz ist':pend.length+' Sätze sind'} nicht abgehakt</h2><p class="small mut">Sollen sie mit den grau vorgeschlagenen Werten gespeichert werden?</p><div class="list"><button class="btn big" data-a="finfill">Übernehmen und speichern</button><button class="btn2" data-a="finskip">Weglassen und speichern</button><button class="btn2" data-a="close">Zurück zum Training</button></div>`);return}
-  ask('Training beenden und speichern?','Speichern',()=>saveSession(s,Date.now()));
+  const pend=pendingRows().filter(row=>{const c=ctx(row),x=c.sets&&c.sets[c.j];return!(x&&hasInput(x))});
+  const part=partRows(),partOk=part.filter(p=>{const ri=rIn(p.row);return ri&&rPh(ri)>0}),partBad=part.length-partOk.length;
+  const typed=[];for(const it of s.items)for(const [k,a] of Object.entries(it.sets||{}))for(const x of a||[])if(x.r>0&&!x.d)typed.push(k);
+  const shown=new Set(part.map(p=>p.x));let hidden=0;for(const it of s.items)for(const [k,a] of Object.entries(it.sets||{}))for(const x of a||[])if(!(x.r>0)&&hasInput(x)&&!shown.has(x))hidden++;
+  if(!hasSets(s)&&!pend.length&&!part.length&&!hidden){ask('Noch keine Sätze eingetragen. Training verwerfen?','Verwerfen',()=>{snapshotUndo([s.id],'Training verworfen');del(s.id);stopTimer();render()});return}
+  const names=a=>{const m=new Map();a.forEach(id=>m.set(id,(m.get(id)||0)+1));return[...m].map(([id,n])=>exName(id)+(n>1?` (${n})`:'')).join(', ')};
+  const sat=n=>n===1?'1 Satz':n+' Sätze';
+  const L=[];
+  if(typed.length)L.push(`${sat(typed.length)} eingetragen, aber nicht abgehakt (${names(typed)}): ${typed.length===1?'wird':'werden'} gespeichert.`);
+  if(partOk.length)L.push(`${sat(partOk.length)} ohne Wdh. (${names(partOk.map(p=>p.ex))}): Speichern übernimmt die grauen Wdh.`);
+  if(partBad+hidden)L.push(`${sat(partBad+hidden)} ohne Wdh. und ohne Vorschlag: ${partBad+hidden===1?'geht verloren, wenn du ihn nicht ergänzt':'gehen verloren, wenn du sie nicht ergänzt'}.`);
+  if(pend.length)L.push(`${sat(pend.length)} nur grau vorgeschlagen (${names(pend.map(r=>ctx(r).it.pick))}): Speichern lässt ${pend.length===1?'ihn':'sie'} weg.`);
+  if(!L.length){ask('Training beenden und speichern?','Speichern',()=>saveSession(s,Date.now()));return}
+  const willSave=hasSets(s)||typed.length||partOk.length;
+  sheet(`<h2>Training beenden?</h2><ul class="finl small">${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><div class="list">${partBad+hidden?'<button class="btn big" data-a="close">Zurück zum Training</button>':''}${willSave?`<button class="${partBad+hidden?'btn2':'btn big'}" data-a="finsave">${partBad+hidden?'Trotzdem speichern':'Speichern'}</button>`:''}${pend.length?`<button class="${willSave?'btn2':'btn big'}" data-a="finfill">${willSave?'Auch Vorschläge übernehmen':'Vorschläge übernehmen und speichern'}</button>`:''}${!willSave?'<button class="btn2 danger" data-a="findiscard">Training verwerfen</button>':''}${partBad+hidden?'':'<button class="btn2" data-a="close">Zurück zum Training</button>'}</div>`);
 }
-function saveSession(s,end){
-  if(!hasSets(s)){snapshotUndo([s.id],'Training ohne Sätze verworfen');del(s.id);stopTimer();render();return}
-  const before=clone(s);normalizeSess(s);s.end=Math.max(end,s.start);put(s);persistNow();stopTimer();
+function saveSession(s,end,mode,pre){
+  const before=pre||clone(s);
+  if(mode==='done')for(const it of s.items)for(const k of Object.keys(it.sets||{}))it.sets[k]=(it.sets[k]||[]).filter(x=>!(x.r>0&&!x.d));
+  if(!hasSets(s)){items[s.id]=before;snapshotUndo([s.id],'Training ohne Sätze verworfen');del(s.id);stopTimer();render();return}
+  normalizeSess(s);s.end=Math.max(end,s.start);put(s);persistNow();stopTimer();
   const prs=sessPrs(s);
   const n=s.items.reduce((a,i)=>a+i.sets[i.pick].filter(isW).length,0);
   const vol=s.items.reduce((a,i)=>a+(exType(i.pick)==='weight'?metr(i.sets[i.pick])?.vol||0:0),0);
@@ -1274,7 +1326,7 @@ function checkStale(){
 }
 const act={
   back:()=>{if(history.state&&history.state.kt)history.back();else back()},
-  seed:()=>{seed();toast('Beispielpläne und Übungen angelegt');render()},
+  seed:()=>{const prev=clone(items);seed();setTimeout(()=>{const after=JSON.stringify(items);toast('Beispielpläne angelegt',()=>{if(JSON.stringify(items)!==after){toast('Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.');return}items=prev;persistNow();render()},null,8000)},0);render()},
   start:b=>{const p=items[b.dataset.id];newSession(p.name,p.id,p.groups.map(r=>Object.assign({},B(r),{id:r.id})))},
   free:()=>newSession('Freies Training',null,[]),
   note:b=>{const {s,it,i,j}=ctx(b);ui.noteOpen[s.id+':'+(it.k||i)+':'+j]=true;render();const el=app.querySelector(`[data-i="${i}"] .setnote[data-s="${j}"] input`);el&&el.focus()},
@@ -1300,17 +1352,29 @@ const act={
       x.d=true;x.at=Date.now();delete x.pr;
       const top0=row.getBoundingClientRect().top;
       if(first)fillOrder(s,it);
-      put(s);render();if(!s.end)startTimer(it.rest||settings().rest);
+      put(s);render();if(!s.end)startTimer(x.t==='a'?((v=>v>0&&v<=600?v:60)(+settings().restWarm)):(it.rest||settings().rest));
       if(first){const ni=s.items.indexOf(it),nr=app.querySelector(`section[data-i="${ni}"] .set[data-s="${j}"]`);if(nr)window.scrollBy(0,nr.getBoundingClientRect().top-top0)}
     }else{x.d=false;delete x.pr;put(s);render()}
   },
   finish:()=>finishSession(),
-  finfill:()=>{const s=active();if(!s)return;closeSheet();for(const row of pendingRows()){const {sets,j}=ctx(row);const x=sets[j];fillRow(row,x);if(x.r>0){x.d=true;x.at=x.at||Date.now()}}put(s);saveSession(s,Date.now())},
-  finskip:()=>{const s=active();if(!s)return;closeSheet();saveSession(s,Date.now())},
-  stalefin:()=>{const c=sheetCtx,s=items[c.sid];closeSheet();if(s&&!s.end)saveSession(s,c.end)},
+  finsave:()=>{const s=active();if(!s)return;closeSheet();const before=clone(s);fillPart();for(const it of s.items)for(const a of Object.values(it.sets||{}))for(const x of a||[])if(x.r>0&&!x.d){x.d=true;x.at=x.at||Date.now()}put(s);saveSession(s,Date.now(),null,before)},
+  findiscard:()=>{const s=active();if(!s)return;ask('Training verwerfen?','Verwerfen',()=>{snapshotUndo([s.id],'Training verworfen');del(s.id);stopTimer();render()},'Nichts davon wird gespeichert.')},
+  finfill:()=>{const s=active();if(!s)return;closeSheet();const before=clone(s);fillPart();for(const row of pendingRows()){const {sets,j}=ctx(row);const x=sets[j];fillRow(row,x);if(x.r>0){x.d=true;x.at=x.at||Date.now()}}for(const it of s.items)for(const a of Object.values(it.sets||{}))for(const x of a||[])if(x.r>0&&!x.d){x.d=true;x.at=x.at||Date.now()}put(s);saveSession(s,Date.now(),null,before)},
+  finskip:()=>{const s=active();if(!s)return;closeSheet();saveSession(s,Date.now(),'done')},
+  stalefin:()=>{const c=sheetCtx,s=items[c.sid];closeSheet();if(!s||s.end)return;const n=lostSets(s);
+    if(n){sheet(`<h2>Training beenden?</h2><ul class="finl small"><li>${n===1?'1 Satz hat':n+' Sätze haben'} keine Wiederholungen und ${n===1?'geht':'gehen'} beim Speichern verloren.</li></ul><div class="list"><button class="btn big" data-a="stalecont">Zum Training</button><button class="btn2" data-a="stalefin2">Trotzdem speichern</button></div>`,{sid:s.id,end:c.end});return}
+    saveSession(s,c.end)},
+  stalecont:()=>{closeSheet();go('training')},
+  stalefin2:()=>{const c=sheetCtx,s=items[c.sid];closeSheet();if(s&&!s.end)saveSession(s,c.end)},
   unfinish:()=>{const b=sheetCtx?.before;if(b){items[b.id]=b;persist();closeSheet();render()}},
   discard:()=>{const s=active();ask('Training verwerfen? Alle Sätze dieser Einheit gehen verloren.','Verwerfen',()=>{snapshotUndo([s.id],'Training verworfen');del(s.id);stopTimer();render()})},
-  editdone:()=>{const s=items[ui.editing];if(s){normalizeSess(s);put(s)}const id=ui.editing;ui.editing=null;ui.tab='training';ui.sub='sess';ui.id=id;render()},
+  editdone:b=>{const s=items[ui.editing];const force=b&&b.dataset&&b.dataset.force;
+    if(s&&!force){const n=lostSets(s);
+      if(!hasSets(s)){sheet(`<h2>Keine Sätze mehr</h2><p class="small mut" style="margin:-4px 0 12px">In diesem Training steht kein Satz mit Wiederholungen mehr.</p><div class="list"><button class="btn big" data-a="close">Zurück zum Bearbeiten</button><button class="btn2 danger" data-a="editdel">Training löschen</button></div>`);return}
+      if(n){sheet(`<h2>Bearbeiten beenden?</h2><ul class="finl small"><li>${n===1?'1 Satz hat':n+' Sätze haben'} keine Wiederholungen und ${n===1?'geht':'gehen'} verloren.</li></ul><div class="list"><button class="btn big" data-a="close">Zurück zum Bearbeiten</button><button class="btn2" data-a="editdone" data-force="1">Trotzdem fertig</button></div>`);return}}
+    closeSheet();const before=s?clone(s):null;if(s){normalizeSess(s);put(s)}const id=ui.editing;ui.editing=null;ui.tab='training';ui.sub='sess';ui.id=id;render();
+    if(force&&before)toast('Gespeichert',()=>{items[before.id]=before;persist();render()})},
+  editdel:()=>{const s=items[ui.editing];closeSheet();if(!s)return;ask('Training löschen?','Löschen',()=>{snapshotUndo([s.id],'Training gelöscht');del(s.id);ui.editing=null;go('training')})},
   timer:()=>startTimer(curRest()),
   tminus:()=>{ui.timerEnd-=15000;ui.timerDur=Math.max(15,ui.timerDur-15);lsSet(ROOT+'.timer',JSON.stringify([ui.timerEnd,ui.timerDur]));tick()},
   tplus:()=>{ui.timerEnd+=15000;ui.timerDur+=15;lsSet(ROOT+'.timer',JSON.stringify([ui.timerEnd,ui.timerDur]));tick()},
@@ -1319,7 +1383,7 @@ const act={
   opensess:b=>openSub('sess',b.dataset.id),
   editsess:b=>{if(active()){toast('Beende zuerst das laufende Training');return}ui.editing=b.dataset.id;ui.sub=null;ui.tab='training';ui.back=null;history.replaceState(null,'','#training');render()},
   delsess:b=>{const id=b.dataset.id;ask('Dieses Training löschen?','Löschen',()=>{snapshotUndo([id],'Training gelöscht');del(id);back()})},
-  newplan:()=>sheet(`<h2>Neuer Plan</h2><input class="in" id="npn" placeholder="Name, z. B. Push A" enterkeyhint="done" autocomplete="off"><div class="list" style="margin-top:14px"><button class="btn big" data-a="newplansave">Sichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`),
+  newplan:()=>sheet(`<h2>Neuer Plan</h2><input class="in" id="npn" placeholder="Name, z. B. Push A" enterkeyhint="done" autocomplete="off"><div class="list" style="margin-top:14px"><button class="btn big" data-a="newplansave">Speichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`),
   newplansave:()=>{const n=($('#npn')?.value||'').trim();if(!n){$('#npn')?.focus();return}closeSheet();const p={id:uid('pl'),kind:'plan',name:n,created:Date.now(),groups:[],prog:actProg()?.id};put(p);if(ensureProgs())persist();if(ui.tab!=='plaene'){ui.tab='plaene';history.replaceState(null,'','#plaene')}openSub('plan',p.id)},
   editplan:b=>{const p=items[b.dataset.id];ui.openG=p&&p.groups.length===1?0:null;openSub('plan',b.dataset.id)},
   delplan:()=>{const id=ui.id,p=items[id];if(!p)return;const bl=blocksOnlyIn([id]);
@@ -1373,7 +1437,7 @@ const act={
   close:()=>closeSheet(),
   askok:()=>{const f=sheetCtx?.ok;closeSheet();f&&f()},
   undo:()=>{const f=undoFn;undoFn=null;toastEl.hidden=true;f&&f()},
-  settings:()=>{const st=settings(),lb=meta.backup?.[meta.cur],pre=lsGet(ROOT+'.pre.'+meta.cur);sheet(`<h2>Einstellungen</h2><label class="lb" for="drest">Standard-Pause</label><select class="in" id="drest" data-f="drest">${[45,60,75,90,120,150,180,240,300].map(r=>`<option value="${r}" ${r==st.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select>
+  settings:()=>{const st=settings(),lb=meta.backup?.[meta.cur],pre=lsGet(ROOT+'.pre.'+meta.cur);sheet(`<h2>Einstellungen</h2><label class="lb" for="drest">Standard-Pause</label><select class="in" id="drest" data-f="drest">${[45,60,75,90,120,150,180,240,300].map(r=>`<option value="${r}" ${r==st.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select><label class="lb" for="dwrest">Pause nach Aufwärmsätzen</label><select class="in" id="dwrest" data-f="dwrest">${[30,45,60,75,90,120].map(r=>`<option value="${r}" ${r==(st.restWarm||60)?'selected':''}>${mmss(r)}</option>`).join('')}</select>
     ${'wakeLock' in navigator?`<label class="cb"><input type="checkbox" data-f="dwake" ${st.wake===false?'':'checked'}> Bildschirm während des Trainings anlassen</label>`:''}
     <h2>Daten</h2><p class="small mut">${storageOk?`Alle Daten liegen nur lokal auf diesem Gerät${isIOS&&!standalone?' und hier im Safari-Tab getrennt von der Homescreen-App':''}. Sichere sie ab und zu als Datei, z. B. in iCloud Drive.`:'Achtung: Dieser Browser erlaubt hier keinen dauerhaften Speicher. Daten gehen beim Schließen verloren. Sichere sie vorher.'} ${lb?`Letztes Backup: ${dstr(lb).replace(/\.$/,'')}.`:'Noch kein Backup.'}</p>
     <div class="list"><button class="btn2" data-a="export">Backup als Datei sichern</button><button class="btn2" data-a="copyexport">Backup als Text kopieren</button><button class="btn2" data-a="import">Backup laden</button>${pre?'<button class="btn2" data-a="restorepre">Stand vor dem letzten Laden wiederherstellen</button>':''}${lsGet(ROOT+'.prex.'+meta.cur)?'<button class="btn2" data-a="restorepre" data-k="prex">Stand vor dem letzten Plan-Import wiederherstellen</button>':''}</div>
@@ -1414,7 +1478,7 @@ function progSheet(){const P=progs(),a=actProg();
   sheet(`<h2>Programme</h2><p class="small mut" style="margin:-4px 0 12px">Ein Programm fasst Pläne zusammen, z. B. Push/Pull/Beine. Die Startseite zeigt das aktive.</p>
   <div class="grp">${P.map(p=>{const n=progPlans(p).length;return`<button class="gr${a&&p.id===a.id?' on':''}" data-a="progset" data-id="${esc(p.id)}" aria-pressed="${!!(a&&p.id===a.id)}"><span class="grow">${esc(p.name)}<span class="gs">${n} ${n===1?'Plan':'Pläne'}</span></span><span class="ck">✓</span></button>`}).join('')}</div>
   <div class="row" style="margin:6px 0 14px"><input class="in sp" id="prgn" placeholder="Name für neues Programm" autocomplete="off" style="flex:1"><button class="btn" data-a="progadd">Anlegen</button></div>
-  ${a?`<div class="grp"><button class="gr" data-a="progren"><span class="grow">„${esc(a.name)}“ umbenennen</span></button><button class="gr" data-a="xout"><span class="grow">„${esc(a.name)}“ teilen</span></button><button class="gr" data-a="xin"><span class="grow">Pläne importieren</span></button>${P.length>1?`<button class="gr dz" data-a="progdel"><span class="grow">„${esc(a.name)}“ löschen</span></button>`:''}</div>`:''}
+  ${a?`<div class="grp"><button class="gr" data-a="progren"><span class="grow">„${esc(a.name)}“ umbenennen</span></button><button class="gr" data-a="xout"><span class="grow">„${esc(a.name)}“ teilen</span></button><button class="gr" data-a="xin"><span class="grow">Pläne importieren</span></button>${a?`<button class="gr dz" data-a="progdel"><span class="grow">„${esc(a.name)}“ löschen</span></button>`:''}</div>`:''}
   <button class="btn2 big" data-a="close">Fertig</button>`)}
 Object.assign(act,{
   progsw:()=>progSheet(),
@@ -1422,9 +1486,12 @@ Object.assign(act,{
   progadd:()=>{const n=($('#prgn')?.value||'').trim();if(!n){$('#prgn')?.focus();return}const p={id:uid('prog'),kind:'prog',name:n,created:Date.now()};put(p);const st=settings();st.prog=p.id;put(st);closeSheet();ui.plSeg='plan';if(ui.tab!=='plaene'){location.hash='#plaene'}else render();toast('Programm „'+n+'“ angelegt. Lege jetzt Pläne an oder verschiebe welche hierher.')},
   progren:()=>{const p=actProg();if(!p)return;sheet(`<h2>Programm umbenennen</h2><input class="in" id="prgr" value="${esc(p.name)}" autocomplete="off"><div class="list" style="margin-top:10px"><button class="btn big" data-a="progrensave">Speichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{prog:p.id})},
   progrensave:()=>{const p=items[sheetCtx?.prog];const n=($('#prgr')?.value||'').trim();if(p&&n){p.name=n;put(p)}closeSheet();render()},
-  progdel:()=>{const p=actProg();if(!p||progs().length<2)return;const pl=progPlans(p);
+  progdel:()=>{const p=actProg();if(!p)return;const pl=progPlans(p);
     const bl=blocksOnlyIn(pl.map(x=>x.id));
-    ask(`Programm „${p.name}“ löschen?`,'Löschen',()=>{const st=settings();snapshotUndo([p.id,'settings',...pl.map(x=>x.id),...bl],'Programm gelöscht');bl.forEach(del);pl.forEach(x=>del(x.id));del(p.id);st.prog=progs()[0]?.id;put(st);closeSheet();render()},
+    ask(`Programm „${p.name}“ löschen?`,'Löschen',()=>{const ids=[p.id,'settings',...pl.map(x=>x.id),...bl],prev=ids.map(id=>[id,items[id]?clone(items[id]):null]),had=new Set(progs().map(x=>x.id));
+      const st=settings();bl.forEach(del);pl.forEach(x=>del(x.id));del(p.id);if(!progs().length)ensureProgs('Mein Programm');st.prog=progs()[0]?.id;put(st);
+      for(const x of progs())if(!had.has(x.id))prev.push([x.id,null]);
+      toast('Programm gelöscht',()=>{const gone=prev.filter(([id,o])=>!o).map(([id])=>id);for(const [id,o] of prev){if(o)items[id]=o;else delete items[id]}const to=items.settings&&items.settings.prog;for(const pl of all('plan'))if(gone.includes(pl.prog)){pl.prog=to;put(pl)}ensureProgs();persist();render()},null,10000);closeSheet();render()},
       (pl.length?`Mit gelöscht ${pl.length===1?'wird der Plan':'werden die Pläne'} ${nameList(pl.map(x=>x.id))}`+(bl.length?` und ${bl.length===1?'der Block, der':'die Blöcke, die'} nur dort ${bl.length===1?'vorkommt':'vorkommen'}: ${nameList(bl)}`:'')+'. ':'')+'Übungen, Rekorde und vergangene Trainings bleiben erhalten.')},
   plseg:b=>{ui.plSeg=b.dataset.v;render()},
   editblk:b=>openSub('blk',b.dataset.id),
@@ -1479,7 +1546,7 @@ function xLev(a,b){if(a===b)return 0;a=a.slice(0,64);b=b.slice(0,64);const m=a.l
 function exSuggest(name,type,pool){const k=exKey(name),xk=xKey(name),out=[];
   for(const e of pool){if((e.aliases||[]).includes(xk)){out.push({e,score:4});continue}
     const ek=e._k||(e._k=exKey(e.name));let sc=0;
-    if(ek.core&&ek.core===k.core)sc=ek.qual===k.qual?3:(!ek.qual||!k.qual)?2:1;
+    if(ek.core&&(ek.core===k.core||(ek.flat&&ek.flat===k.flat)))sc=ek.qual===k.qual?3:(!ek.qual||!k.qual)?2:1;
     else if(k.flat&&ek.flat){const inter=[...k.toks].filter(t=>ek.toks.has(t)).length,uni=new Set([...k.toks,...ek.toks]).size,lr=1-xLev(k.flat,ek.flat)/Math.max(k.flat.length,ek.flat.length);if(lr>=0.85||(inter&&inter/uni>=0.5))sc=1+Math.max(lr,inter/uni)*0.5}
     if(sc)out.push({e,score:sc})}
   out.sort((a,b)=>b.score-a.score||(a.e.arch?1:0)-(b.e.arch?1:0)||a.e.name.localeCompare(b.e.name,'de'));
@@ -1494,7 +1561,7 @@ const xKey=v=>xNorm(v).toLocaleLowerCase('de-DE');
 const xInt=(v,lo,hi)=>{if(v==null||v==='')return undefined;const n=Math.round(+String(v).replace(',','.'));return isFinite(n)?Math.min(hi,Math.max(lo,n)):NaN};
 const xReps=v=>v==null||v===''?undefined:xNorm(v).replace(/\s*[-–—]\s*/g,'–').slice(0,20);
 /* text from an AI may carry code fences or prose around the JSON */
-function xExtract(t){t=String(t||'').replace(/^﻿/,'');const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f)t=f[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw new Error('Kein JSON gefunden. Der Text muss mit { beginnen und mit } enden.');if(b<a)throw new Error('Der Text ist unvollständig, am Ende fehlt die schließende }. Wurde die Antwort der KI abgeschnitten?');return JSON.parse(t.slice(a,b+1))}
+function xExtract(t){t=String(t||'').replace(/^﻿/,'');const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f)t=f[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw new Error('Das sieht nicht nach der Antwort der KI aus. Kopiere ihre ganze Antwort und füge sie hier ein.');if(b<a)throw new Error('Der Text ist unvollständig, am Ende fehlt die schließende }. Wurde die Antwort der KI abgeschnitten?');return JSON.parse(t.slice(a,b+1))}
 /* validate and normalize; returns {prog,plans,blocks,exs,errors,warnings} without touching data */
 function xParse(d){
   const E=[],W=[],exs=new Map();
@@ -1543,7 +1610,7 @@ function xApply(r,map){
     const same=bySig.get(sig(o));if(same)return same;put(o);bySig.set(sig(o),o);return o};
   let prog=actProg();
   const uniq=(name,taken)=>{let n=name,i=2;while(taken.has(xKey(n)))n=`${name} (${i++})`;return n};
-  if(r.prog){const p={id:uid('prog'),kind:'prog',name:uniq(r.prog.name,new Set(progs().map(x=>xKey(x.name)))),created:Date.now()};put(p);prog=p;const st=settings();st.prog=p.id;put(st)}
+  if(r.prog){const old=prog;const p={id:uid('prog'),kind:'prog',name:uniq(r.prog.name,new Set(progs().map(x=>xKey(x.name)))),created:Date.now()};put(p);prog=p;const st=settings();st.prog=p.id;put(st);if(old&&old.id!==p.id&&!all('plan').some(x=>x.prog===old.id))del(old.id)}
   if(!prog){ensureProgs('Mein Programm');prog=actProg()}
   const taken=new Set(progPlans(prog).map(x=>xKey(x.name)));const ex0=progPlans(prog),hasOrd=ex0.some(x=>x.order!=null);let ord=hasOrd?Math.max(...ex0.map(x=>x.order??0))+1:null,t=Date.now();
   for(const x of r.plans){const name=uniq(x.name,taken);taken.add(xKey(name));put({id:uid('pl'),kind:'plan',name,created:t++,...(hasOrd?{order:ord++}:{}),prog:prog.id,groups:x.blocks.map(b=>({id:uid('g'),bid:mkB(b).id}))})}
@@ -1551,20 +1618,20 @@ function xApply(r,map){
   return{prog,created:created.length,mapped:nMap}}
 Object.assign(act,{
   xin:()=>{closeSheet();sheet(`<h2>Pläne importieren</h2>
-    <ol class="steps"><li><span class="sn">1</span><div class="sb2"><span>Vorlage kopieren</span><button class="btn2 sa" data-a="xprompt">KI-Vorlage kopieren</button></div></li><li><span class="sn">2</span><div class="sb2"><span>In ChatGPT, Claude oder Gemini einfügen und Fotos oder Text deines Plans dazugeben</span></div></li><li><span class="sn">3</span><div class="sb2"><span>Antwort der KI hier einfügen</span><textarea class="in" id="ximp" rows="3" placeholder="Antwort einfügen" aria-label="Antwort der KI oder Plan-Text" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><label class="filepick small">oder Datei wählen<input type="file" accept=".json,application/json,text/plain" data-f="ximpf" aria-label="Datei wählen"></label></div></li></ol>
+    <ol class="steps"><li><span class="sn">1</span><div class="sb2"><span>Vorlage kopieren</span><button class="btn2 sa" data-a="xprompt">KI-Vorlage kopieren</button></div></li><li><span class="sn">2</span><div class="sb2"><span>In ChatGPT, Claude oder Gemini einfügen und Fotos oder Text deines Plans dazugeben</span></div></li><li><span class="sn">3</span><div class="sb2"><span>Antwort der KI hier einfügen</span><textarea class="in" id="ximp" rows="3" placeholder="Antwort einfügen" aria-label="Antwort der KI oder Plan-Text" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><span class="xpr"><button class="link" data-a="xpaste" data-t="ximp">Einfügen</button><label class="filepick small">oder Datei wählen<input type="file" accept=".json,application/json,text/plain" data-f="ximpf" aria-label="Datei wählen"></label></span></div></li></ol>
     <div class="list"><button class="btn big" data-a="xprev">Prüfen</button><button class="btn2" data-a="close">Abbrechen</button></div>
     <p class="small mut xfoot">Es wird nichts überschrieben. Vorher siehst du eine Vorschau.</p>`)},
-  xprev:()=>{const t=$('#ximp')?.value||'';let r;try{r=xParse(xExtract(t))}catch(e){r={errors:[e&&e.message&&!(e instanceof SyntaxError)?e.message:'Der Text ist kein gültiges JSON. Oft fehlt am Ende eine Klammer oder der Text wurde abgeschnitten.']}}
+  xprev:()=>{const t=$('#ximp')?.value||'';if(!t.trim()){toast('Füge zuerst die Antwort der KI ein.',null,null,3000);$('#ximp')?.focus();return}let r;try{r=xParse(xExtract(t))}catch(e){r={errors:[e&&e.message&&!(e instanceof SyntaxError)?e.message:'Der Text ist kein gültiges JSON. Oft fehlt am Ende eine Klammer oder der Text wurde abgeschnitten.']}}
     if(r.errors.length){toast(r.errors.length===1?r.errors[0]:r.errors.length+' Fehler gefunden, Details stehen unten',null,null,4500);let el=$('#xerr');if(!el){el=document.createElement('div');el.id='xerr';el.className='xmsg';$('#ximp').after(el)}el.innerHTML=`<b>Nicht importierbar:</b><ul>${r.errors.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}${r.errors.length>12?`<li>… und ${r.errors.length-12} weitere</li>`:''}</ul>`;return}
     const have=xExisting();for(const [k,e] of r.exs){const o=have.get(k);if(!o)continue;if(e.type&&o.type!==e.type)r.warnings.push(`„${o.name}“ gibt es schon als ${TYPES[o.type]||o.type}, die Art bleibt.`);if(o.arch)r.warnings.push(`„${o.name}“ ist archiviert und wird wiederhergestellt.`)}
-    const pool=all('ex'),todo=[...r.exs].filter(([k])=>!have.has(k)).map(([k,e])=>({k,e,...exSuggest(e.name,e.type,pool)}));
+    const pool=all('ex'),fresh=!pool.some(e=>!e.arch),todo=fresh?[]:[...r.exs].filter(([k])=>!have.has(k)).map(([k,e])=>({k,e,...exSuggest(e.name,e.type,pool)}));
     const byName=pool.filter(e=>!e.arch).sort((a,b)=>a.name.localeCompare(b.name,'de'));
     const mapRow=x=>`<div class="xm"><span class="xn">${esc(x.e.name)}${x.sure?' <span class="xs">Vorschlag</span>':''}</span><select class="in" data-xmap="${esc(x.k)}" aria-label="Zuordnung für ${esc(x.e.name)}"><option value="">Neu anlegen</option>${x.list.length?`<optgroup label="Vorschläge">${x.list.map(o=>`<option value="${esc(o.id)}" ${o.id===x.sure?'selected':''}>→ ${esc(o.name)}${x.e.type&&o.type!==x.e.type?' (andere Art)':''}${o.arch?' (archiviert)':''}</option>`).join('')}</optgroup>`:''}<optgroup label="Alle Übungen">${byName.filter(o=>!x.list.includes(o)).map(o=>`<option value="${esc(o.id)}">→ ${esc(o.name)}</option>`).join('')}</optgroup></select></div>`;
     const nNew=todo.length,nB=r.plans.reduce((a,p)=>a+p.blocks.length,0)+r.blocks.length,a=actProg();
     sheet(`<h2>Vorschau</h2><p class="small mut" style="margin:-4px 0 10px">${r.prog?`Neues Programm „${esc(r.prog.name)}“, wird aktiv.`:`Kommt ins Programm „${esc(a?a.name:'Mein Programm')}“.`}</p>
-    <div class="grid2"><div class="tile"><div class="v">${r.plans.length}</div><div class="k">${r.plans.length===1?'Plan':'Pläne'}</div></div><div class="tile"><div class="v">${nB}</div><div class="k">Blöcke</div></div><div class="tile"><div class="v">${nNew}</div><div class="k">${nNew===1?'unbekannte Übung':'unbekannte Übungen'}</div></div><div class="tile"><div class="v">${r.exs.size-nNew}</div><div class="k">schon vorhanden</div></div></div>
+    <div class="grid2"><div class="tile"><div class="v">${r.plans.length}</div><div class="k">${r.plans.length===1?'Plan':'Pläne'}</div></div><div class="tile"><div class="v">${nB}</div><div class="k">Blöcke</div></div>${fresh?`<div class="tile"><div class="v">${r.exs.size}</div><div class="k">${r.exs.size===1?'Übung':'Übungen'}</div></div>`:`<div class="tile"><div class="v">${nNew}</div><div class="k">${nNew===1?'neuer Name':'neue Namen'}</div></div><div class="tile"><div class="v">${r.exs.size-nNew}</div><div class="k">schon vorhanden</div></div>`}</div>
     <div class="grp">${r.plans.map(p=>`<div class="gr"><span class="grow"><b>${esc(p.name)}</b><br><span class="small mut">${p.blocks.map(b=>esc(b.name)).join(' · ')||'keine Blöcke'}</span></span></div>`).join('')}${r.blocks.map(b=>`<div class="gr"><span class="grow"><b>${esc(b.name)}</b> <span class="small mut">einzelner Block</span></span></div>`).join('')}</div>
-    ${todo.length?`<h2>Übungen zuordnen</h2><p class="small mut">Diese Namen gibt es bei dir noch nicht. Ordne sie einer vorhandenen Übung zu, damit kein Doppel entsteht, oder lege sie neu an. Vorausgewählt ist nur, was eindeutig passt. Deine Zuordnung merkt sich die App für das nächste Mal.</p><div class="xmap">${todo.map(mapRow).join('')}</div>`:''}
+    ${todo.length?`<h2>Übungen zuordnen</h2><p class="small mut">Ist eine davon schon bei dir angelegt, wähle sie aus. Sonst wird sie neu angelegt.</p><div class="xmap">${todo.map(mapRow).join('')}</div>`:''}
     ${r.warnings.length?`<div class="xmsg"><b>Hinweise:</b><ul>${r.warnings.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}${r.warnings.length>10?`<li>… und ${r.warnings.length-10} weitere</li>`:''}</ul></div>`:''}
     <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">Übernehmen</button><button class="btn2" data-a="xin">Zurück</button></div>`,{xr:r})},
   xapply:()=>{const r=sheetCtx?.xr;if(!r)return;const map=Object.create(null);sheetEl.querySelectorAll('[data-xmap]').forEach(el=>{if(el.value)map[el.dataset.xmap]=el.value});lsSet(ROOT+'.prex.'+meta.cur,JSON.stringify(items));const prev=clone(items);const out=xApply(r,map);persistNow();closeSheet();ui.plSeg='plan';
@@ -1653,7 +1720,7 @@ const mergeOk=(a,b)=>a.type===b.type||(a.type==='reps'&&b.type==='assist');
 Object.assign(act,{
   exmerge:b=>{const A=items[(b&&b.dataset&&b.dataset.id)||ui.id];if(!A||A.kind!=='ex')return;closeSheet();
     const pool=all('ex').filter(e=>e.id!==A.id&&mergeOk(A,e)),sg=exSuggest(A.name,A.type,pool).list,rest=pool.filter(e=>!sg.includes(e)).sort((x,y)=>x.name.localeCompare(y.name,'de'));
-    const row=e=>`<button class="gr" data-a="exmerge2" data-id="${esc(e.id)}"><span class="grow">${esc(e.name)}<span class="gs">${esc(TYPES[e.type]||'')}${e.arch?' · archiviert':''}</span></span><span class="chev">›</span></button>`;
+    const row=e=>`<button class="gr" data-a="exmerge2" data-id="${esc(e.id)}"><span class="grow">${esc(e.name)}${e.type!=='weight'||e.arch?`<span class="gs">${[e.type!=='weight'?esc(TYPES[e.type]||''):'',e.arch?'archiviert':''].filter(Boolean).join(' · ')}</span>`:''}</span><span class="chev">›</span></button>`;
     sheet(`<h2>„${esc(A.name)}“ zusammenführen</h2><p class="small mut" style="margin:-4px 0 12px">Wähle die Übung, die bleiben soll. Alle Trainings, Rekorde und Pläne von „${esc(A.name)}“ wandern dorthin, „${esc(A.name)}“ verschwindet. Möglich sind nur Übungen derselben Art.</p>
     ${sg.length?`<div class="hlb">Ähnliche Namen</div><div class="grp">${sg.map(row).join('')}</div>`:''}${rest.length?`<div class="hlb">Alle passenden Übungen</div><div class="grp">${rest.map(row).join('')}</div>`:''}${!pool.length?'<p class="mut">Es gibt keine andere Übung derselben Art.</p>':''}
     <button class="btn2 big" data-a="close">Abbrechen</button>`,{mergeA:A.id})},
@@ -1720,6 +1787,7 @@ function onInput(e){
   if(f==='exq'){if(e.type!=='input')return;$('#exlist').innerHTML=exListHtml(t.value);return}
   if(f==='pq'){if(e.type!=='input')return;$('#pl').innerHTML=pickList(t.value);return}
   if(f==='drest'){const st=settings();st.rest=+t.value;put(st);return}
+  if(f==='dwrest'){const st=settings();const v=+t.value;if(v>0&&v<=600){st.restWarm=v;put(st)}return}
   if(f==='dwake'){const st=settings();st.wake=t.checked;put(st);if(t.checked)wakeOn();else wakeOff();return}
   if(f==='impf'&&e.type==='change'){const file=t.files&&t.files[0];if(file)file.text().then(txt=>{const ta=$('#imp');if(ta)ta.value=txt});return}
 }
@@ -1765,18 +1833,17 @@ REGELN
 
 ÜBUNGEN
 `+list.map(e=>'- '+e.name).join('\n')}
-function mgParse(t){const d=xExtract(t),arr=Array.isArray(d)?d:d&&Array.isArray(d.exercises)?d.exercises:null;if(!arr)throw new Error('In der Antwort fehlt die Liste "exercises".');
-  const byKey=new Map();for(const e of all('ex'))if(!byKey.has(xKey(e.name)))byKey.set(xKey(e.name),e);
-  const out=Object.create(null);let bad=0,unk=0;for(const o of arr.slice(0,1000)){if(!o||typeof o!=='object'){bad++;continue}const e=byKey.get(xKey(xNorm(o.name).slice(0,80))),g=mgKey(o.group??o.muscle);if(!e){unk++;continue}if(!g){bad++;continue}out[e.id]=g}
-  return{map:out,n:Object.keys(out).length,bad,unk}}
+function mgParse(t){const tt=String(t||'').replace(/```(?:json)?/gi,'').trim();let d;if(tt.startsWith('[')){try{d=JSON.parse(tt)}catch(e){d=null}}if(!d)d=xExtract(t);const arr=Array.isArray(d)?d:d&&Array.isArray(d.exercises)?d.exercises:null;if(!arr)throw new Error('In der Antwort fehlt die Liste "exercises".');
+  const nk=v=>xKey(xNorm(v).slice(0,80)),byKey=new Map();for(const e of all('ex'))if(!byKey.has(nk(e.name)))byKey.set(nk(e.name),e);const unkN=[];
+  const out=Object.create(null);let bad=0,unk=0;for(const o of arr.slice(0,1000)){if(!o||typeof o!=='object'){bad++;continue}const e=byKey.get(nk(o.name)),g=mgKey(o.group??o.muscle);if(!e){unk++;if(unkN.length<10&&o.name)unkN.push(xNorm(o.name).slice(0,40));continue}if(!g){bad++;continue}out[e.id]=g}
+  return{map:out,n:Object.keys(out).length,bad,unk,unkN}}
 function mgSheet(st){st=st||{all:false,pre:Object.create(null),ki:Object.create(null)};
   const ex=all('ex').filter(e=>!e.arch).sort((a,b)=>a.name.localeCompare(b.name,'de')),show=ex.filter(e=>st.all||!mgOf(e)||st.pre[e.id]!=null);
-  const row=e=>{const cur=mgOf(e),sg=cur?'':mgSuggest(e.name),v=st.pre[e.id]!=null?st.pre[e.id]:cur||sg,tag=st.ki[e.id]?'Von der KI':!cur&&sg&&st.pre[e.id]==null?'Vorschlag':'';
+  const row=e=>{const cur=mgOf(e),sg=cur?'':mgSuggest(e.name),v=st.pre[e.id]!=null?st.pre[e.id]:cur||sg,tag=st.ki[e.id]&&v!==cur?'Von der KI':!cur&&sg&&st.pre[e.id]==null?'Vorschlag':'';
     return`<div class="xm"><span class="xn">${esc(e.name)}${tag?` <span class="xs">${tag}</span>`:''}</span><select class="in" data-mgx="${esc(e.id)}" aria-label="Muskelgruppe für ${esc(e.name)}"><option value="">Keine</option>${MG.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`};
-  sheet(`<h2>Muskelgruppen zuordnen</h2><p class="small mut" style="margin:-4px 0 10px">${show.length?'Vorausgewählt sind Vorschläge anhand des Namens. Prüfe sie und ändere, was nicht passt. Gespeichert wird erst mit „Übernehmen“.':'Alle Übungen haben eine Muskelgruppe.'}</p>
+  sheet(`<h2>Muskelgruppen zuordnen</h2>${st.msg?`<div class="xmsg">${esc(st.msg)}</div>`:''}<p class="small mut" style="margin:-4px 0 10px">${show.length?'Vorschläge prüfen, dann übernehmen.':'Alle Übungen haben eine Muskelgruppe.'} <button class="link" data-a="mgall">${st.all?'Nur ohne Gruppe':'Alle zeigen'}</button></p>
   ${show.length?`<div class="xmap">${show.map(row).join('')}</div>`:''}
-  <div class="list" style="margin-top:12px">${show.length?'<button class="btn big" data-a="mgsave">Übernehmen</button>':''}<button class="btn2" data-a="mgall">${st.all?'Nur Übungen ohne Muskelgruppe zeigen':'Alle Übungen zeigen'}</button><button class="btn2" data-a="mgcopy">Liste für eine KI kopieren</button><button class="btn2" data-a="mgpaste">Antwort der KI einfügen</button><button class="btn2" data-a="close">Abbrechen</button></div>
-  <p class="small mut">Mit KI: Liste kopieren, in ChatGPT, Claude oder Gemini einfügen, die Antwort kopieren und über „Antwort der KI einfügen“ hier einsetzen. Auch dann prüfst du alles, bevor es gespeichert wird.</p>`,{mg:st})}
+  <div class="list" style="margin-top:12px">${show.length?'<button class="btn big" data-a="mgsave">Übernehmen</button>':''}<button class="btn2" data-a="mgki">Mit KI zuordnen</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{mg:st})}
 function mgKeep(){const st=sheetCtx&&sheetCtx.mg;if(!st)return null;sheetEl.querySelectorAll('[data-mgx]').forEach(el=>{const e=items[el.dataset.mgx];if(!e)return;const def=mgOf(e)||mgSuggest(e.name);if(el.value!==def||st.pre[e.id]!=null)st.pre[e.id]=el.value});return st}
 Object.assign(act,{
   mgassign:()=>{closeSheet();mgSheet()},
@@ -1785,19 +1852,22 @@ Object.assign(act,{
     closeSheet();if(!ch.length){toast('Nichts geändert');return}
     snapshotUndo(ch.map(c=>c[0]),`${ch.length} ${ch.length===1?'Muskelgruppe':'Muskelgruppen'} gespeichert`);for(const [id,v] of ch){const e=items[id];if(v)e.mg=v;else delete e.mg;put(e)}render()},
   mgcopy:async()=>{const st=mgKeep();const list=all('ex').filter(e=>!e.arch).sort((a,b)=>a.name.localeCompare(b.name,'de')).slice(0,400);const txt=mgPrompt(list);
-    try{await navigator.clipboard.writeText(txt);copiedFb('mgcopy');toast('Liste kopiert. Jetzt in eine KI einfügen.',null,null,3500)}catch(e){sheet(`<h2>Liste für die KI</h2><p class="small mut">Markiere den Text und kopiere ihn.</p><textarea class="in" rows="12" readonly>${esc(txt)}</textarea><button class="btn2 big" style="margin-top:10px" data-a="mgback">Zurück</button>`,{mg:st})}},
-  mgpaste:()=>{const st=mgKeep();sheet(`<h2>Antwort der KI einfügen</h2><p class="small mut">Füge die Antwort ein. Danach siehst du alle Zuordnungen und entscheidest selbst.</p><textarea class="in" id="mgin" rows="8" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="list" style="margin-top:10px"><button class="btn big" data-a="mgread">Einsetzen</button><button class="btn2" data-a="mgback">Zurück</button></div>`,{mg:st})},
+    try{await navigator.clipboard.writeText(txt);copiedFb('mgcopy')}catch(e){sheet(`<h2>Liste für die KI</h2><p class="small mut">Markiere den Text und kopiere ihn.</p><textarea class="in" rows="12" readonly>${esc(txt)}</textarea><button class="btn2 big" style="margin-top:10px" data-a="mgki">Zurück</button>`,{mg:st})}},
+  mgpaste:()=>act.mgki(),
+  mgki:()=>{const st=mgKeep();sheet(`<h2>Mit KI zuordnen</h2><ol class="steps"><li><span class="sn">1</span><div class="sb2"><span>Liste kopieren</span><button class="btn2 sa" data-a="mgcopy">Liste kopieren</button></div></li><li><span class="sn">2</span><div class="sb2"><span>In ChatGPT, Claude oder Gemini einfügen</span></div></li><li><span class="sn">3</span><div class="sb2"><span>Antwort hier einfügen</span><textarea class="in" id="mgin" rows="3" placeholder="Antwort einfügen" aria-label="Antwort der KI" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><span class="xpr"><button class="link" data-a="xpaste" data-t="mgin">Einfügen</button></span></div></li></ol><div class="list"><button class="btn big" data-a="mgread">Einsetzen</button><button class="btn2" data-a="mgback">Zurück</button></div><p class="small mut xfoot">Danach prüfst du alles, bevor es gespeichert wird.</p>`,{mg:st})},
   mgback:()=>mgSheet(sheetCtx&&sheetCtx.mg),
   mgread:()=>{const st=sheetCtx&&sheetCtx.mg||{all:false,pre:Object.create(null),ki:Object.create(null)};let r;try{r=mgParse($('#mgin')?.value||'')}catch(e){toast(e&&e.message&&!(e instanceof SyntaxError)?e.message:'Die Antwort ist kein gültiges JSON. Kopiere die ganze Antwort der KI.',null,null,5000);return}
     if(!r.n){toast('In der Antwort wurde keine deiner Übungen erkannt.',null,null,5000);return}
-    for(const id in r.map){st.pre[id]=r.map[id];st.ki[id]=1}st.all=true;mgSheet(st);
-    toast(`${r.n} ${r.n===1?'Zuordnung':'Zuordnungen'} von der KI eingesetzt${r.unk?`, ${r.unk} ${r.unk===1?'unbekannter Name':'unbekannte Namen'} ignoriert`:''}${r.bad?`, ${r.bad} ohne gültige Gruppe`:''}. Prüfen und „Übernehmen“ tippen.`,null,null,6000)},
+    let chg=0;for(const id in r.map){const e=items[id];if(r.map[id]!==mgOf(e))chg++;st.pre[id]=r.map[id];st.ki[id]=1}
+    st.msg=`Von der KI: ${chg} ${chg===1?'Änderung':'Änderungen'}`+(r.unk?`, ${r.unk} ${r.unk===1?'Name':'Namen'} nicht gefunden`+(r.unkN.length?` (${r.unkN.slice(0,3).join(', ')}${r.unkN.length>3?' …':''})`:''):'')+(r.bad?`, ${r.bad} ohne gültige Gruppe`:'')+'. Prüfen und übernehmen.';
+    for(const id in r.map)if(r.map[id]===mgOf(items[id])){delete st.pre[id];delete st.ki[id]}mgSheet(st)},
   mgfilter:()=>{const ex=all('ex').filter(e=>!e.arch),mf=ui.exMg||'',cnt=k=>ex.filter(e=>k==='_none'?!mgOf(e):mgOf(e)===k).length;
     const row=(k,l,n)=>`<button class="gr${mf===k?' on':''}" data-a="mgset" data-v="${k}"><span class="grow">${esc(l)}${n!=null?`<span class="gs">${n}</span>`:''}</span></button>`;
     sheet(`<h2>Muskelgruppe</h2><div class="grp">${row('','Alle Muskelgruppen',ex.length)}${MG.filter(([k])=>cnt(k)||mf===k).map(([k,l])=>row(k,l,cnt(k))).join('')}${cnt('_none')||mf==='_none'?row('_none','Ohne Muskelgruppe',cnt('_none')):''}</div>
     <div class="grp"><button class="gr" data-a="mgassign"><span class="grow">Muskelgruppen zuordnen</span><span class="chev">›</span></button></div><button class="btn2 big" data-a="close">Schließen</button>`)},
+  xpaste:async b=>{const el=$('#'+b.dataset.t);if(!el)return;try{const t=await navigator.clipboard.readText();if(t){el.value=t;el.dispatchEvent(new Event('input',{bubbles:true}))}else toast('Die Zwischenablage ist leer.')}catch(e){el.focus();toast('Halte das Feld gedrückt und wähle „Einfügen“.',null,null,3500)}},
   mgset:b=>{const v=b.dataset.v;ui.exMg=v==='_none'||MGL[v]?v:'';closeSheet();render()},
-  alrm:b=>{const e=items[sheetCtx&&sheetCtx.ex],v=b.dataset.v;if(!e||!e.aliases)return;e.aliases=e.aliases.filter(a=>a!==v);if(!e.aliases.length)delete e.aliases;put(e);const r=b.closest('.al');r&&r.remove();toast(`„${v}“ wird beim Import nicht mehr automatisch zugeordnet`)},
+  alrm:b=>{const e=items[sheetCtx&&sheetCtx.ex],v=b.dataset.v;if(!e||!e.aliases)return;e.aliases=e.aliases.filter(a=>a!==v);if(!e.aliases.length)delete e.aliases;put(e);const r=b.closest('.al');r&&r.remove();toast(`„${v}“ vergessen`,()=>{const x=items[e.id];if(!x)return;x.aliases=[...new Set([...(x.aliases||[]),v])].slice(-30);put(x)})},
   blkclean:()=>{const un=all('blk').filter(b=>!plansUsing(b.id).length).map(b=>b.id);if(!un.length)return;
     ask(un.length===1?'Nicht verwendeten Block löschen?':`${un.length} nicht verwendete Blöcke löschen?`,'Löschen',()=>{snapshotUndo(un,`${un.length} ${un.length===1?'Block':'Blöcke'} gelöscht`);un.forEach(del);closeSheet();render()},`${nameList(un)}. ${un.length===1?'Dieser Block steht':'Diese Blöcke stehen'} in keinem Plan. Übungen, Rekorde und vergangene Trainings bleiben erhalten.`)}
 });
