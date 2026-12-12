@@ -233,6 +233,15 @@ label.cb{-webkit-user-select:none;user-select:none}
 
 .ih .mv{display:flex;align-items:center;gap:2px;flex:none}
 .ih .mv .link{min-width:36px;padding:8px 6px}
+
+/* record medal */
+.medal{width:22px;height:22px;display:block}
+.kind .medal{width:24px;height:24px;margin:0 auto}
+.warm .kind .medal{opacity:1}
+.prm{display:inline-flex;align-items:center;gap:2px;vertical-align:-4px;margin-left:6px}
+.prm .medal{width:18px;height:18px}
+.prm b{font-size:13px;font-weight:600}
+.hs .prm{margin:0 2px 0 0;vertical-align:-3px}
 </style>
 </head>
 <body>
@@ -260,7 +269,7 @@ const dur=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floo
 const dstr=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
 const dshort=t=>new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
 const TYPES={weight:'Wdh. + Gewicht',reps:'Nur Wiederholungen',assist:'Körpergewicht + Zusatz oder Unterstützung'};
-const ICON={note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v12l-4 4H5z"/><path d="M9 9h6M9 13h4"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+const ICON={medal:'<svg class="medal" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 1.5h3.3l1.2 4.6-2.9 1.2zM16.5 1.5h-3.3L12 6.1l2.9 1.2z" fill="currentColor"/><circle cx="12" cy="14.5" r="7.5" fill="currentColor"/><path d="M12 10.2l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="var(--bg)"/></svg>',note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v12l-4 4H5z"/><path d="M9 9h6M9 13h4"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 
 /* ---------- local storage, per profile ---------- */
 const ROOT='krafttracker';
@@ -337,6 +346,8 @@ function prCheck(exId,x,prior,sessId){
   }else{if(x.r>mx(pool.map(y=>y.r)))return'Meiste Wiederholungen'}
   return'';
 }
+/* record status of a set (single place to swap the logic later) */
+const prOf=x=>x&&x.pr||'';
 function setStr(type,x){
   if(x.t==='ad')return`Adaptiv ${x.r} Wdh. · ${fmt(x.kg||0)}→${fmt(x.ke??x.kg??0)} kg · ${x.tot==null?'≈ ':''}${fmt(adTot(x))} kg gesamt`;
   if(type==='reps')return`${x.r} Wdh.`;
@@ -389,7 +400,7 @@ function vHome(){
   ${sess.length?`<h2>Letzte Trainings</h2><div class="list">${sess.slice(0,8).map(sessLi).join('')}</div>`:''}`;
 }
 function sessLi(s){const n=s.items.reduce((a,i)=>a+(i.sets[i.pick]||[]).filter(isW).length,0);const pr=(s.prs||[]).length;
-  return`<button class="li" data-a="opensess" data-id="${esc(s.id)}"><div class="grow"><div class="t">${esc(s.name)}${pr?`<span class="badge">${pr} ${pr>1?'Rekorde':'Rekord'}</span>`:''}</div><div class="s">${dstr(s.start)} · ${dur((s.end-s.start)/1000)} · ${n} Arbeitssätze</div></div><span class="chev">›</span></button>`}
+  return`<button class="li" data-a="opensess" data-id="${esc(s.id)}"><div class="grow"><div class="t">${esc(s.name)}${pr?`<span class="prm" aria-label="${pr} ${pr>1?'Rekorde':'Rekord'}">${ICON.medal}${pr>1?`<b>${pr}</b>`:''}</span>`:''}</div><div class="s">${dstr(s.start)} · ${dur((s.end-s.start)/1000)} · ${n} Arbeitssätze</div></div><span class="chev">›</span></button>`}
 
 function vSession(s){
   const editing=!!s.end;
@@ -420,7 +431,7 @@ function vItem(s,it,i){
     const lb=(name,v)=>`<span class="lv">${name}${src&&v!=null&&v!==''?' · '+v:''}</span>`;
     const note=`<label class="f nt">${lv(src&&src.n?esc(src.n):null)}<input data-f="n" value="${esc(x.n||'')}" placeholder="${src&&src.n?'':'Notiz'}" aria-label="Notiz zu diesem Satz${src&&src.n?', letztes Mal: '+esc(src.n):''}" enterkeyhint="done"></label>`;
     const chk=`<button class="chk" data-a="done" aria-label="Satz erledigt">${ICON.check}</button>`;
-    const kind=`<button class="kind" data-a="kind" aria-label="${warm?'Aufwärmsatz':ad?'Adaptiver Satz':'Arbeitssatz'} ${warm?an:wn}, Optionen">${warm?'A':wn}</button>`;
+    const kind=`<button class="kind" data-a="kind" aria-label="${warm?'Aufwärmsatz':ad?'Adaptiver Satz':'Arbeitssatz'} ${warm?an:wn}${prOf(x)?', Rekord':''}, Optionen">${prOf(x)?ICON.medal:warm?'A':wn}</button>`;
     if(ad){
       h+=`<div class="set ad ${x.d?'done':''}" data-s="${j}">${kind}
       <label class="f">${lb('Wdh.',src?.r)}<input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${x.r??''}" placeholder="${ph.r??''}" aria-label="Wiederholungen"></label>
@@ -437,7 +448,7 @@ function vItem(s,it,i){
       ${type==='assist'?`<div class="f sgn"><button class="sg" data-a="sign" data-sg="${sg}" aria-label="${sg==='+'?'Zusatzgewicht, tippen für Unterstützung':'Unterstützung, tippen für Zusatzgewicht'}">${sg==='+'?'+':'−'}</button>${src?`<span class="lv">${src.sg==='+'?'+':'−'}${kgv(src.kg||0)}</span>`:''}<input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}" aria-label="${sg==='+'?'Zusatzgewicht':'Unterstützung'} in kg"></div>`:''}
       ${note}${chk}</div>`;
     }
-    if(x.pr)h+=`<div class="prtag">Neuer Rekord: ${esc(x.pr)}</div>`;
+    if(prOf(x))h+=`<div class="prtag">Neuer Rekord: ${esc(prOf(x))}</div>`;
   });
   h+=`<div class="addrow"><button class="w" data-a="addset" data-k="a">+ Aufwärmsatz</button><button data-a="addset" data-k="w">+ Arbeitssatz</button>${type==='weight'?'<button data-a="addset" data-k="ad">+ Adaptiv</button>':''}</div></section>`;
   return h;
@@ -451,7 +462,7 @@ function vSessDetail(s){
   ${s.items.map(it=>{const t=exType(it.pick),sets=it.sets[it.pick]||[],m=metr(sets);return`<div class="hist"><div class="row"><a href="#" class="d sp" data-a="exinfo" data-id="${esc(it.pick)}">${esc(exName(it.pick))}</a>${m&&t==='weight'?`<span class="small mut">${fmt(m.vol)} kg Volumen</span>`:''}</div>${setLines(t,sets)}</div>`}).join('')||'<p class="mut">Keine Sätze.</p>'}
   <div class="row" style="margin-top:16px"><button class="btn2" data-a="editsess" data-id="${esc(s.id)}">Bearbeiten</button><button class="btn2 danger" data-a="delsess" data-id="${esc(s.id)}">Löschen</button></div>`;
 }
-function setLines(t,sets){let wn=0;return`<div class="hs">${sets.map(x=>{const w=x.t!=='a';if(w)wn++;return`<div><span class="${w?'':'w'}">${w?wn+'.':'A'} ${setStr(t,x)}</span>${x.pr?' <span class="badge">Rekord</span>':''}${x.n?` <i>– ${esc(x.n)}</i>`:''}</div>`}).join('')}</div>`}
+function setLines(t,sets){let wn=0;return`<div class="hs">${sets.map(x=>{const w=x.t!=='a';if(w)wn++;return`<div class="${prOf(x)?'pr':''}"><span class="${w?'':'w'}">${prOf(x)?`<span class="prm" title="${esc(prOf(x))}">${ICON.medal}</span>`:w?wn+'.':'A'} ${setStr(t,x)}</span>${prOf(x)?` <span class="mut small">${esc(prOf(x))}</span>`:''}${x.n?` <i>– ${esc(x.n)}</i>`:''}</div>`}).join('')}</div>`}
 
 function vPlans(){
   const plans=all('plan').sort((a,b)=>(a.created||0)-(b.created||0)),blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
