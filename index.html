@@ -315,6 +315,10 @@ h1+.mut{margin-bottom:14px}
 .card.next{background:var(--fill);border:0;border-radius:16px;padding:14px 16px;margin:2px 0 6px}
 .card.next .nx{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
 .sug{color:var(--ink)}
+
+/* per-exercise set settings chip */
+.chip .cn{border:0;background:none;padding:6px 2px;font:inherit;color:inherit;text-align:left;display:flex;flex-direction:column;line-height:1.2;width:auto;height:auto;border-radius:0}
+.chip .cn small{font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -553,7 +557,7 @@ function vItem(s,it,i){
   }
   const type=exType(p),sets=it.sets[p]||[],last=lastOf(p,s.id);
   const lw=last?last.sets.filter(x=>x.t!=='a'&&x.t!=='ad'):[],la=last?last.sets.filter(x=>x.t==='a'):[],lad=last?last.sets.filter(x=>x.t==='ad'):[];
-  h+=`<div class="meta">${it.work?`Ziel ${it.work} × ${esc(it.reps||'?')} · `:''}Pause ${mmss(it.rest||settings().rest)}${last?`<br>Letztes Mal (${dshort(last.s.start)}): ${last.sets.filter(x=>x.t!=='a').map(x=>setStr(type,x)).join(', ')||'–'}`:''}${suggest(it,type,last)}</div>`;
+  const cf=cfgOf(it,p);h+=`<div class="meta">${cf.work?`Ziel ${cf.work} × ${esc(cf.reps||'?')}${cf.adapt&&type==='weight'?', letzter adaptiv':''} · `:''}Pause ${mmss(it.rest||settings().rest)}${last?`<br>Letztes Mal (${dshort(last.s.start)}): ${last.sets.filter(x=>x.t!=='a').map(x=>setStr(type,x)).join(', ')||'–'}`:''}${suggest(Object.assign({},it,cf),type,last)}</div>`;
   let wn=0,an=0,dn=0;
   const kgv=v=>v!=null?esc(String(Math.round(v*10)/10).replace('.',',')):'';
   if(sets.some(x=>x.t!=='ad'))h+=`<div class="set head ${type==='reps'?'reps':''}"><span>Satz</span><span>Wdh.</span>${type!=='reps'?`<span>${type==='assist'?'kg (− Hilfe / + Zusatz)':'kg'}</span>`:''}<span></span><span></span></div>`;
@@ -614,14 +618,15 @@ function vPlans(){
   <button class="btn" data-a="newplan">+ Neuer Plan</button>${!plans.length?'<button class="btn2" data-a="seed">Beispielpläne anlegen</button>':''}</div>
   <h2>Gespeicherte Blöcke</h2>${blks.length?`<div class="list">${blks.map(b=>`<button class="li" data-a="blkopt" data-id="${esc(b.id)}"><div class="grow"><div class="t">${esc(b.name||'Ohne Namen')}</div><div class="s">${b.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}</div></div><span class="chev">›</span></button>`).join('')}</div>`:'<p class="small mut">Noch keine. Im Plan-Editor kannst du jeden Block mit „Als Vorlage speichern“ ablegen und dann in andere Pläne übernehmen.</p>'}`;
 }
+function cfgSum(g,id){const c=cfgOf(g,id);return`${c.warm||0}+${c.work??3}${c.reps?' × '+esc(c.reps):''}${c.adapt&&exType(id)==='weight'?' · adaptiv':''}`}
 function vPlanEdit(p){
   if(!p)return head('Nicht gefunden',1);
   const rests=[45,60,75,90,120,150,180,240,300];
   return`${head('Plan bearbeiten',1)}<label class="lb" for="pname">Name</label><input class="in" id="pname" data-f="pname" value="${esc(p.name)}">
   ${p.groups.map((g,gi)=>`<section class="card" data-g="${gi}"><div class="row"><b class="sp">Block ${gi+1}</b><button class="link" data-a="gup" aria-label="Nach oben">↑</button><button class="link" data-a="gdown" aria-label="Nach unten">↓</button><button class="link" data-a="gdel">Löschen</button></div>
   <label class="lb">Bewegungsmuster</label><input class="in" data-f="gname" value="${esc(g.name)}" placeholder="z. B. Horizontales Drücken">
-  <label class="lb">Übungen zur Auswahl</label><div class="chips">${g.ex.map((id,ei)=>`<span class="chip">${esc(exName(id))}<button data-a="grmex" data-e="${ei}" aria-label="Entfernen">✕</button></span>`).join('')}<button class="btn2" data-a="gaddex">+ Übung</button></div>
-  <div class="grid4"><div><label class="lb">Aufwärmsätze</label><input class="in" data-f="gwarm" inputmode="numeric" value="${g.warm??0}"></div><div><label class="lb">Arbeitssätze</label><input class="in" data-f="gwork" inputmode="numeric" value="${g.work??3}"></div><div><label class="lb">Ziel-Wdh.</label><input class="in" data-f="greps" value="${esc(g.reps||'')}" placeholder="8–12"></div><div><label class="lb">Pause</label><select class="in" data-f="grest">${rests.map(r=>`<option value="${r}" ${r==g.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select></div></div><label class="cb"><input type="checkbox" data-f="gad" ${g.adapt?'checked':''}> Letzter Arbeitssatz adaptiv (eGym)</label><button class="link small" data-a="gsave">${all('blk').some(b=>b.src===g.id)?'Vorlage aktualisieren':'Als Vorlage speichern'}</button></section>`).join('')}
+  <label class="lb">Übungen zur Auswahl · antippen für eigene Sätze</label><div class="chips">${g.ex.map((id,ei)=>`<span class="chip"><button class="cn" data-a="gexcfg" data-id="${esc(id)}" aria-label="Sätze für ${esc(exName(id))} einstellen">${esc(exName(id))}${g.cfg&&g.cfg[id]?`<small>${cfgSum(g,id)}</small>`:''}</button><button data-a="grmex" data-e="${ei}" aria-label="Entfernen">✕</button></span>`).join('')}<button class="btn2" data-a="gaddex">+ Übung</button></div>
+  <div class="grid4"><div><label class="lb">Aufwärmsätze</label><input class="in" data-f="gwarm" inputmode="numeric" value="${g.warm??0}"></div><div><label class="lb">Arbeitssätze</label><input class="in" data-f="gwork" inputmode="numeric" value="${g.work??3}"></div><div><label class="lb">Ziel-Wdh.</label><input class="in" data-f="greps" value="${esc(g.reps||'')}" placeholder="8–12"></div><div><label class="lb">Pause</label><select class="in" data-f="grest">${rests.map(r=>`<option value="${r}" ${r==g.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select></div></div><label class="cb"><input type="checkbox" data-f="gad" ${g.adapt?'checked':''}> Letzter Arbeitssatz adaptiv (Standard für alle Übungen im Block)</label><button class="link small" data-a="gsave">${all('blk').some(b=>b.src===g.id)?'Vorlage aktualisieren':'Als Vorlage speichern'}</button></section>`).join('')}
   <div class="list" style="margin-top:12px"><button class="btn2" data-a="gadd">+ Block hinzufügen</button><button class="btn2 danger" data-a="delplan">Plan löschen</button></div>`;
 }
 function exListHtml(q){
@@ -775,11 +780,13 @@ setInterval(tick,250);
 /* ---------- actions ---------- */
 const cur=()=>ui.editing&&items[ui.editing]?items[ui.editing]:active();
 function ctx(b){const s=cur(),ie=b.closest('[data-i]');if(!s||!ie)return{};const it=s.items[+ie.dataset.i];const se=b.closest('[data-s]');const sets=it.pick?(it.sets[it.pick]||(it.sets[it.pick]=[])):[];return{s,it,i:+ie.dataset.i,j:se?+se.dataset.s:null,sets}}
-function makeSets(it,id){if(it.sets[id]&&it.sets[id].length)return;const w=[...Array(it.work==null?3:+it.work)].map(()=>({t:'w'}));if(it.adapt&&w.length&&exType(id)==='weight')w[w.length-1].t='ad';it.sets[id]=[...Array(+it.warm||0)].map(()=>({t:'a'})).concat(w)}
+/* per-exercise set settings inside a block override the block defaults */
+function cfgOf(it,id){const c=(it.cfg&&it.cfg[id])||{};return{warm:c.warm??it.warm,work:c.work??it.work,reps:c.reps??it.reps,adapt:c.adapt??it.adapt}}
+function makeSets(it,id){if(it.sets[id]&&it.sets[id].length)return;const c=cfgOf(it,id);const w=[...Array(c.work==null?3:+c.work)].map(()=>({t:'w'}));if(c.adapt&&w.length&&exType(id)==='weight')w[w.length-1].t='ad';it.sets[id]=[...Array(+c.warm||0)].map(()=>({t:'a'})).concat(w)}
 function newSession(name,planId,groups){
   const prevS=all('sess').filter(x=>x.end).sort((a,b)=>b.start-a.start);
   const lastPick=g=>{for(const x of prevS){const it=x.items.find(i=>i.gid&&i.gid===g.id);if(it&&it.pick)return it.pick}return null};
-  const s={id:uid('se'),kind:'sess',plan:planId||null,name,start:Date.now(),end:null,items:groups.map(g=>{const opts=g.ex.filter(id=>items[id]&&!items[id].arch);const it={gid:g.id,name:g.name,opts,pick:null,rest:g.rest||settings().rest,warm:g.warm,work:g.work,reps:g.reps,adapt:!!g.adapt,sets:{}};
+  const s={id:uid('se'),kind:'sess',plan:planId||null,name,start:Date.now(),end:null,items:groups.map(g=>{const opts=g.ex.filter(id=>items[id]&&!items[id].arch);const it={gid:g.id,name:g.name,opts,pick:null,rest:g.rest||settings().rest,warm:g.warm,work:g.work,reps:g.reps,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined,sets:{}};
     const lp=opts.length===1?opts[0]:lastPick(g);if(lp&&opts.includes(lp)){it.pick=lp;makeSets(it,lp)}return it})};
   put(s);ui.tab='training';ui.sub=null;history.replaceState(null,'','#training');render();
 }
@@ -884,8 +891,16 @@ const act={
     <div class="list" style="margin-top:12px"><button class="btn2" data-a="close">Abbrechen</button></div>`)},
   gaddempty:()=>{const p=items[ui.id];closeSheet();p.groups.push({id:uid('g'),name:'',ex:[],warm:1,work:3,reps:'8–12',rest:settings().rest});put(p);render()},
   gclone:b=>{const p=items[ui.id];const [k,id]=b.dataset.id.split(':');const src=k==='blk'?items[id]:all('plan').flatMap(x=>x.groups).find(g=>g.id===id);if(!src)return;closeSheet();
-    p.groups.push({id:uid('g'),name:src.name||'',ex:src.ex.filter(e=>items[e]),warm:src.warm??1,work:src.work??3,reps:src.reps||'',rest:src.rest||settings().rest,adapt:!!src.adapt});put(p);render();toast('Block übernommen, du kannst ihn jetzt anpassen')},
-  gsave:b=>{const {g}=planOf(b);const ex=all('blk').find(x=>x.src===g.id);const o=ex||{id:uid('blk'),kind:'blk',src:g.id};Object.assign(o,{name:g.name||'',ex:[...g.ex],warm:g.warm,work:g.work,reps:g.reps,rest:g.rest,adapt:!!g.adapt});put(o);render();toast(ex?'Vorlage aktualisiert':'Block als Vorlage gespeichert')},
+    p.groups.push({id:uid('g'),name:src.name||'',ex:src.ex.filter(e=>items[e]),warm:src.warm??1,work:src.work??3,reps:src.reps||'',rest:src.rest||settings().rest,adapt:!!src.adapt,cfg:src.cfg?clone(src.cfg):undefined});put(p);render();toast('Block übernommen, du kannst ihn jetzt anpassen')},
+  gexcfg:b=>{const {p,gi,g}=planOf(b);const id=b.dataset.id,c=cfgOf(g,id),own=!!(g.cfg&&g.cfg[id]);
+    sheet(`<h2>${esc(exName(id))}</h2><p class="small mut">Sätze für diese Übung im Block „${esc(g.name||'Block')}“. ${own?'Eigene Einstellung aktiv.':'Gerade gilt der Block-Standard.'}</p>
+    <div class="grid2"><div><label class="lb" for="cw">Aufwärmsätze</label><input class="in" id="cw" inputmode="numeric" value="${c.warm??0}"></div><div><label class="lb" for="ck">Arbeitssätze</label><input class="in" id="ck" inputmode="numeric" value="${c.work??3}"></div></div>
+    <label class="lb" for="cr">Ziel-Wdh.</label><input class="in" id="cr" value="${esc(c.reps||'')}" placeholder="8–12">
+    ${exType(id)==='weight'?`<label class="cb"><input type="checkbox" id="ca" ${c.adapt?'checked':''}> Letzter Arbeitssatz adaptiv (eGym)</label>`:''}
+    <div class="list" style="margin-top:12px"><button class="btn big" data-a="gexsave">Für diese Übung speichern</button>${own?'<button class="btn2" data-a="gexreset">Block-Standard verwenden</button>':''}<button class="btn2" data-a="close">Abbrechen</button></div>`,{pid:p.id,gi,ex:id})},
+  gexsave:()=>{const c=sheetCtx,p=items[c.pid],g=p.groups[c.gi];const a=$('#ca');g.cfg=g.cfg||{};g.cfg[c.ex]={warm:Math.max(0,parseInt($('#cw').value)||0),work:Math.max(0,parseInt($('#ck').value)||0),reps:$('#cr').value.trim(),adapt:a?a.checked:false};put(p);closeSheet();render();toast('Eigene Sätze für '+exName(c.ex)+' gespeichert')},
+  gexreset:()=>{const c=sheetCtx,p=items[c.pid],g=p.groups[c.gi];if(g.cfg){delete g.cfg[c.ex];if(!Object.keys(g.cfg).length)delete g.cfg}put(p);closeSheet();render()},
+  gsave:b=>{const {g}=planOf(b);const ex=all('blk').find(x=>x.src===g.id);const o=ex||{id:uid('blk'),kind:'blk',src:g.id};Object.assign(o,{name:g.name||'',ex:[...g.ex],warm:g.warm,work:g.work,reps:g.reps,rest:g.rest,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined});put(o);render();toast(ex?'Vorlage aktualisiert':'Block als Vorlage gespeichert')},
   blkopt:b=>{const o=items[b.dataset.id];sheet(`<h2>${esc(o.name||'Block')}</h2><p class="small mut">${o.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}<br>${o.warm??0} Aufwärm- und ${o.work??3} Arbeitssätze · ${esc(o.reps||'')} Wdh. · Pause ${mmss(o.rest||settings().rest)}</p><p class="small mut">Übernehmen kannst du ihn im Plan-Editor über „+ Block hinzufügen“.</p><div class="list"><button class="btn2 danger" data-a="blkdel">Vorlage löschen</button><button class="btn2" data-a="close">Schließen</button></div>`,{blk:o.id})},
   blkdel:()=>{const id=sheetCtx.blk;closeSheet();snapshotUndo([id],'Vorlage gelöscht');del(id);render()},
   exgroup:b=>{ui.exGroup=b.dataset.v==='1';render()},
