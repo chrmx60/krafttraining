@@ -57,6 +57,10 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 
 - Es wird nie etwas überschrieben oder gelöscht. Alles kommt neu dazu.
 - Vorhandene Übungen werden über den Namen wiederverwendet. Eine archivierte Übung wird dabei wiederhergestellt. Die Art einer vorhandenen Übung bleibt unverändert.
+- Unbekannte Namen landen im Schritt „Übungen zuordnen“. Die App schlägt passende vorhandene Übungen vor. Dafür vergleicht sie Namen tolerant: Groß- und Kleinschreibung, Umlaute, Satzzeichen, Plural sowie Synonyme Deutsch/Englisch (z. B. „Bench Press“ = „Bankdrücken“). Vorausgewählt ist nur ein eindeutiger Treffer derselben Art. Zusätze in Klammern (Gerät, Hersteller, Studio) gelten als echte Unterscheidung: „Dipmaschine“ wird nie automatisch „Dipmaschine (Gym80)“ zugeordnet. Bestehende Übungen werden nie von selbst zusammengelegt.
+- Jede Zuordnung wird als Alias an der Übung gespeichert, damit derselbe Name beim nächsten Import automatisch erkannt wird.
+- „KI-Vorlage kopieren“ hängt die Namen deiner vorhandenen Übungen an, damit die KI sie direkt verwendet.
+- Doppelte Übungen, die schon existieren, lassen sich auf der Übungsseite über „Zusammenführen“ vereinen. Verlauf, Rekorde und Pläne wandern mit, es gibt Rückgängig.
 - Ein Block, der inhaltlich genau einem vorhandenen Block entspricht, wird verknüpft statt doppelt angelegt.
 - Gleichnamige Pläne oder Programme bekommen „(2)“, „(3)“ … angehängt.
 - Vor dem Übernehmen wird der komplette Stand gesichert (Zahnrad → „Stand vor dem letzten Plan-Import wiederherstellen“, getrennt von der Sicherung beim Backup-Laden). Direkt danach gibt es außerdem „Rückgängig“.
