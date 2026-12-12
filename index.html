@@ -371,6 +371,7 @@ h1+.mut{margin-bottom:14px}
 .sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
 .tg[aria-checked=true] .sw{background:var(--ink)}
 .tg[aria-checked=true] .sw::after{transform:translateX(20px);background:var(--bg)}
+.set.ad .adl{font-size:8.5px;letter-spacing:-.01em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -652,7 +653,7 @@ function vItem(s,it,i){
       <label class="f">${lb('Wdh.',src?.r)}<input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${x.r??''}" placeholder="${ph.r??''}" aria-label="Wiederholungen"></label>
       <label class="f">${lb('Start kg',kgv(src?.kg))}<input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}" aria-label="Startgewicht in kg"></label>
       <button class="ntb${x.n?' on':''}" data-a="note" aria-label="${x.n?'Notiz: '+esc(x.n):'Notiz hinzufügen'}">${ICON.note}</button>${chk}
-      <span class="adl" aria-hidden="true">eGym</span>
+      <span class="adl" aria-hidden="true">adaptiv</span>
       <label class="f">${lb('Gesamt kg',src?kgv(adTot(src)):null)}<input data-f="tot" inputmode="decimal" value="${kgv(x.tot)}" aria-label="Gesamtgewicht bewegt in kg"></label>
       <label class="f">${lb('Ende kg',kgv(src?.ke))}<input data-f="ke" inputmode="decimal" value="${kgv(x.ke)}" placeholder="${kgv(ph.ke)}" aria-label="Endgewicht in kg"></label></div>`;
       if(x.n||(src&&src.n)||ui.noteOpen[s.id+':'+i+':'+j])h+=`<div class="setnote" data-s="${j}">${note}</div>`;
