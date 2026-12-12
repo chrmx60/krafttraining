@@ -629,7 +629,10 @@ const act={
   free:()=>newSession('Freies Training',null,[]),
   pick:b=>{const {s,it}=ctx(b);const prev=clone(s);it.pick=b.dataset.id;makeSets(it,it.pick);put(s);render();toast(exName(it.pick)+' gewählt',()=>{items[s.id]=prev;persist();render()})},
   unpick:b=>{const {s,it}=ctx(b);it.pick=null;put(s);render();toast('Auswahl aufgehoben, eingetragene Sätze bleiben gespeichert')},
-  addopt:b=>{const {s,it}=ctx(b);pickExercise('Übung für „'+esc(it.name)+'“',id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);render()})},
+  addopt:b=>{const {s,it}=ctx(b);pickExercise('Übung für „'+esc(it.name)+'“',id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
+    const pl=s.plan&&items[s.plan],g=pl&&it.gid&&pl.groups.find(x=>x.id===it.gid);
+    if(g&&!g.ex.includes(id)){g.ex.push(id);put(pl);toast(exName(id)+' steht jetzt auch im Plan zur Auswahl')}
+    render()})},
   additem:()=>{const s=cur();pickExercise('Übung hinzufügen',id=>{const it={gid:null,name:'Zusätzlich',opts:[id],pick:id,rest:settings().rest,warm:0,work:3,reps:'',sets:{}};makeSets(it,id);s.items.push(it);put(s);render()})},
   rmitem:b=>{const {s,i}=ctx(b);snapshotUndo([s.id],'Block entfernt');s.items.splice(i,1);put(s);render()},
   kind:b=>{const {s,it,sets,i,j}=ctx(b);const x=sets[j];const opts=[['a','Aufwärmsatz'],['w','Arbeitssatz']].concat(exType(it.pick)==='weight'?[['ad','Adaptiver Satz (eGym)']]:[]);sheet(`<h2>Satz ${j+1}</h2><div class="list">${opts.map(([k,l])=>`<button class="${(x.t||'w')===k?'btn':'btn2'}" data-a="settype" data-t="${k}">${l}</button>`).join('')}<button class="btn2 danger" data-a="delset">Satz löschen</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{sid:s.id,i,j})},
