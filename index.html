@@ -718,6 +718,17 @@ svg:has(#chtip){cursor:pointer;-webkit-tap-highlight-color:transparent}
 .set.ad .f input::placeholder{font-size:14px}
 /* Zusammenführen: Suche */
 .sh input[data-f=mq]{margin:0 0 12px}
+/* v15 logic defaults, refined by design */
+.pkhd{display:flex;gap:8px;align-items:center}.pkhd .in{flex:1;min-width:0}.pkhd .pknew{flex:none;white-space:nowrap;min-height:44px;padding:0 14px}
+.ih .swb{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--ink);padding:0;margin-left:auto}.ih .swb svg{width:22px;height:22px}.ih .swb+.more{margin-left:0}
+
+/* ---------- UI v15: Tauschen + Suchzeile ---------- */
+.ih .swb{margin:6px 0 0 auto;border-radius:50%}
+.ih .swb:active,.ih .more:active{background:var(--fill)}
+.ih .swb+.more{margin:6px -10px 0 0}
+.pkhd{margin-bottom:6px}
+.pkhd .in{min-height:44px}
+.pkhd .pknew{min-height:44px;border-radius:999px;font-size:15px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1016,7 +1027,7 @@ function vSession(s){
 }
 function vItem(s,it,i){
   const p=it.pick;
-  let h=`<section class="card" data-i="${i}"><div class="ih"><div>${p?(it.gid?`<small>${esc(it.name)}</small>`:(s.plan&&s.items.some(x=>x.gid)?'<small>Zusätzlich</small>':(mgOf(items[p])?`<small>${esc(MGL[items[p].mg])}</small>`:''))):''}<h3>${p?(it.opts.length>1||it.gid?`<button class="exsw" data-a="swapm" aria-label="Übung wechseln, gewählt: ${esc(exName(p))}">${esc(exName(p))}<svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`):esc(it.name)}</h3>${p&&it.opts.length>1?`<div class="exn">${it.opts.length} Übungen zur Auswahl</div>`:''}</div><button class="more" data-a="imenu" aria-label="Optionen für diesen Block"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
+  let h=`<section class="card" data-i="${i}"><div class="ih"><div>${p?(it.gid?`<small>${esc(it.name)}</small>`:(s.plan&&s.items.some(x=>x.gid)?'<small>Zusätzlich</small>':(mgOf(items[p])?`<small>${esc(MGL[items[p].mg])}</small>`:''))):''}<h3>${p?(it.opts.length>1||it.gid?`<button class="exsw" data-a="swapm" aria-label="Übung tauschen, gewählt: ${esc(exName(p))}">${esc(exName(p))}<svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`):esc(it.name)}</h3>${p&&it.opts.length>1?`<div class="exn">${it.opts.length} Übungen zur Auswahl</div>`:''}</div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="Optionen für diesen Block"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
   if(!p){
     const lastPick=all('sess').filter(x=>x.end&&x.id!==s.id).sort((a,b)=>b.start-a.start).flatMap(x=>x.items).find(x=>x.gid&&x.gid===it.gid)?.pick;
     h+=`<div class="pkg">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="pko${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${esc(exName(id))}</span><span class="pks">${id===lastPick?'Zuletzt':l?dshort(l.s.start):''}</span></button>`}).join('')}<button class="pko add" data-a="addopt"><i class="rd pl">+</i><span class="grow">Andere Übung</span></button></div></section>`;
@@ -1287,18 +1298,17 @@ let toastT=0,undoFn=null;
 function toast(msg,undo,label,ms){undoFn=undo||null;toastEl.innerHTML=`<span>${esc(msg)}</span>${undo?`<button data-a="undo">${esc(label||'Rückgängig')}</button>`:''}`;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.hidden=true;undoFn=null},ms||6000)}
 function snapshotUndo(ids,msg){const prev=ids.map(id=>[id,items[id]?clone(items[id]):null]);toast(msg,()=>{for(const [id,o] of prev){if(o)items[id]=o;else delete items[id]}persist();render()})}
 
-function pickExercise(title,cb){sheet(`<h2>${title}</h2><input class="in" data-f="pq" placeholder="Suchen" aria-label="Übung suchen"><div class="list" id="pl" style="margin:10px 0">${pickList('')}</div>
-  <div class="card"><b>Neue Übung anlegen</b><input class="in" id="nxn" placeholder="Name" style="margin-top:8px"><select class="in" id="nxt" style="margin-top:8px" aria-label="Art der Erfassung">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select class="in" id="nxm" style="margin-top:8px" aria-label="Muskelgruppe"><option value="">Muskelgruppe (optional)</option>${MG.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select><button class="btn" style="margin-top:8px;width:100%" data-a="pnew">Anlegen und auswählen</button></div>
-  <button class="btn2" style="width:100%" data-a="close">Abbrechen</button>`,{pick:cb})}
+function pickExercise(title,cb){sheet(`<h2>${title}</h2><div class="pkhd"><input class="in" data-f="pq" placeholder="Suchen" aria-label="Übung suchen"><button class="btn2 pknew" data-a="pnewf">+ Neue Übung</button></div><div class="list" id="pl" style="margin:10px 0">${pickList('')}</div>
+  <button class="btn2" style="width:100%" data-a="close">Abbrechen</button>`,{pick:cb,ptitle:title})}
 function pickList(q){const L=all('ex').filter(e=>!e.arch).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de')),li=e=>`<button class="li" data-a="pex" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div>${e.type!=='weight'?`<div class="s">${TYPES[e.type]}</div>`:''}</div></button>`;
-  return (L.some(mgOf)?mgSections(L,li,'hlb'):L.map(li).join(''))||(q.trim()?`<button class="li pcr" data-a="pcreate" data-q="${esc(q.trim())}"><div class="grow"><div class="t">„${esc(q.trim())}“ anlegen</div><div class="s">Neue Übung mit diesem Namen</div></div></button>`:'<p class="mut">Noch keine Übungen. Lege unten eine an.</p>')}
+  return (L.some(mgOf)?mgSections(L,li,'hlb'):L.map(li).join(''))||(q.trim()?`<button class="li pcr" data-a="pcreate" data-q="${esc(q.trim())}"><div class="grow"><div class="t">„${esc(q.trim())}“ anlegen</div><div class="s">Neue Übung mit diesem Namen</div></div></button>`:'<p class="mut">Noch keine Übungen. Lege oben eine an.</p>')}
 const exUsed=id=>all('sess').some(s=>(s.items||[]).some(it=>(it.sets?.[id]||[]).some(x=>x.r>0)));
-function exForm(e,o){o=o||{};const used=e&&exUsed(e.id),allowed=!used?Object.keys(TYPES):e.type==='reps'?['reps','assist']:[e.type];
-  sheet(`<h2>${e?'Übung bearbeiten':'Neue Übung'}</h2><label class="lb" for="exn">Name</label><input class="in" id="exn" value="${esc(e?.name||'')}"><label class="lb" for="exnf">Notiz (dauerhaft, z. B. Sitzeinstellung)</label><textarea class="in" id="exnf" rows="2">${esc(e?.note||'')}</textarea><label class="lb" for="exmg">Muskelgruppe</label><select class="in" id="exmg"><option value="">Keine</option>${MG.map(([k,l])=>`<option value="${k}" ${mgOf(e)===k?'selected':''}>${esc(l)}</option>`).join('')}</select><label class="lb" for="ext">Art der Erfassung</label><select class="in" id="ext">${allowed.map(k=>`<option value="${k}" ${e?.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select>
+function exForm(e,o){o=o||{};const nm=o.name!=null?o.name:e?.name||'';const used=e&&exUsed(e.id),allowed=!used?Object.keys(TYPES):e.type==='reps'?['reps','assist']:[e.type];
+  sheet(`<h2>${e?'Übung bearbeiten':'Neue Übung'}</h2><label class="lb" for="exn">Name</label><input class="in" id="exn" value="${esc(nm)}"><label class="lb" for="exnf">Notiz (dauerhaft, z. B. Sitzeinstellung)</label><textarea class="in" id="exnf" rows="2">${esc(e?.note||'')}</textarea><label class="lb" for="exmg">Muskelgruppe</label><select class="in" id="exmg"><option value="">Keine</option>${MG.map(([k,l])=>`<option value="${k}" ${mgOf(e)===k?'selected':''}>${esc(l)}</option>`).join('')}</select><label class="lb" for="ext">Art der Erfassung</label><select class="in" id="ext">${allowed.map(k=>`<option value="${k}" ${e?.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select>
   ${used?`<p class="small mut">Die Art lässt sich nicht mehr frei ändern, weil es schon Einträge gibt und alte Sätze sonst falsch gelesen würden.${e.type==='reps'?' Der Wechsel zu „Körpergewicht“ geht, alte Sätze zählen dann als Körpergewicht.':''} Für eine andere Erfassung lege eine neue Übung an.</p>`:''}
   <p class="small mut">Körpergewicht, z. B. Klimmzüge: Pro Satz wählst du − für Unterstützung oder + für Zusatzgewicht.</p>
   ${e&&(e.aliases||[]).length?`<label class="lb">Gemerkte Namen beim Import</label><div class="alist">${e.aliases.map(a=>`<div class="al"><span class="grow">${esc(a)}</span><button class="link" data-a="alrm" data-v="${esc(a)}" aria-label="${esc(a)} vergessen">Vergessen</button></div>`).join('')}</div><p class="small mut">Diese Namen ordnet die App beim Import automatisch dieser Übung zu.</p>`:''}
-  <div class="list"><button class="btn big" data-a="exsave">Speichern</button>${e?`<button class="btn2" data-a="exmerge" data-id="${esc(e.id)}">Mit anderer Übung zusammenführen</button>`:''}${e&&!o.inline?`<button class="btn2 danger" data-a="exdel">${used?'Übung archivieren':'Übung löschen'}</button>`:''}<button class="btn2" data-a="close">Abbrechen</button></div>`,{ex:e?.id})}
+  <div class="list"><button class="btn big" data-a="exsave">${o.pick?'Anlegen und auswählen':'Speichern'}</button>${e?`<button class="btn2" data-a="exmerge" data-id="${esc(e.id)}">Mit anderer Übung zusammenführen</button>`:''}${e&&!o.inline?`<button class="btn2 danger" data-a="exdel">${used?'Übung archivieren':'Übung löschen'}</button>`:''}<button class="btn2" data-a="${o.pick?'pkback':'close'}">${o.pick?'Zurück':'Abbrechen'}</button></div>`,{ex:e?.id,pick:o.pick,ptitle:o.ptitle})}
 
 /* ---------- timer ---------- */
 let actx=null;
@@ -1515,7 +1525,9 @@ const act={
   exunarch2:()=>{closeSheet();act.exunarch()},
   exnote:b=>{const e=items[b.dataset.id];if(!e)return;closeSheet();sheet(`<h2>Notiz zur Übung</h2><p class="small mut" style="margin:-4px 0 10px">${esc(e.name)} · bleibt dauerhaft stehen, z. B. Sitzeinstellung oder Gewicht vom Schlitten.</p><textarea class="in" id="exnt" rows="3" placeholder="Notiz">${esc(e.note||'')}</textarea><div class="list" style="margin-top:12px"><button class="btn big" data-a="exntsave">Speichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{ex:e.id});const t=$('#exnt');t&&t.focus()},
   exntsave:()=>{const e=items[sheetCtx?.ex];if(!e)return;const v=$('#exnt').value.trim();if(v)e.note=v;else delete e.note;put(e);closeSheet();render()},
-  exsave:()=>{const n=$('#exn').value.trim();if(!n){$('#exn').focus();return}const id=sheetCtx?.ex;const o=id?items[id]:{id:uid('ex'),kind:'ex'};o.name=n;o.type=$('#ext').value;const nt=$('#exnf')?.value.trim();if(nt)o.note=nt;else delete o.note;const mg=$('#exmg')?.value;if(mg&&MGL[mg])o.mg=mg;else delete o.mg;put(o);closeSheet();render()},
+  exsave:()=>{const n=$('#exn').value.trim();if(!n){$('#exn').focus();return}const id=sheetCtx?.ex;const o=id?items[id]:{id:uid('ex'),kind:'ex'};o.name=n;o.type=$('#ext').value;const nt=$('#exnf')?.value.trim();if(nt)o.note=nt;else delete o.note;const mg=$('#exmg')?.value;if(mg&&MGL[mg])o.mg=mg;else delete o.mg;const cb=!id&&sheetCtx?.pick;put(o);closeSheet();if(cb)cb(o.id);else render()},
+  pnewf:()=>{const c=sheetCtx||{},q=($('[data-f=pq]')?.value||'').trim();exForm(null,{pick:c.pick,ptitle:c.ptitle,name:q});setTimeout(()=>$('#exn')?.focus(),50)},
+  pkback:()=>{const c=sheetCtx||{};if(c.pick)pickExercise(c.ptitle||'Übung wählen',c.pick);else closeSheet()},
   exdel:()=>{const id=sheetCtx.ex,e=items[id];closeSheet();const used=exUsed(id);
     const refs=all('plan').filter(p=>p.groups.some(g=>g.ex&&g.ex.includes(id))).concat(all('blk').filter(b=>b.ex.includes(id))).map(o=>o.id);
     ask(used?'Übung archivieren? Sie verschwindet aus Listen und Plänen. Vergangene Trainings und Rekorde bleiben mit Namen erhalten, und du kannst sie jederzeit wiederherstellen.':'Übung löschen? Sie wird auch aus allen Plänen entfernt.',used?'Archivieren':'Löschen',()=>{
@@ -1524,7 +1536,6 @@ const act={
       if(used){e.arch=true;put(e)}else del(id);back()})},
   exunarch:()=>{const e=items[ui.id];if(!e)return;delete e.arch;put(e);render();toast('Wiederhergestellt. Füge die Übung bei Bedarf wieder einem Plan hinzu.')},
   pex:b=>{const cb=sheetCtx?.pick;closeSheet();cb&&cb(b.dataset.id)},
-  pnew:()=>{const n=$('#nxn').value.trim();if(!n){$('#nxn').focus();return}const o={id:uid('ex'),kind:'ex',name:n,type:$('#nxt').value};const mg=$('#nxm')?.value;if(mg&&MGL[mg])o.mg=mg;put(o);const cb=sheetCtx?.pick;closeSheet();cb&&cb(o.id)},
   metric:b=>{ui.metric[exType(ui.id)]=b.dataset.m;render()},
   close:()=>closeSheet(),
   askok:()=>{const f=sheetCtx?.ok;closeSheet();f&&f()},
@@ -1845,11 +1856,11 @@ Object.assign(act,{
 function actOn(i,op,id){const sec=app.querySelector(`section[data-i="${i}"]`);if(!sec)return;const f=document.createElement('button');if(id)f.dataset.id=id;sec.appendChild(f);try{act[op](f,{preventDefault(){}})}finally{f.remove()}}
 Object.assign(act,{
   imenu:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick,n=s.items.length,O=[];
-    if(p)O.push(['swapm',it.opts.length>1?'Übung wechseln':'Andere Übung wählen']);if(p)O.push(['exinfo','Verlauf und Rekorde']);if(p)O.push(['exnote',items[p]&&items[p].note?'Notiz zur Übung bearbeiten':'Notiz zur Übung']);if(p)O.push(['exeditid','Übung bearbeiten']);
+    if(p)O.push(['swapm','Übung tauschen']);if(p)O.push(['exinfo','Verlauf und Rekorde']);if(p)O.push(['exnote',items[p]&&items[p].note?'Notiz zur Übung bearbeiten':'Notiz zur Übung']);if(p)O.push(['exeditid','Übung bearbeiten']);
     if(i>0)O.push(['iup','Nach oben']);if(i<n-1)O.push(['idown','Nach unten']);
     sheet(`<h2>${esc(p?exName(p):it.name)}</h2>${O.length?`<div class="grp">${O.map(([k,l])=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span></button>`).join('')}</div>`:''}<div class="grp"><button class="gr dz" data-a="iop" data-op="rmitem"><span class="grow">Block entfernen</span></button></div><button class="btn2 big" data-a="close">Abbrechen</button>`,{mi:i,mp:p})},
   swapm:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick;
-    sheet(`<h2>${esc(it.name)}</h2><p class="small mut" style="margin:-4px 0 12px">Eingetragene Sätze bleiben beim Wechseln gespeichert.</p><div class="grp">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow">${esc(exName(id))}${l?`<span class="gs">zuletzt ${dshort(l.s.start)}</span>`:''}</span><span class="ck">✓</span></button>`}).join('')}<button class="gr" data-a="swpick" data-id=""><span class="grow mut">+ Andere Übung</span></button></div>${p?`<div class="grp"><button class="gr" data-a="swinfo"><span class="grow">Verlauf und Rekorde: ${esc(exName(p))}</span><span class="chev">›</span></button></div>`:''}<button class="btn2 big" data-a="close">Abbrechen</button>`,{mi:i,mp:p})},
+    sheet(`<h2>Übung tauschen</h2><p class="small mut" style="margin:-4px 0 12px">${it.gid?esc(it.name)+'. ':''}Eingetragene Sätze bleiben beim Tauschen gespeichert.</p><div class="grp">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow">${esc(exName(id))}${l?`<span class="gs">zuletzt ${dshort(l.s.start)}</span>`:''}</span><span class="ck">✓</span></button>`}).join('')}<button class="gr" data-a="swpick" data-id=""><span class="grow mut">+ Andere Übung</span></button></div>${p?`<div class="grp"><button class="gr" data-a="swinfo"><span class="grow">Verlauf und Rekorde: ${esc(exName(p))}</span><span class="chev">›</span></button></div>`:''}<button class="btn2 big" data-a="close">Abbrechen</button>`,{mi:i,mp:p})},
   swpick:b=>{const c=sheetCtx||{},id=b.dataset.id;closeSheet();if(!id)return actOn(c.mi,'addopt');if(id!==c.mp)actOn(c.mi,'pick',id)},
   swinfo:b=>{const c=sheetCtx||{};closeSheet();openSub('ex',c.mp)},
   iop:b=>{const c=sheetCtx||{},op=b.dataset.op;closeSheet();actOn(c.mi,op,c.mp)},
@@ -1858,7 +1869,7 @@ Object.assign(act,{
   planprev:(b,e)=>{if(e&&e.target.closest('.play'))return;const p=items[b.dataset.id];if(!p)return;sheet(`<h2>${esc(p.name)}</h2><div class="grp">${p.groups.map(r=>{const g=B(r);return`<div class="gr"><span class="grow"><b>${esc(g.name)}</b><br><span class="small mut">${g.work??3} × ${esc(g.reps||'?')} · ${g.ex.map(id=>esc(exName(id))).join(', ')||'keine Übung'}</span></span></div>`}).join('')}</div><div class="list"><button class="btn big" data-a="start" data-id="${esc(p.id)}">Training starten</button><button class="btn2" data-a="editplan" data-id="${esc(p.id)}">Plan bearbeiten</button></div>`)},
   gotrain:()=>{location.hash==='#training'?go('training'):location.hash='#training'},
   nhide:()=>{lsSet(ROOT+'.nsafari',String(Date.now()));render()},
-  pcreate:b=>{const n=$('#nxn');if(!n)return;n.value=b.dataset.q;n.scrollIntoView({block:'center'});n.focus()},
+  pcreate:b=>{const c=sheetCtx||{};exForm(null,{pick:c.pick,ptitle:c.ptitle,name:b.dataset.q});setTimeout(()=>$('#exn')?.focus(),50)},
   gopen:b=>{const {gi}=planOf(b);ui.openG=ui.openG===gi?null:gi;render();const el=app.querySelector(`[data-g="${gi}"]`);el&&el.scrollIntoView({block:'nearest'})}
 });
 {const s0=act.start,ge=act.gaddempty,gl=act.glink,gc=act.gcopy,dn=act.done,ed=act.editplan;
