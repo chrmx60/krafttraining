@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to Krafttracker. Versions follow `0.MINOR.PATCH` during development:
+a new feature raises MINOR, wording and small fixes raise PATCH.
+The first public test version will be `1.0.0-alpha.1`.
+
+Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
+
+## [0.20.0] – 2026-12-13
+### Added
+- The app follows the device language: German if it is set to German, English for any other language.
+  This covers all screens, help, the AI template and the standard plans.
+- `?lang=de` or `?lang=en` in the URL forces a language (for testing).
+- In English, warm-up sets are marked “W” and weights use a decimal point.
+### Notes
+- Your saved data (exercise, block and plan names) stays as you typed it.
+
+## [0.19.0] – 2026-12-13
+- New sheet “New plan” with three main options (transfer, let the AI create one, standard plan) plus “Create it yourself” and “Paste a shared plan”.
+- “Create it yourself” only creates the plan when the first training day is saved.
+
+## [0.18.0] – 2026-12-13
+- “Grundplan” renamed to “Standardplan”.
+- Hint “Tap the exercise …” above the first open block; help entry on sets (A / adaptive).
+
+## [0.17.0] – 2026-12-13
+- Wording: plan › training day › block › exercise.
+- Home screen with “Create plan” and three loadable standard plans.
+- Questionnaire asks for the split (AI decides, full body, upper/lower, push/pull/legs, by muscle group).
+- AI template follows the ACSM 2026 guidelines (each muscle ≥ 2× per week, about 10 sets per muscle per week).
+- Undo after import only if nothing changed in between.
+
+## [0.16.2] – 2026-12-13
+- Plan label no longer overlaps the plan name on iOS.
+- Hint on how to get back from the in-app browser; link for the installed ChatGPT app.
+
+## [0.16.0] – 2026-12-13
+- Guided AI import: “Do you already have a plan?”, questionnaire for new plans, ChatGPT link, photo or screenshot hint,
+  resume after returning, paste button, tolerant reading of AI answers, way out to type the plan yourself.
+
+## [0.15.0] – 2026-12-13
+- “+ New exercise” at the top of the exercise picker; swap icon ⇄ in training.
+
+## [0.14.0] – 2026-12-13
+- Backup contains all profiles; restoring shows a preview first; “Restore all profiles”.
+- Time exercises: fixes for default sets.
+
+## [0.13.0] – 2026-12-13
+- “?” next to the settings with a short guide; flatter plan switcher.
+
+## [0.12.0] – 2026-12-13
+- Finishing a workout saves entered sets; grey suggestions only on request; warning for sets without reps.
+- Zoom disabled, inputs ≥ 16 px.
+
+## [0.11.0] – 2026-12-12
+- Muscle groups per exercise (suggestion or AI, always confirmed), cascading delete, three-step import, ⋯ menus.
+
+## [0.10.0] – 2026-12-12
+- Import matches exercises to existing ones (aliases), AI template lists your exercises, merge exercises, delete profile.
+
+## [0.9.0] – 2026-12-12
+- Programs (now: plans), block editor, exchange format “krafttracker-plaene” v1 with AI template.
+
+## [0.1.0 – 0.8.0] – 2026-12-12
+- First versions: plans with blocks and alternative exercises, warm-up and work sets, set types
+  (reps, reps + kg, assisted/added weight, adaptive, time), note per set, rest timer, history and records,
+  local storage with profiles and backup, installable as a home-screen app.
