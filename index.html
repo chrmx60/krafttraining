@@ -729,6 +729,33 @@ svg:has(#chtip){cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pkhd{margin-bottom:6px}
 .pkhd .in{min-height:44px}
 .pkhd .pknew{min-height:44px;border-radius:999px;font-size:15px;font-weight:600}
+/* v16 logic defaults, refined by design */
+.xstep{margin:0 0 2px;font-size:13px;color:var(--mut)}.xph{border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:4px 0 12px;font-size:15px;line-height:1.4}
+.xsteps{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:10px}.xsteps li{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.35}.xsk{flex:none;width:96px;height:52px;color:var(--ink)}.xai a{text-decoration:none;color:inherit}.xskip{display:block;margin:6px 0 12px}.xqs button{flex:1}.xman{margin:12px 0}.xman summary{color:var(--mut);font-size:15px;padding:8px 0}
+
+/* ---------- UI v16: KI-Assistent ---------- */
+.xstep{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.xstep i{flex:1;max-width:120px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) calc(var(--p)*100%),var(--fill2) 0)}
+.xstep+h2{margin-top:0}
+.sh .xw1{margin:-4px 0 14px}
+.sh .grp .gr b{font-size:17px;font-weight:600}
+.xskip{display:block;width:100%;margin:2px 0 14px;text-align:center;font-size:15px;color:var(--mut);min-height:44px}
+.xph{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;font-size:15px}
+.xsteps{gap:4px;margin:8px 0 16px;counter-reset:xs}
+.xsteps li{padding:8px 0;gap:14px;counter-increment:xs}
+.xsteps li+li{border-top:.5px solid var(--line)}
+.xsteps li>span::before{content:counter(xs) '. ';font-weight:600;color:var(--ink)}
+.xsk{width:104px;height:56px}
+.xai .gr{font-weight:600}
+.xai .chev{font-size:17px;color:var(--ink);opacity:.6}
+.xacc{margin:-4px 0 14px}
+.xman{margin:14px 0 4px}
+.xman summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--mut)}
+.xman summary::-webkit-details-marker{display:none}
+.xman summary::after{content:'›';font-size:18px;line-height:1;transition:transform .2s}
+.xman[open] summary::after{transform:rotate(90deg)}
+.xman textarea{margin-top:4px}
+#xerr.xmsg{margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -1269,7 +1296,7 @@ document.querySelector('nav.tabs').addEventListener('click',e=>{const a=e.target
 /* ---------- sheet, ask, toast ---------- */
 let sheetCtx=null;
 function sheet(html,ctx){sheetCtx=ctx||null;sheetEl.innerHTML=`<div class="sh" role="dialog" aria-modal="true">${html}</div>`;sheetEl.hidden=false}
-function closeSheet(){sheetEl.hidden=true;sheetEl.innerHTML='';sheetCtx=null}
+function closeSheet(){if(sheetCtx&&(sheetCtx.xw===5||sheetCtx.xr)){try{localStorage.removeItem(ROOT+'.xpend.'+meta.cur)}catch(e){}}sheetEl.hidden=true;sheetEl.innerHTML='';sheetCtx=null}
 sheetEl.addEventListener('click',e=>{if(e.target===sheetEl)closeSheet()});
 /* UI v4: Sheet nach unten wegwischen. Nur wenn das Sheet ganz oben steht; geänderte Eingaben werden nie verworfen (federt zurück). */
 {let d=null,dirty=false;const BG=()=>sheetEl.style.removeProperty('background');
@@ -1669,12 +1696,14 @@ const xKey=v=>xNorm(v).toLocaleLowerCase('de-DE');
 const xInt=(v,lo,hi)=>{if(v==null||v==='')return undefined;const n=Math.round(+String(v).replace(',','.'));return isFinite(n)?Math.min(hi,Math.max(lo,n)):NaN};
 const xReps=v=>v==null||v===''?undefined:xNorm(v).replace(/\s*[-–—]\s*/g,'–').slice(0,20);
 /* text from an AI may carry code fences or prose around the JSON */
-function xExtract(t){t=String(t||'').replace(/^﻿/,'');const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f)t=f[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw new Error('Das sieht nicht nach der Antwort der KI aus. Kopiere ihre ganze Antwort und füge sie hier ein.');if(b<a)throw new Error('Der Text ist unvollständig, am Ende fehlt die schließende }. Wurde die Antwort der KI abgeschnitten?');return JSON.parse(t.slice(a,b+1))}
+function xExtract(t){t=String(t||'').replace(/^﻿/,'');const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f&&f[1].includes('{'))t=f[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw new Error('Das sieht nicht nach der Antwort der KI aus. Kopiere ihre ganze Antwort und füge sie hier ein.');if(b<a)throw new Error('Der Text ist unvollständig, am Ende fehlt die schließende }. Wurde die Antwort der KI abgeschnitten?');
+  const j=t.slice(a,b+1);try{return JSON.parse(j)}catch(e){/* common AI/phone slips: curly quotes (only if there are no plain ones), trailing commas outside strings */try{return JSON.parse(xLoose(j.includes('"')?j:j.replace(/[“”„]/g,'"')))}catch(_){throw e}}}
+function xLoose(j){let o='',q=false;for(let i=0;i<j.length;i++){const c=j[i];if(q){o+=c;if(c==='\\'){o+=j[++i]??'';}else if(c==='"')q=false;continue}if(c==='"'){q=true;o+=c;continue}if(c===','){let k=i+1;while(k<j.length&&/\s/.test(j[k]))k++;if(j[k]==='}'||j[k]===']')continue}o+=c}return o}
 /* validate and normalize; returns {prog,plans,blocks,exs,errors,warnings} without touching data */
 function xParse(d){
   const E=[],W=[],exs=new Map();
   if(!d||typeof d!=='object'||Array.isArray(d))return{errors:['Oberste Ebene muss ein Objekt { … } sein.']};
-  if(d.app==='krafttracker'&&d.items)return{errors:['Das ist ein vollständiges Backup. Lade es über das Zahnrad → „Backup laden“.']};
+  if(d.app==='krafttracker'&&(d.items||d.profiles))return{errors:['Das ist ein vollständiges Backup. Lade es über das Zahnrad → „Backup laden“.']};
   if(d.format!==XF)E.push(`"format" muss "${XF}" sein.`);
   if(+d.version!==XV)E.push(`"version" muss ${XV} sein.`);
   const ex=(o,path)=>{if(typeof o==='string')o={name:o};if(!o||typeof o!=='object'){E.push(path+': Übung muss Text oder Objekt sein.');return null}
@@ -1725,12 +1754,8 @@ function xApply(r,map){
   for(const b of r.blocks)mkB(b);
   return{prog,created:created.length,mapped:nMap}}
 Object.assign(act,{
-  xin:()=>{closeSheet();sheet(`<h2>Pläne importieren</h2>
-    <ol class="steps"><li><span class="sn">1</span><div class="sb2"><span>Vorlage kopieren</span><button class="btn2 sa" data-a="xprompt">KI-Vorlage kopieren</button></div></li><li><span class="sn">2</span><div class="sb2"><span>In ChatGPT, Claude oder Gemini einfügen und Fotos oder Text deines Plans dazugeben</span></div></li><li><span class="sn">3</span><div class="sb2"><span>Antwort der KI hier einfügen</span><textarea class="in" id="ximp" rows="3" placeholder="Antwort einfügen" aria-label="Antwort der KI oder Plan-Text" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><span class="xpr"><button class="link" data-a="xpaste" data-t="ximp">Einfügen</button><label class="filepick small">oder Datei wählen<input type="file" accept=".json,application/json,text/plain" data-f="ximpf" aria-label="Datei wählen"></label></span></div></li></ol>
-    <div class="list"><button class="btn big" data-a="xprev">Prüfen</button><button class="btn2" data-a="close">Abbrechen</button></div>
-    <p class="small mut xfoot">Es wird nichts überschrieben. Vorher siehst du eine Vorschau.</p>`)},
-  xprev:()=>{const t=$('#ximp')?.value||'';if(!t.trim()){toast('Füge zuerst die Antwort der KI ein.',null,null,3000);$('#ximp')?.focus();return}let r;try{r=xParse(xExtract(t))}catch(e){r={errors:[e&&e.message&&!(e instanceof SyntaxError)?e.message:'Der Text ist kein gültiges JSON. Oft fehlt am Ende eine Klammer oder der Text wurde abgeschnitten.']}}
-    if(r.errors.length){toast(r.errors.length===1?r.errors[0]:r.errors.length+' Fehler gefunden, Details stehen unten',null,null,4500);let el=$('#xerr');if(!el){el=document.createElement('div');el.id='xerr';el.className='xmsg';$('#ximp').after(el)}el.innerHTML=`<b>Nicht importierbar:</b><ul>${r.errors.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}${r.errors.length>12?`<li>… und ${r.errors.length-12} weitere</li>`:''}</ul>`;return}
+  xin:b=>{closeSheet();xwiz(b&&b.dataset&&+b.dataset.s||1)},
+  xprev:(b,t0)=>{const t=typeof t0==='string'?t0:($('#ximp')?.value||'');const r=xCheck(t);if(r.msg){xErr(r);return}
     const have=xExisting();for(const [k,e] of r.exs){const o=have.get(k);if(!o)continue;if(e.type&&o.type!==e.type)r.warnings.push(`„${o.name}“ gibt es schon als ${TYPES[o.type]||o.type}, die Art bleibt.`);if(o.arch)r.warnings.push(`„${o.name}“ ist archiviert und wird wiederhergestellt.`)}
     const pool=all('ex'),fresh=!pool.some(e=>!e.arch),todo=fresh?[]:[...r.exs].filter(([k])=>!have.has(k)).map(([k,e])=>({k,e,...exSuggest(e.name,e.type,pool)}));
     const byName=pool.filter(e=>!e.arch).sort((a,b)=>a.name.localeCompare(b.name,'de'));
@@ -1741,8 +1766,8 @@ Object.assign(act,{
     <div class="grp">${r.plans.map(p=>`<div class="gr"><span class="grow"><b>${esc(p.name)}</b><br><span class="small mut">${p.blocks.map(b=>esc(b.name)).join(' · ')||'keine Blöcke'}</span></span></div>`).join('')}${r.blocks.map(b=>`<div class="gr"><span class="grow"><b>${esc(b.name)}</b> <span class="small mut">einzelner Block</span></span></div>`).join('')}</div>
     ${todo.length?`<h2>Übungen zuordnen</h2><p class="small mut">Ist eine davon schon bei dir angelegt, wähle sie aus. Sonst wird sie neu angelegt.</p><div class="xmap">${todo.map(mapRow).join('')}</div>`:''}
     ${r.warnings.length?`<div class="xmsg"><b>Hinweise:</b><ul>${r.warnings.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}${r.warnings.length>10?`<li>… und ${r.warnings.length-10} weitere</li>`:''}</ul></div>`:''}
-    <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">Übernehmen</button><button class="btn2" data-a="xin">Zurück</button></div>`,{xr:r})},
-  xapply:()=>{const r=sheetCtx?.xr;if(!r)return;const map=Object.create(null);sheetEl.querySelectorAll('[data-xmap]').forEach(el=>{if(el.value)map[el.dataset.xmap]=el.value});lsSet(ROOT+'.prex.'+meta.cur,JSON.stringify(items));const prev=clone(items);const out=xApply(r,map);persistNow();closeSheet();ui.plSeg='plan';
+    <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">Übernehmen</button><button class="btn2" data-a="xin" data-s="5">Zurück</button></div>`,{xr:r})},
+  xapply:()=>{const r=sheetCtx?.xr;if(!r)return;try{localStorage.removeItem(XPEND())}catch(e){}const map=Object.create(null);sheetEl.querySelectorAll('[data-xmap]').forEach(el=>{if(el.value)map[el.dataset.xmap]=el.value});lsSet(ROOT+'.prex.'+meta.cur,JSON.stringify(items));const prev=clone(items);const out=xApply(r,map);persistNow();closeSheet();ui.plSeg='plan';
     if(ui.tab!=='plaene')location.hash='#plaene';else{ui.sub=null;render()}
     toast(`Importiert: ${r.plans.length} ${r.plans.length===1?'Plan':'Pläne'}${out.created?`, ${out.created} ${out.created===1?'neue Übung':'neue Übungen'}`:''}${out.mapped?`, ${out.mapped} zugeordnet`:''}`,()=>{items=prev;persistNow();render()},null,6000)},
   xout:()=>{closeSheet();const a=actProg(),P=progPlans(a);if(!P.length&&!all('blk').length){toast('Noch nichts zum Teilen');return}
@@ -1754,6 +1779,12 @@ Object.assign(act,{
     let file=null;try{file=new File([txt],name,{type:'application/json'})}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});closeSheet();return}catch(e){if(e&&e.name==='AbortError')return}}
     try{await navigator.clipboard.writeText(txt);closeSheet();toast('Text kopiert. Schick ihn z. B. per Nachricht, die andere Person fügt ihn unter Pläne → „Pläne importieren“ ein.',null,null,6000)}catch(e){sheet(`<h2>Text zum Teilen</h2><p class="small mut">Markiere den Text und kopiere ihn.</p><textarea class="in" rows="10" readonly>${esc(txt)}</textarea><button class="btn big" style="margin-top:10px" data-a="close">Schließen</button>`)}},
+  xw:b=>xwiz(+b.dataset.s||1,b.dataset.d==='1'),
+  xmode:b=>{const q=xq();q.mode=b.dataset.v==='new'?'new':'copy';xqSave(q);xwiz(q.mode==='new'?2:3)},
+  xqset:b=>{const q=xq(),k=b.dataset.k;if(XQ[k]&&XQ[k].some(o=>o[0]===b.dataset.v)){q[k]=b.dataset.v;xqSave(q)}b.parentNode.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})},
+  xgo:b=>{const url=XAI[b.dataset.v];if(!url)return;const XP=xPromptFor(xq());let ok=true;try{navigator.clipboard.writeText(XP).catch(()=>{ok=false})}catch(e){ok=false}lsSet(XPEND(),String(Date.now()));const w=window.open(url,'_blank');if(w){try{w.opener=null}catch(_){}}setTimeout(()=>{if(!ok)sheet(`<h2>Bitte selbst kopieren</h2><p class="small mut">Kopieren wurde blockiert. Tippe in den Text, „Alles auswählen“, dann „Kopieren“, und füge ihn in der KI ein.</p><textarea class="in" rows="10" readonly>${esc(XP)}</textarea><div class="list" style="margin-top:10px"><button class="btn big" data-a="xw" data-s="5">Weiter</button></div>`,{xw:3});else if(sheetCtx&&sheetCtx.xw===3)xwiz(5)},400);if(!w)location.href=url},
+  xcancel:()=>{try{localStorage.removeItem(XPEND())}catch(e){}closeSheet()},
+  xclip:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){ui.xman=true;xwiz(5);const el=$('#xerr');if(el){el.className='xmsg';el.textContent='Die App darf die Zwischenablage nicht lesen. Füge die Antwort unten selbst ein.'}setTimeout(()=>$('#ximp')?.focus(),60);return}act.xprev(null,t)},
   xprompt:async()=>{const XP=xPrompt();try{await navigator.clipboard.writeText(XP);copiedFb('xprompt');toast('KI-Vorlage kopiert. Jetzt in eine KI einfügen.',null,null,3500)}catch(e){sheet(`<h2>KI-Vorlage</h2><p class="small mut">Markiere den Text und kopiere ihn.</p><textarea class="in" rows="12" readonly>${esc(XP)}</textarea><button class="btn2 big" style="margin-top:10px" data-a="xin">Zurück</button>`)}}
 });
 function xBuild({prog,plans,blocks}){
@@ -1844,7 +1875,7 @@ Object.assign(act,{
   pdel:b=>{const id=b.dataset.id,p=meta.profiles.find(x=>x.id===id);if(!p||id===meta.cur||meta.profiles.length<2)return;
     let n=0;try{const d=JSON.parse(lsGet(ROOT+'.data.'+id)||'{}');n=Object.values(d||{}).filter(o=>o&&o.kind==='sess').length}catch(e){}
     ask(`Profil „${p.name}“ löschen? Alle Pläne, Übungen und ${n} ${n===1?'Training':'Trainings'} dieses Profils werden entfernt.`,'Profil löschen',()=>{
-      const keys=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k===ROOT+'.data.'+id||k.startsWith(ROOT+'.data.'+id+'.')||k===ROOT+'.pre.'+id||k===ROOT+'.prex.'+id))keys.push(k)}}catch(e){}
+      const keys=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k===ROOT+'.data.'+id||k.startsWith(ROOT+'.data.'+id+'.')||k===ROOT+'.pre.'+id||k===ROOT+'.prex.'+id||k===ROOT+'.xq.'+id||k===ROOT+'.xpend.'+id))keys.push(k)}}catch(e){}
       const saved=keys.map(k=>[k,lsGet(k)]),idx=meta.profiles.indexOf(p),bk=meta.backup&&meta.backup[id];
       meta.profiles.splice(idx,1);if(meta.backup)delete meta.backup[id];
       try{localStorage.setItem(ROOT+'.meta',JSON.stringify(meta))}catch(e){meta.profiles.splice(idx,0,p);if(bk){meta.backup=meta.backup||{};meta.backup[id]=bk}closeSheet();toast('Löschen nicht möglich, der Speicher ist voll. Es wurde nichts gelöscht.',null,'',8000);return}
@@ -1890,7 +1921,7 @@ function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;unlockAudi
 function onInput(e){
   const t=e.target,f=t.dataset.f;if(!f)return;
   if(['r','kg','ke','tot','n','sec'].includes(f)){const {s,sets,j}=ctx(t);if(!s||j==null)return;const x=sets[j];if(f==='n')x.n=t.value;else if(f==='sec')x.r=parseT(t.value);else{x[f]=num(t.value);if(f==='r'&&x.r!=null)x.r=Math.round(x.r)}put(s);return}
-  if(f==='ximpf'){if(e.type==='change'){const fl=t.files&&t.files[0];if(fl)fl.text().then(x=>{const ta=$('#ximp');if(ta)ta.value=x})}return}
+  if(f==='ximpf'){if(e.type==='change'){const fl=t.files&&t.files[0];if(fl)fl.text().then(x=>{const ta=$('#ximp');if(ta)ta.value=x;act.xprev(null,x)})}return}
   if(f==='pname'){const p=items[ui.id];p.name=t.value;put(p);return}
   if(f==='pprog'){if(e.type!=='change')return;const p=items[ui.id],pr=items[t.value];if(p&&pr&&pr.kind==='prog'){p.prog=pr.id;delete p.order;put(p);toast('Plan liegt jetzt in „'+pr.name+'“')}return}
   if(f[0]==='g'){const {p,g}=planOf(t);if((f==='gwarm'||f==='greps')&&tmBlk(g)&&tmDef(g)){g.warm=0;g.reps=''}if(f==='gname')g.name=t.value;if(f==='gwarm')g.warm=Math.max(0,parseInt(t.value)||0);if(f==='gwork')g.work=Math.max(0,parseInt(t.value)||0);if(f==='greps')g.reps=t.value;if(f==='grest')g.rest=+t.value;if(f==='gad')g.adapt=t.checked;saveG(p,g);return}
@@ -2032,7 +2063,46 @@ function bkRestoreAll(b){persistNow();const metaOld=JSON.stringify(meta),saved=[
   if(!ok){if(badP){closeSheet();toast(`Profil „${badP}“ im Backup ist beschädigt. Es wurde nichts geändert.`,null,null,6000);return}storageOk=ok0;undo();loadLock=lock;closeSheet();setTimeout(()=>toast('Wiederherstellen nicht möglich, der Speicher ist voll. Es wurde nichts geändert.',null,null,6000),20);return}
   storageOk=ok0;loadProfile();ui.editing=null;closeSheet();go('training');history.replaceState(null,'','#training');toast('Alle Profile wiederhergestellt',undo,null,8000)}
 
-loadProfile();route();tick();checkStale();
+/* ---------- v16: guided AI import ---------- */
+const XQ={goal:[['muskel','Muskelaufbau'],['kraft','Kraft'],['fit','Fit und gesund']],days:[['2','2'],['3','3'],['4','4'],['5','5']],place:[['gym','Studio','im Fitnessstudio'],['hanteln','Hanteln','zuhause mit Hanteln'],['ohne','Ohne Geräte','zuhause ohne Geräte']],lvl:[['neu','Einsteiger'],['erf','Mit Erfahrung']]};
+const XQL={goal:'Ziel',days:'Trainingstage pro Woche',place:'Ausstattung',lvl:'Erfahrung'};
+function xq(){let q=null;try{q=JSON.parse(lsGet(ROOT+'.xq.'+meta.cur)||'null')}catch(e){}q=q&&typeof q==='object'&&!Array.isArray(q)?q:{};const d={mode:'copy',goal:'muskel',days:'3',place:'gym',lvl:'neu'};for(const k in d)if(typeof q[k]!=='string'||(XQ[k]&&!XQ[k].some(o=>o[0]===q[k]))||(k==='mode'&&!['copy','new'].includes(q[k])))q[k]=d[k];return q}
+const xqSave=q=>lsSet(ROOT+'.xq.'+meta.cur,JSON.stringify(q));
+function xPromptFor(q){let p=xPrompt();if(q.mode!=='new')return p;
+  const L=k=>{const o=XQ[k].find(o=>o[0]===q[k])||[];return o[2]||o[1]||''};
+  p=p.replace('Du hilfst mir, meinen Trainingsplan in eine Krafttraining-App zu übertragen. Ich schicke dir Screenshots oder Text meines bisherigen Plans. Wandle ihn in genau EIN JSON-Objekt',
+    `Erstelle mir einen Trainingsplan für eine Krafttraining-App. Meine Angaben: Ziel: ${L('goal')}. Trainingstage pro Woche: ${L('days')}. Ort: ${L('place')}${q.place==='ohne'?' (nur Körpergewicht)':''}. Erfahrung: ${L('lvl')}. Lege ein Programm mit einem Plan pro Trainingstag an, mit sinnvoller Übungsauswahl, Sätzen, Wiederholungen und Pausen. Gib pro Block, wo es passt, 1 bis 2 Alternativen an (z. B. wenn ein Gerät belegt ist). Gib das Ergebnis als genau EIN JSON-Objekt`);
+  return p.replace('- Nichts erfinden. Was nicht erkennbar ist, weglassen.','- Verwende gängige, eindeutige Übungsnamen.')}
+function xwiz(st,direct){if(st===4)st=3;const q=xq(),nw=q.mode==='new',steps=nw?[1,2,3,5]:[1,3,5],n=direct?0:steps.indexOf(st)+1,tot=steps.length,hd=t=>`${st>1&&n?`<div class="xstep"><span>Schritt ${n} von ${tot}</span><i style="--p:${(n/tot).toFixed(3)}"></i></div>`:''}<h2>${t}</h2>`;
+  const back=p=>`<button class="btn2" data-a="xw" data-s="${p}">Zurück</button>`;
+  let h='';
+  if(st===1)h=`<h2>Hast du schon einen Plan?</h2><p class="small mut xw1">Eine KI wie ChatGPT ist ein Chat-Programm. Sie liest ein Foto oder einen Screenshot deines Plans und schreibt ihn so ab, dass die App ihn versteht.</p><div class="grp"><button class="gr" data-a="xmode" data-v="copy"><span class="grow"><b>Ja, Plan übertragen</b><span class="gs">Foto oder Screenshot reicht</span></span><span class="chev">›</span></button><button class="gr" data-a="xmode" data-v="new"><span class="grow"><b>Nein, Plan erstellen lassen</b><span class="gs">die KI stellt ihn für dich zusammen</span></span><span class="chev">›</span></button><button class="gr" data-a="xw" data-s="5" data-d="1"><span class="grow"><b>Geteilten Plan einfügen</b><span class="gs">Text, den dir jemand geschickt hat</span></span><span class="chev">›</span></button><button class="gr" data-a="newplan"><span class="grow"><b>Ohne KI selbst anlegen</b><span class="gs">Plan Schritt für Schritt eintippen</span></span><span class="chev">›</span></button></div><button class="link xskip" data-a="xw" data-s="5" data-d="1">Ich habe die Antwort der KI schon kopiert</button><button class="btn2 big" data-a="close">Abbrechen</button>`;
+  else if(st===2)h=`${hd('Ein paar Fragen')}${Object.keys(XQ).map(k=>`<label class="lb">${XQL[k]}</label><div class="seg xqs" role="radiogroup" aria-label="${XQL[k]}">${XQ[k].map(([v,l])=>`<button class="${q[k]===v?'on':''}" data-a="xqset" data-k="${k}" data-v="${v}" role="radio" aria-checked="${q[k]===v}">${l}</button>`).join('')}</div>`).join('')}<div class="list"><button class="btn big" data-a="xw" data-s="3">Weiter</button>${back(1)}</div>`;
+  else if(st===3)h=`${hd(nw?'In der KI erstellen lassen':'Plan an die KI geben')}${nw?'':`<div class="xph"><b>Mach zuerst ein Foto oder einen Screenshot deines Plans.</b> Papier gut beleuchtet abfotografieren, jede Seite einzeln. Mehrere Bilder gehen.</div>`}
+    <p class="small mut">Der Knopf unten kopiert die Anweisung und öffnet ChatGPT. Dort dann:</p>
+    <ol class="xsteps"><li>SK1<span>Ins Textfeld tippen, gedrückt halten, „Einfügen“.</span></li>${nw?'':'<li>SK2<span>Auf ＋ tippen und das Foto oder den Screenshot anhängen.</span></li>'}<li>SK3<span>Senden. Ist die Antwort fertig, „Kopieren“ tippen und zurück in diese App.</span></li></ol>
+    <p class="small xacc">Beim ersten Mal brauchst du bei ChatGPT ein kostenloses Konto (E-Mail genügt, etwa 2 Minuten). Ohne App öffnet sich die Website.</p><div class="list"><button class="btn big" data-a="xgo" data-v="chatgpt">ChatGPT öffnen</button></div><details class="xman xoth"><summary>Andere KI nutzen</summary><div class="grp xai"><button class="gr" data-a="xgo" data-v="claude"><span class="grow">Claude öffnen</span><span class="chev">↗</span></button><button class="gr" data-a="xgo" data-v="gemini"><span class="grow">Gemini öffnen</span><span class="chev">↗</span></button></div></details>
+    <div class="list"><button class="btn2" data-a="xw" data-s="5">Antwort ist schon kopiert</button>${back(nw?2:1)}</div><button class="link xskip" data-a="newplan">Lieber ohne KI? Plan selbst eintippen</button>`;
+  else h=`${hd(direct?'Antwort oder geteilten Plan einfügen':'Antwort einfügen')}<p class="small mut">${direct?'':'Hast du in der KI unter der Antwort auf das Kopieren-Symbol getippt? Dann hier tippen. '}Du siehst vorher eine Vorschau, es wird nichts überschrieben.</p><div class="list"><button class="btn big" data-a="xclip">Antwort einfügen</button></div><div id="xerr"></div>
+    <details class="xman"${ui.xman?' open':''}><summary>Text selbst einfügen oder Datei wählen</summary><textarea class="in" id="ximp" rows="4" placeholder="Hier gedrückt halten → Einfügen" aria-label="Antwort der KI oder geteilter Plan" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><span class="xpr"><label class="filepick small">Datei wählen<input type="file" accept=".json,application/json,text/plain" data-f="ximpf" aria-label="Datei wählen"></label></span><button class="btn2" data-a="xprev" style="width:100%;margin-top:8px">Prüfen</button></details>
+    <div class="list">${direct?back(1):back(3)}<button class="btn2" data-a="xcancel">Abbrechen</button></div>`;
+  h=h.replace('SK1','<svg class="xsk" viewBox="0 0 120 64" aria-hidden="true"><rect x="4" y="40" width="112" height="20" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 45v10" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="4" width="62" height="24" rx="7" fill="currentColor"/><path d="M18 28l5 7 5-7z" fill="currentColor"/><text x="39" y="20.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--bg)" font-family="-apple-system,system-ui,sans-serif">Einfügen</text></svg>').replace('SK2','<svg class="xsk" viewBox="0 0 120 64" aria-hidden="true"><rect x="4" y="40" width="112" height="20" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="50" r="9" fill="currentColor"/><path d="M16 45v10M11 50h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><rect x="34" y="2" width="30" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M39 10h20M39 16h20M39 22h14M39 28h17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M22 40c2-14 6-20 10-22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 3"/><text x="70" y="22" font-size="12" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">Foto</text></svg>').replace('SK3','<svg class="xsk" viewBox="0 0 120 64" aria-hidden="true"><rect x="4" y="2" width="96" height="32" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 13h70M14 23h50" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55"/><circle cx="20" cy="50" r="12" fill="currentColor"/><rect x="14" y="45" width="9" height="11" rx="2" fill="none" stroke="var(--bg)" stroke-width="1.6"/><rect x="18" y="42" width="9" height="11" rx="2" fill="currentColor" stroke="var(--bg)" stroke-width="1.6"/><text x="38" y="55" font-size="13" font-weight="600" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">Kopieren</text></svg>');
+  ui.xman=false;sheet(h,{xw:st,direct})}
+const XAI={chatgpt:'https://chatgpt.com/',claude:'https://claude.ai/new',gemini:'https://gemini.google.com/app'};
+const XPEND=()=>ROOT+'.xpend.'+meta.cur;
+/* back from the AI app: iOS may have reloaded the app, so reopen the paste step */
+function xResume(){const t=+lsGet(XPEND())||0;if(!t)return;if(Date.now()-t>45*60e3){try{localStorage.removeItem(XPEND())}catch(e){}return}if(sheetEl.hidden&&!active())xwiz(5)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(xResume,300)});
+/* one clear sentence per failure; details folded */
+function xCheck(t){t=String(t||'');if(!t.trim())return{msg:'Da ist noch nichts. Tippe in der KI unter ihrer Antwort auf das Kopieren-Symbol.'};
+  if(/Du hilfst mir, meinen Trainingsplan|Erstelle mir einen Trainingsplan für eine Krafttraining-App/.test(t)&&/FORMAT/.test(t))return{msg:'Das ist noch die Anweisung. Füge sie in der KI ein und kopiere dann deren Antwort.'};
+  let d;try{d=xExtract(t)}catch(e){return{msg:t.indexOf('{')<0?'Das ist nicht die Antwort der KI. Tippe in der KI unter ihrer Antwort auf das Kopieren-Symbol und versuche es nochmal.':'Die Antwort ist unvollständig. Schreib der KI „Bitte das JSON vollständig ausgeben“ und kopiere die neue Antwort.'}}
+  let r;try{r=xParse(d)}catch(e){return{msg:'Die Antwort lässt sich nicht lesen. Schreib der KI „Halte dich genau an das Format aus der Anweisung“.'}}
+  if(r.errors.length===1&&/Backup/.test(r.errors[0]))return{msg:r.errors[0]};if(r.errors.length)return{msg:'Die KI hat sich nicht ganz an das Format gehalten. Schreib ihr „Halte dich genau an das Format aus der Anweisung“ und kopiere die neue Antwort.',det:r.errors};
+  return r}
+function xErr(r){const el=$('#xerr');if(!el){toast(r.msg,null,null,5000);return}el.className='xmsg';el.innerHTML=`<div>${esc(r.msg)}</div>${r.det&&r.det.length?`<details><summary>Details</summary><ul>${r.det.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}${r.det.length>12?`<li>… und ${r.det.length-12} weitere</li>`:''}</ul></details>`:''}`;el.scrollIntoView({block:'nearest'})}
+
+loadProfile();route();tick();checkStale();setTimeout(xResume,400);
 }
 </script>
 <script>
