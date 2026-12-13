@@ -33,4 +33,6 @@ REGELN
 - Bei "time" steht die Zieldauer als Text in "reps", z. B. { "name": "Plank", "type": "time", "reps": "45 s" }.
 - Hat eine Übung im Block andere Sätze als der Rest, gib sie an der Übung an: { "name": "Brustpresse", "sets": 4, "reps": "10–15" }
 - Notizen zur Übung (z. B. Sitzeinstellung) als "note" an der Übung.
+- Spannen bei Sätzen (z. B. „3–4 Sätze“): nimm die höhere Zahl für "sets" und schreib die Spanne in "note".
+- Ist eine Übung nur allgemein beschrieben (z. B. „Wadenübung“), lass den Namen so und schreib "note": "Übung frei wählen".
 - Nichts erfinden. Was nicht erkennbar ist, weglassen. Gültiges JSON: doppelte Anführungszeichen, keine Kommentare, keine Kommas nach dem letzten Eintrag.
