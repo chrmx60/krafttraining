@@ -694,7 +694,7 @@ input,select,textarea,.steps textarea.in{font-size:max(16px,1em)}
 .progrow .dn,.hprog .dn{width:16px;height:16px;opacity:.7}
 .hprog{min-height:32px;margin:4px 0 2px;font-size:14px;font-weight:600}
 .hprog span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hprog::before{content:'Programm';font-weight:500;color:var(--mut);margin-right:2px}
+.hprog::before{content:'Plan';font-weight:500;color:var(--mut);margin-right:2px}
 .progrow:active,.hprog:active{background:var(--fill2);opacity:1}
 .mgbar .progrow.mgrow{background:none;padding:6px 0;border-radius:0}
 .mgbar .progrow .pk{display:none}
@@ -754,6 +754,7 @@ svg:has(#chtip){cursor:pointer;-webkit-tap-highlight-color:transparent}
 .xai .gr{font-weight:600}
 .xai .chev{font-size:17px;color:var(--ink);opacity:.6}
 .xacc{margin:-4px 0 14px}
+.xqsp{margin-bottom:6px}.xqsp .gr{min-height:44px}.xqsp .xck{flex:none;width:20px;text-align:center;font-weight:600}.xqsp .gr.on .grow{font-weight:600}
 .xback{margin:10px 0 0;text-align:center;color:var(--mut)}
 .xback b{color:var(--ink);font-weight:600}
 .xapp{display:block;margin:2px auto 6px;color:var(--ink);font-weight:500}
@@ -774,7 +775,7 @@ svg:has(#chtip){cursor:pointer;-webkit-tap-highlight-color:transparent}
 <div id="sheet" hidden></div>
 <nav class="tabs">
 <a href="#training" data-tab="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>Training</a>
-<a href="#plaene" data-tab="plaene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/></svg>Pläne</a>
+<a href="#plaene" data-tab="plaene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/></svg>Plan</a>
 <a href="#uebungen" data-tab="uebungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Übungen</a>
 <a href="#fortschritt" data-tab="fortschritt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg>Fortschritt</a>
 </nav>
@@ -860,7 +861,7 @@ function migrate(){
   }
   if(v<4){
     /* programs group plans; every existing plan goes into one program */
-    ensureProgs('Mein Programm');
+    ensureProgs('Mein Plan');
   }
   items._v={id:'_v',kind:'v',v:DV};return true;
 }
@@ -869,7 +870,7 @@ const progs=()=>all('prog').sort((a,b)=>(a.created||0)-(b.created||0));
 /* make sure there is a program, the active one is valid and every plan belongs to one. Returns true if something changed. */
 function ensureProgs(name){let ch=false;let ps=Object.values(items).filter(o=>o.kind==='prog');
   const st=items.settings||(items.settings={id:'settings',kind:'set',rest:120});
-  if(!ps.length&&(Object.values(items).some(o=>o.kind==='plan')||name)){const p={id:uid('prog'),kind:'prog',name:name||'Mein Programm',created:Date.now()};items[p.id]=p;ps=[p];ch=true}
+  if(!ps.length&&(Object.values(items).some(o=>o.kind==='plan')||name)){const p={id:uid('prog'),kind:'prog',name:name||'Mein Plan',created:Date.now()};items[p.id]=p;ps=[p];ch=true}
   if(!ps.length)return ch;
   if(!st.prog||!items[st.prog]||items[st.prog].kind!=='prog'){st.prog=ps.sort((a,b)=>(a.created||0)-(b.created||0))[0].id;ch=true}
   for(const o of Object.values(items))if(o.kind==='plan'&&(!o.prog||!items[o.prog]||items[o.prog].kind!=='prog')){o.prog=st.prog;ch=true}
@@ -1008,7 +1009,7 @@ function seed(){
 }
 
 /* ---------- views ---------- */
-const backLabel=()=>{const b=ui.back;if(!b)return'Zurück';if(b.sub==='plan')return items[b.id]?.name||'Plan';if(b.sub==='blk')return items[b.id]?.name||'Block';if(b.sub==='ex')return items[b.id]?.name||'Übung';if(b.sub==='sess')return items[b.id]?.name||'Training';return{training:'Training',plaene:'Pläne',uebungen:'Übungen',fortschritt:'Fortschritt'}[b.tab]||'Zurück'};
+const backLabel=()=>{const b=ui.back;if(!b)return'Zurück';if(b.sub==='plan')return items[b.id]?.name||'Trainingstag';if(b.sub==='blk')return items[b.id]?.name||'Block';if(b.sub==='ex')return items[b.id]?.name||'Übung';if(b.sub==='sess')return items[b.id]?.name||'Training';return{training:'Training',plaene:'Plan',uebungen:'Übungen',fortschritt:'Fortschritt'}[b.tab]||'Zurück'};
 const head=(t,back)=>`${back?`<button class="link bk" data-a="back" aria-label="Zurück zu ${esc(backLabel())}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>${esc(backLabel())}</span></button>`:''}<h1>${t}</h1>`;
 function view(){
   const {tab,sub}=ui;
@@ -1027,15 +1028,15 @@ function view(){
 function vHome(){
   const prog=actProg(),plans=progPlans(prog);
   const sess=all('sess').filter(s=>s.end).sort((a,b)=>b.start-a.start);
-  if(!plans.length&&!all('ex').length)return`${notices()}<div class="empty"><h1>Los geht’s</h1><p class="mut">Übertrage deinen bisherigen Plan per KI oder leg selbst los.</p><div class="list"><button class="btn big" data-a="xin">Plan per KI übertragen</button><button class="btn2 big" data-a="newplan">Eigenen Plan erstellen</button><button class="btn2 big" data-a="seed">Beispielpläne laden</button></div></div>`;
+  if(!plans.length&&!all('ex').length)return`${notices()}<div class="empty"><h1>Los geht’s</h1><p class="mut">Erstelle deinen Trainingsplan oder starte mit einem fertigen Grundplan.</p><div class="list"><button class="btn big" data-a="xin">Plan erstellen</button><button class="btn2 big" data-a="basis">Grundplan wählen</button></div></div>`;
   const lastBy=id=>sess.find(s=>s.plan===id);
   const lastP=sess.find(s=>s.plan&&items[s.plan]&&(!prog||items[s.plan].prog===prog.id));let next=null;
   if(homeOpt('next')&&plans.length>1&&lastP){const k=plans.findIndex(p=>p.id===lastP.plan);next=plans[(k+1)%plans.length]}
   const ordered=next?[next,...plans.filter(p=>p!==next)]:plans;
   const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg>';
-  return`${notices()}${progs().length>1&&prog?`<button class="hprog" data-a="progsw" aria-label="Programm wechseln, aktiv: ${esc(prog.name)}"><span>${esc(prog.name)}</span><svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:''}<div class="hrow"><h1>Training starten</h1><button class="link" data-a="homecfg">Anpassen</button></div>
+  return`${notices()}${progs().length>1&&prog?`<button class="hprog" data-a="progsw" aria-label="Plan wechseln, aktiv: ${esc(prog.name)}"><span>${esc(prog.name)}</span><svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:''}<div class="hrow"><h1>Training starten</h1><button class="link" data-a="homecfg">Anpassen</button></div>
   <div class="plist">${ordered.filter(p=>p.groups.length).map(p=>{const l=lastBy(p.id),nx=p===next;return`<div class="prow${nx?' next':''}" data-a="planprev" data-id="${esc(p.id)}" role="button" tabindex="0"><div class="grow">${nx?'<div class="nx">Als Nächstes</div>':''}<div class="t">${esc(p.name)}</div><div class="s">${p.groups.length} ${p.groups.length===1?'Block':'Blöcke'}${l?' · zuletzt '+dstr(l.start):''}</div>${homeOpt('blocks')?`<div class="pgs">${p.groups.map(g=>esc(B(g).name)).join(' · ')}</div>`:''}</div><button class="play" data-a="start" data-id="${esc(p.id)}" aria-label="${esc(p.name)} starten">${PLAY}</button></div>`}).join('')}</div>
-  ${!plans.filter(p=>p.groups.length).length?`<p class="mut hempty">Noch kein Plan${prog&&progs().length>1?` in „${esc(prog.name)}“`:''}.</p><div class="list"><button class="btn big" data-a="xin">Plan per KI übertragen</button><button class="btn2 big" data-a="newplan">Eigenen Plan erstellen</button></div>`:''}
+  ${!plans.filter(p=>p.groups.length).length?`<p class="mut hempty">Noch kein Trainingstag${prog&&progs().length>1?` in „${esc(prog.name)}“`:''}.</p><div class="list"><button class="btn big" data-a="xin">Plan erstellen</button><button class="btn2 big" data-a="basis">Grundplan wählen</button></div>`:''}
   ${homeOpt('free')||!plans.filter(p=>p.groups.length).length?'<button class="btn2 big hfree" data-a="free">Freies Training ohne Plan</button>':''}
   ${sess.length&&homeOpt('recent')?`<h2>Letzte Trainings</h2><div class="list">${sess.slice(0,8).map(sessLi).join('')}</div>`:''}`;
 }
@@ -1132,19 +1133,19 @@ function setLines(t,sets){let wn=0;return`<div class="hs">${sets.map(x=>{const w
 function vPlans(){
   const prog=actProg(),plans=progPlans(prog),blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de')),seg=ui.plSeg==='blk'?'blk':'plan';
   const CH='<svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>';
-  let h=`<h1>Trainingspläne</h1>
-  <button class="progrow" data-a="progsw" aria-label="Programm wechseln oder verwalten"><span class="grow"><span class="pk">Programm</span><span class="pn">${esc(prog?prog.name:'Noch kein Programm')}</span></span>${CH}</button>
-  <div class="seg" role="tablist"><button class="${seg==='plan'?'on':''}" data-a="plseg" data-v="plan" role="tab" aria-selected="${seg==='plan'}">Pläne</button><button class="${seg==='blk'?'on':''}" data-a="plseg" data-v="blk" role="tab" aria-selected="${seg==='blk'}">Blöcke <span class="mut">${blks.length}</span></button></div>`;
+  let h=`<h1>Trainingsplan</h1>
+  <button class="progrow" data-a="progsw" aria-label="Plan wechseln oder verwalten"><span class="grow"><span class="pk">Plan</span><span class="pn">${esc(prog?prog.name:'Noch kein Plan')}</span></span>${CH}</button>
+  <div class="seg" role="tablist"><button class="${seg==='plan'?'on':''}" data-a="plseg" data-v="plan" role="tab" aria-selected="${seg==='plan'}">Trainingstage</button><button class="${seg==='blk'?'on':''}" data-a="plseg" data-v="blk" role="tab" aria-selected="${seg==='blk'}">Blöcke <span class="mut">${blks.length}</span></button></div>`;
   if(seg==='plan'){
-    h+=`<p class="mut small">Ein Plan ist ein Trainingstag aus Blöcken. Pro Block wählst du im Training eine Übung.</p>
+    h+=`<p class="mut small">Ein Trainingstag besteht aus Blöcken. Pro Block wählst du im Training eine Übung.</p>
     <div class="list">${plans.map(p=>`<button class="li" data-a="editplan" data-id="${esc(p.id)}"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${p.groups.map(g=>esc(B(g).name)).join(' · ')||'Noch leer'}</div></div><span class="chev">›</span></button>`).join('')}
-    <button class="btn" data-a="newplan">+ Neuer Plan</button>${!all('plan').length?'<button class="btn2" data-a="seed">Beispielpläne anlegen</button>':''}</div>`;
+    <button class="btn" data-a="newplan">+ Neuer Trainingstag</button>${!plans.length?'<button class="btn2" data-a="basis">Grundplan wählen</button>':''}</div>`;
   }else{
-    h+=`<p class="mut small">Änderungen an einem Block gelten in allen Plänen, die ihn nutzen.</p>
+    h+=`<p class="mut small">Änderungen an einem Block gelten an allen Trainingstagen, die ihn nutzen.</p>
     ${blks.length?blkSections(blks,(b,u)=>`<button class="li" data-a="editblk" data-id="${esc(b.id)}"><div class="grow"><div class="t">${esc(b.name||'Ohne Namen')}</div><div class="s">${b.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}${u.length?' · in '+u.map(x=>esc(x.name)).join(', '):''}</div></div><span class="chev">›</span></button>`,'list'):'<p class="mut">Noch keine Blöcke.</p>'}
     <div class="list"><button class="btn" data-a="newblk">+ Neuer Block</button>${blks.some(b=>!plansUsing(b.id).length)?`<button class="btn2" data-a="blkclean">Nicht verwendete Blöcke löschen</button>`:''}</div>`;
   }
-  h+=`<div class="list xch"><button class="btn2" data-a="xin">Pläne importieren</button><button class="btn2" data-a="xout">Pläne teilen</button></div>`;
+  h+=`<div class="list xch"><button class="btn2" data-a="xin">Plan importieren</button><button class="btn2" data-a="xout">Plan teilen</button></div>`;
   return h;
 }
 /* v14: blocks per program (active first); a block used in several programs shows in each; unused ones folded at the end */
@@ -1161,7 +1162,7 @@ function blockFields(g,rests){return`
 function vBlkEdit(g){
   if(!g||g.kind!=='blk')return head('Nicht gefunden',1);
   const rests=[45,60,75,90,120,150,180,240,300],u=plansUsing(g.id);
-  return`${head('Block bearbeiten',1)}<p class="small mut bused">${u.length?`Verwendet in ${u.map(x=>esc(x.name)).join(', ')}. Änderungen gelten dort überall.`:'Wird noch in keinem Plan verwendet. Im Plan-Editor fügst du ihn über „+ Block hinzufügen“ ein.'}</p>
+  return`${head('Block bearbeiten',1)}<p class="small mut bused">${u.length?`Verwendet in ${u.map(x=>esc(x.name)).join(', ')}. Änderungen gelten dort überall.`:'Wird noch an keinem Trainingstag verwendet. Beim Bearbeiten eines Trainingstags fügst du ihn über „+ Block hinzufügen“ ein.'}</p>
   <section class="card" data-g="0">${blockFields(g,rests)}</section>
   <div class="list" style="margin-top:12px"><button class="btn2 danger" data-a="blkdel2">Block löschen</button></div>`;
 }
@@ -1170,9 +1171,9 @@ function vPlanEdit(p){
   if(!p)return head('Nicht gefunden',1);
   const rests=[45,60,75,90,120,150,180,240,300];
   const PR=progs();
-  return`${head('Plan bearbeiten',1)}<label class="lb" for="pname">Name</label><input class="in" id="pname" data-f="pname" value="${esc(p.name)}" placeholder="Name des Plans">${PR.length>1?`<label class="lb" for="pprog">Programm</label><select class="in" id="pprog" data-f="pprog">${PR.map(x=>`<option value="${esc(x.id)}" ${x.id===p.prog?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<div class="hlb">Blöcke${p.groups.length>1?' · antippen zum Bearbeiten':''}</div><div class="blist">
-  ${p.groups.map((r,gi)=>{const g=B(r),also=plansUsing(r.bid).filter(x=>x.id!==p.id);if(ui.openG!==gi)return`<div class="bl" data-g="${gi}"><button class="blh" data-a="gopen"><div class="grow"><div class="t">${esc(g.name)||'Neuer Block'}</div><div class="s">${(()=>{const d=tmBlk(g)&&tmDef(g),w=d?0:g.warm,r=d?'':g.reps;return`${w?w+' Aufw. · ':''}${r?`${g.work??3} × ${esc(r)}`:`${g.work??3} ${+(g.work??3)===1?'Satz':'Sätze'}`}`})()} · ${mmss(g.rest||settings().rest)}${g.adapt?' · adaptiv':''}${g.ex.length?' · '+esc(exName(g.ex[0]))+(g.ex.length>1?' +'+(g.ex.length-1):''):' · keine Übung'}${also.length?' · verknüpft':''}</div></div><span class="chev">›</span></button></div>`;return`<section class="card" data-g="${gi}"><div class="row"><button class="link blc" data-a="gopen" aria-label="Block zuklappen"><b>${esc(g.name)||'Neuer Block'}</b><span class="chev">⌃</span></button><span class="sp"></span>${gi>0?'<button class="link" data-a="gup" aria-label="Nach oben">↑</button>':''}${gi<p.groups.length-1?'<button class="link" data-a="gdown" aria-label="Nach unten">↓</button>':''}</div>${blockFields(g,rests)}<div class="small mut lnk">${also.length?`Verknüpft, Änderungen gelten auch in: ${also.map(x=>esc(x.name)).join(', ')} <button class="link small" data-a="gunlink">Nur hier ändern</button>`:'Als Block gespeichert. Änderungen gelten in jedem Plan, der ihn nutzt.'}</div><button class="gdl" data-a="gdel">Block aus Plan entfernen</button></section>`}).join('')}</div>
-  <div class="list" style="margin-top:12px"><button class="btn2" data-a="gadd">+ Block hinzufügen</button><button class="btn2 danger" data-a="delplan">Plan löschen</button></div>`;
+  return`${head('Trainingstag bearbeiten',1)}<label class="lb" for="pname">Name</label><input class="in" id="pname" data-f="pname" value="${esc(p.name)}" placeholder="Name des Trainingstags">${PR.length>1?`<label class="lb" for="pprog">Plan</label><select class="in" id="pprog" data-f="pprog">${PR.map(x=>`<option value="${esc(x.id)}" ${x.id===p.prog?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<div class="hlb">Blöcke${p.groups.length>1?' · antippen zum Bearbeiten':''}</div><div class="blist">
+  ${p.groups.map((r,gi)=>{const g=B(r),also=plansUsing(r.bid).filter(x=>x.id!==p.id);if(ui.openG!==gi)return`<div class="bl" data-g="${gi}"><button class="blh" data-a="gopen"><div class="grow"><div class="t">${esc(g.name)||'Neuer Block'}</div><div class="s">${(()=>{const d=tmBlk(g)&&tmDef(g),w=d?0:g.warm,r=d?'':g.reps;return`${w?w+' Aufw. · ':''}${r?`${g.work??3} × ${esc(r)}`:`${g.work??3} ${+(g.work??3)===1?'Satz':'Sätze'}`}`})()} · ${mmss(g.rest||settings().rest)}${g.adapt?' · adaptiv':''}${g.ex.length?' · '+esc(exName(g.ex[0]))+(g.ex.length>1?' +'+(g.ex.length-1):''):' · keine Übung'}${also.length?' · verknüpft':''}</div></div><span class="chev">›</span></button></div>`;return`<section class="card" data-g="${gi}"><div class="row"><button class="link blc" data-a="gopen" aria-label="Block zuklappen"><b>${esc(g.name)||'Neuer Block'}</b><span class="chev">⌃</span></button><span class="sp"></span>${gi>0?'<button class="link" data-a="gup" aria-label="Nach oben">↑</button>':''}${gi<p.groups.length-1?'<button class="link" data-a="gdown" aria-label="Nach unten">↓</button>':''}</div>${blockFields(g,rests)}<div class="small mut lnk">${also.length?`Verknüpft, Änderungen gelten auch in: ${also.map(x=>esc(x.name)).join(', ')} <button class="link small" data-a="gunlink">Nur hier ändern</button>`:'Als Block gespeichert. Änderungen gelten an jedem Trainingstag, der ihn nutzt.'}</div><button class="gdl" data-a="gdel">Block vom Trainingstag entfernen</button></section>`}).join('')}</div>
+  <div class="list" style="margin-top:12px"><button class="btn2" data-a="gadd">+ Block hinzufügen</button><button class="btn2 danger" data-a="delplan">Trainingstag löschen</button></div>`;
 }
 function exListHtml(q){
   const mf=ui.exMg||'',mgOk=e=>!mf||(mf==='_none'?!mgOf(e):mgOf(e)===mf);
@@ -1463,7 +1464,6 @@ function checkStale(){
 }
 const act={
   back:()=>{if(history.state&&history.state.kt)history.back();else back()},
-  seed:()=>{const prev=clone(items);seed();setTimeout(()=>{const after=JSON.stringify(items);toast('Beispielpläne angelegt',()=>{if(JSON.stringify(items)!==after){toast('Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.');return}items=prev;persistNow();render()},null,8000)},0);render()},
   start:b=>{const p=items[b.dataset.id];newSession(p.name,p.id,p.groups.map(r=>Object.assign({},B(r),{id:r.id})))},
   free:()=>newSession('Freies Training',null,[]),
   note:b=>{const {s,it,i,j}=ctx(b);ui.noteOpen[s.id+':'+(it.k||i)+':'+j]=true;render();const el=app.querySelector(`[data-i="${i}"] .setnote[data-s="${j}"] input`);el&&el.focus()},
@@ -1471,7 +1471,7 @@ const act={
   unpick:b=>{const {s,it}=ctx(b);it.pick=null;put(s);render();toast('Auswahl aufgehoben, eingetragene Sätze bleiben gespeichert')},
   addopt:b=>{const {s,it}=ctx(b);pickExercise('Übung für „'+esc(it.name)+'“',id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
     const pl=s.plan&&items[s.plan],g=B(pl&&it.gid&&pl.groups.find(x=>x.id===it.gid));
-    if(g&&!g.ex.includes(id)){g.ex.push(id);put(g);toast(exName(id)+' steht jetzt auch im Plan zur Auswahl')}
+    if(g&&!g.ex.includes(id)){g.ex.push(id);put(g);toast(exName(id)+' steht jetzt auch am Trainingstag zur Auswahl')}
     render()})},
   additem:()=>{const s=cur();pickExercise('Übung hinzufügen',id=>{const it={k:uid('i'),gid:null,name:'Zusätzlich',opts:[id],pick:id,rest:settings().rest,warm:0,work:3,reps:'',sets:{}};makeSets(it,id);s.items.push(it);put(s);render()})},
   rmitem:b=>{const {s,i}=ctx(b);snapshotUndo([s.id],'Block entfernt');s.items.splice(i,1);put(s);render()},
@@ -1520,21 +1520,21 @@ const act={
   opensess:b=>openSub('sess',b.dataset.id),
   editsess:b=>{if(active()){toast('Beende zuerst das laufende Training');return}ui.editing=b.dataset.id;ui.sub=null;ui.tab='training';ui.back=null;history.replaceState(null,'','#training');render()},
   delsess:b=>{const id=b.dataset.id;ask('Dieses Training löschen?','Löschen',()=>{snapshotUndo([id],'Training gelöscht');del(id);back()})},
-  newplan:()=>sheet(`<h2>Neuer Plan</h2><input class="in" id="npn" placeholder="Name, z. B. Push A" enterkeyhint="done" autocomplete="off"><div class="list" style="margin-top:14px"><button class="btn big" data-a="newplansave">Speichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`),
+  newplan:()=>sheet(`<h2>Neuer Trainingstag</h2><input class="in" id="npn" placeholder="Name, z. B. Push A" enterkeyhint="done" autocomplete="off"><div class="list" style="margin-top:14px"><button class="btn big" data-a="newplansave">Speichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`),
   newplansave:()=>{const n=($('#npn')?.value||'').trim();if(!n){$('#npn')?.focus();return}closeSheet();const p={id:uid('pl'),kind:'plan',name:n,created:Date.now(),groups:[],prog:actProg()?.id};put(p);if(ensureProgs())persist();if(ui.tab!=='plaene'){ui.tab='plaene';history.replaceState(null,'','#plaene')}openSub('plan',p.id)},
   editplan:b=>{const p=items[b.dataset.id];ui.openG=p&&p.groups.length===1?0:null;openSub('plan',b.dataset.id)},
   delplan:()=>{const id=ui.id,p=items[id];if(!p)return;const bl=blocksOnlyIn([id]);
-    ask(`Plan „${p.name}“ löschen?`,'Löschen',()=>{snapshotUndo([id,...bl],bl.length?`Plan und ${bl.length} ${bl.length===1?'Block':'Blöcke'} gelöscht`:'Plan gelöscht');bl.forEach(del);del(id);back()},
-      (bl.length?`Mit gelöscht ${bl.length===1?'wird der Block, der':'werden die Blöcke, die'} nur in diesem Plan ${bl.length===1?'vorkommt':'vorkommen'}: ${nameList(bl)}. `:'')+'Übungen, Rekorde und vergangene Trainings bleiben erhalten.')},
+    ask(`Trainingstag „${p.name}“ löschen?`,'Löschen',()=>{snapshotUndo([id,...bl],bl.length?`Trainingstag und ${bl.length} ${bl.length===1?'Block':'Blöcke'} gelöscht`:'Trainingstag gelöscht');bl.forEach(del);del(id);back()},
+      (bl.length?`Mit gelöscht ${bl.length===1?'wird der Block, der':'werden die Blöcke, die'} nur an diesem Trainingstag ${bl.length===1?'vorkommt':'vorkommen'}: ${nameList(bl)}. `:'')+'Übungen, Rekorde und vergangene Trainings bleiben erhalten.')},
   gadd:()=>{const p=items[ui.id];if(!all('blk').length){act.gaddempty();return}const blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
     const row=b=>{const used=plansUsing(b.id).map(x=>x.name);return`<div class="li"><button class="grow lb2" data-a="glink" data-id="${esc(b.id)}"><div class="t">${esc(b.name||'Ohne Namen')}</div><div class="s">${b.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}${used.length?' · in '+used.map(esc).join(', '):''}</div></button><button class="link small" data-a="gcopy" data-id="${esc(b.id)}">Kopie</button></div>`};
     sheet(`<h2>Block hinzufügen</h2><div class="list"><button class="btn" data-a="gaddempty">Leerer Block</button></div>
-    ${blks.length?`<h2>Gespeicherte Blöcke</h2><p class="small mut">Antippen übernimmt den Block verknüpft: Änderungen gelten dann in allen Plänen. „Kopie“ übernimmt ihn unabhängig.</p>${blkSections(blks,row,'list')}`:''}
+    ${blks.length?`<h2>Gespeicherte Blöcke</h2><p class="small mut">Antippen übernimmt den Block verknüpft: Änderungen gelten dann an allen Trainingstagen. „Kopie“ übernimmt ihn unabhängig.</p>${blkSections(blks,row,'list')}`:''}
     <div class="list" style="margin-top:12px"><button class="btn2" data-a="close">Abbrechen</button></div>`)},
   gaddempty:()=>{const p=items[ui.id];closeSheet();const b=newBlock();p.groups.push({id:uid('g'),bid:b.id});put(p);render()},
   glink:b=>{const p=items[ui.id],o=items[b.dataset.id];if(!o)return;closeSheet();p.groups.push({id:uid('g'),bid:o.id});put(p);render();toast(plansUsing(o.id).length>1?'Block verknüpft übernommen':'Block übernommen')},
   gcopy:b=>{const p=items[ui.id],o=items[b.dataset.id];if(!o)return;closeSheet();const n=newBlock(o);n.ex=n.ex.filter(e=>items[e]);put(n);p.groups.push({id:uid('g'),bid:n.id});put(p);render();toast('Block als unabhängige Kopie übernommen')},
-  gunlink:b=>{const {p,r,g}=planOf(b);const nid=uid('blk');snapshotUndo([p.id,nid],'Block ist jetzt nur in diesem Plan');const n=newBlock(g,nid);r.bid=n.id;put(p);render()},
+  gunlink:b=>{const {p,r,g}=planOf(b);const nid=uid('blk');snapshotUndo([p.id,nid],'Block gilt jetzt nur an diesem Trainingstag');const n=newBlock(g,nid);r.bid=n.id;put(p);render()},
   gexcfg:b=>{const {p,gi,g}=planOf(b);const id=b.dataset.id,c=cfgOf(g,id),own=!!(g.cfg&&g.cfg[id]);
     sheet(`<h2>${esc(exName(id))}</h2><p class="small mut">Sätze für diese Übung im Block „${esc(g.name||'Block')}“. ${own?'Eigene Einstellung aktiv.':'Gerade gilt der Block-Standard.'}</p>
     <div class="grid2"><div><label class="lb" for="cw">Aufwärmsätze</label><input class="in" id="cw" inputmode="numeric" value="${c.warm??0}"></div><div><label class="lb" for="ck">Arbeitssätze</label><input class="in" id="ck" inputmode="numeric" value="${c.work??3}"></div></div>
@@ -1543,13 +1543,13 @@ const act={
     <div class="list" style="margin-top:12px"><button class="btn big" data-a="gexsave">Für diese Übung speichern</button><button class="btn2" data-a="exeditid" data-id="${esc(id)}">Übung bearbeiten (Name, Art)</button>${own?'<button class="btn2" data-a="gexreset">Block-Standard verwenden</button>':''}<button class="btn2" data-a="close">Abbrechen</button></div>`,{pid:p?p.id:null,gi,ex:id,bid:g.id})},
   gexsave:()=>{const c=sheetCtx,p=c.pid?items[c.pid]:null,g=c.bid&&items[c.bid]||B(p.groups[c.gi]);const a=$('#ca');g.cfg=g.cfg||{};g.cfg[c.ex]={warm:Math.max(0,parseInt($('#cw').value)||0),work:Math.max(0,parseInt($('#ck').value)||0),reps:$('#cr').value.trim(),adapt:a?a.checked:false};saveG(p,g);closeSheet();render();toast('Eigene Sätze für '+exName(c.ex)+' gespeichert')},
   gexreset:()=>{const c=sheetCtx,p=c.pid?items[c.pid]:null,g=c.bid&&items[c.bid]||B(p.groups[c.gi]);if(g.cfg){delete g.cfg[c.ex];if(!Object.keys(g.cfg).length)delete g.cfg}saveG(p,g);closeSheet();render()},
-  blkopt:b=>{const o=items[b.dataset.id];sheet(`<h2>${esc(o.name||'Block')}</h2><p class="small mut">${o.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}<br>${o.warm??0} Aufwärm- und ${o.work??3} Arbeitssätze · ${esc(o.reps||'')} Wdh. · Pause ${mmss(o.rest||settings().rest)}</p><p class="small mut">Übernehmen kannst du ihn im Plan-Editor über „+ Block hinzufügen“.</p><div class="list"><button class="btn2 danger" data-a="blkdel">Vorlage löschen</button><button class="btn2" data-a="close">Schließen</button></div>`,{blk:o.id})},
+  blkopt:b=>{const o=items[b.dataset.id];sheet(`<h2>${esc(o.name||'Block')}</h2><p class="small mut">${o.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}<br>${o.warm??0} Aufwärm- und ${o.work??3} Arbeitssätze · ${esc(o.reps||'')} Wdh. · Pause ${mmss(o.rest||settings().rest)}</p><p class="small mut">Übernehmen kannst du ihn beim Bearbeiten eines Trainingstags über „+ Block hinzufügen“.</p><div class="list"><button class="btn2 danger" data-a="blkdel">Vorlage löschen</button><button class="btn2" data-a="close">Schließen</button></div>`,{blk:o.id})},
   blkdel:()=>{const id=sheetCtx.blk;const u=plansUsing(id);if(u.length){toast('Wird noch verwendet in: '+u.map(x=>x.name).join(', ')+'. Entferne ihn dort zuerst.');return}closeSheet();snapshotUndo([id],'Vorlage gelöscht');del(id);render()},
   exeditid:b=>{const e=items[b.dataset.id];if(e){closeSheet();exForm(e,{inline:true})}},
   exgroup:b=>{const v=b.dataset.v;ui.exGroup=v==='mg'?'mg':v==='1';render()},
   iup:b=>{const {s,i}=ctx(b);if(i>0){[s.items[i-1],s.items[i]]=[s.items[i],s.items[i-1]];put(s);render()}},
   idown:b=>{const {s,i}=ctx(b);if(i<s.items.length-1){[s.items[i+1],s.items[i]]=[s.items[i],s.items[i+1]];put(s);render()}},
-  gdel:b=>{const {p,gi,r,g}=planOf(b);const bid=r&&r.bid,empty=g&&!(g.name||'').trim()&&!(g.ex||[]).length;snapshotUndo([p.id].concat(bid?[bid]:[]),empty?'Block entfernt':'Block aus dem Plan entfernt, er bleibt als Vorlage gespeichert');p.groups.splice(gi,1);put(p);if(empty&&bid&&!plansUsing(bid).length)del(bid);render()},
+  gdel:b=>{const {p,gi,r,g}=planOf(b);const bid=r&&r.bid,empty=g&&!(g.name||'').trim()&&!(g.ex||[]).length;snapshotUndo([p.id].concat(bid?[bid]:[]),empty?'Block entfernt':'Block vom Trainingstag entfernt, er bleibt als Vorlage gespeichert');p.groups.splice(gi,1);put(p);if(empty&&bid&&!plansUsing(bid).length)del(bid);render()},
   gup:b=>{const {p,gi}=planOf(b);if(gi>0){[p.groups[gi-1],p.groups[gi]]=[p.groups[gi],p.groups[gi-1]];put(p);render()}},
   gdown:b=>{const {p,gi}=planOf(b);if(gi<p.groups.length-1){[p.groups[gi+1],p.groups[gi]]=[p.groups[gi],p.groups[gi+1]];put(p);render()}},
   gaddex:b=>{const {p,g}=planOf(b);pickExercise('Übung zum Block hinzufügen',id=>{const first=!g.ex.length;if(!g.ex.includes(id))g.ex.push(id);if(!g.name)g.name=exName(id);if(first&&exType(id)==='time'&&(g.warm??1)===1&&(g.reps||'')==='8–12'){g.warm=0;g.reps=''}saveG(p,g);render()})},
@@ -1565,11 +1565,11 @@ const act={
   pkback:()=>{const c=sheetCtx||{};if(c.pick)pickExercise(c.ptitle||'Übung wählen',c.pick);else closeSheet()},
   exdel:()=>{const id=sheetCtx.ex,e=items[id];closeSheet();const used=exUsed(id);
     const refs=all('plan').filter(p=>p.groups.some(g=>g.ex&&g.ex.includes(id))).concat(all('blk').filter(b=>b.ex.includes(id))).map(o=>o.id);
-    ask(used?'Übung archivieren? Sie verschwindet aus Listen und Plänen. Vergangene Trainings und Rekorde bleiben mit Namen erhalten, und du kannst sie jederzeit wiederherstellen.':'Übung löschen? Sie wird auch aus allen Plänen entfernt.',used?'Archivieren':'Löschen',()=>{
+    ask(used?'Übung archivieren? Sie verschwindet aus Listen und Trainingstagen. Vergangene Trainings und Rekorde bleiben mit Namen erhalten, und du kannst sie jederzeit wiederherstellen.':'Übung löschen? Sie wird auch von allen Trainingstagen entfernt.',used?'Archivieren':'Löschen',()=>{
       snapshotUndo([id,...refs],used?'Übung archiviert':'Übung gelöscht');
       for(const rid of refs){const o=items[rid];(o.groups||[o]).forEach(g=>{if(g.ex)g.ex=g.ex.filter(x=>x!==id)});put(o)}
       if(used){e.arch=true;put(e)}else del(id);back()})},
-  exunarch:()=>{const e=items[ui.id];if(!e)return;delete e.arch;put(e);render();toast('Wiederhergestellt. Füge die Übung bei Bedarf wieder einem Plan hinzu.')},
+  exunarch:()=>{const e=items[ui.id];if(!e)return;delete e.arch;put(e);render();toast('Wiederhergestellt. Füge die Übung bei Bedarf wieder einem Trainingstag hinzu.')},
   pex:b=>{const cb=sheetCtx?.pick;closeSheet();cb&&cb(b.dataset.id)},
   metric:b=>{ui.metric[exType(ui.id)]=b.dataset.m;render()},
   close:()=>closeSheet(),
@@ -1606,8 +1606,8 @@ const act={
   prensave:()=>{const p=meta.profiles.find(x=>x.id===sheetCtx.pid);const n=$('#prn').value.trim();if(n)p.name=n;saveMeta();closeSheet();render()}
 };
 /* UI v5: Startseite anpassen */
-function homeCfgSheet(){const plans=progPlans(),O=[['next','„Als Nächstes“ oben vorschlagen'],['blocks','Blöcke unter jedem Plan zeigen'],['free','„Freies Training“ zeigen'],['recent','Letzte Trainings zeigen']];
-  sheet(`<h2>Startseite anpassen</h2><div class="hlb">Reihenfolge der Pläne</div><div class="hcfg">${plans.map((p,k)=>`<div class="hcr"><span class="grow">${esc(p.name)}</span><button class="link" data-a="hmove" data-id="${esc(p.id)}" data-d="-1" aria-label="${esc(p.name)} nach oben" ${k?'':'disabled'}>↑</button><button class="link" data-a="hmove" data-id="${esc(p.id)}" data-d="1" aria-label="${esc(p.name)} nach unten" ${k<plans.length-1?'':'disabled'}>↓</button></div>`).join('')||'<p class="small mut">Noch keine Pläne.</p>'}</div>
+function homeCfgSheet(){const plans=progPlans(),O=[['next','„Als Nächstes“ oben vorschlagen'],['blocks','Blöcke unter jedem Trainingstag zeigen'],['free','„Freies Training“ zeigen'],['recent','Letzte Trainings zeigen']];
+  sheet(`<h2>Startseite anpassen</h2><div class="hlb">Reihenfolge der Trainingstage</div><div class="hcfg">${plans.map((p,k)=>`<div class="hcr"><span class="grow">${esc(p.name)}</span><button class="link" data-a="hmove" data-id="${esc(p.id)}" data-d="-1" aria-label="${esc(p.name)} nach oben" ${k?'':'disabled'}>↑</button><button class="link" data-a="hmove" data-id="${esc(p.id)}" data-d="1" aria-label="${esc(p.name)} nach unten" ${k<plans.length-1?'':'disabled'}>↓</button></div>`).join('')||'<p class="small mut">Noch keine Trainingstage.</p>'}</div>
   <div class="hlb">Anzeigen</div><div class="hcfg">${O.map(([k,l])=>`<button class="hcr tg" data-a="htog" data-k="${k}" role="switch" aria-checked="${homeOpt(k)}"><span class="grow">${l}</span><span class="sw"></span></button>`).join('')}</div>
   <button class="btn big" data-a="close" style="margin-top:18px">Fertig</button>`)}
 Object.assign(act,{
@@ -1618,30 +1618,29 @@ Object.assign(act,{
 
 /* ---------- v9: programs, block editor, plan exchange ---------- */
 function progSheet(){const P=progs(),a=actProg();
-  sheet(`<h2>Programme</h2><p class="small mut" style="margin:-4px 0 12px">Ein Programm fasst Pläne zusammen, z. B. Push/Pull/Beine. Die Startseite zeigt das aktive.</p>
-  <div class="grp">${P.map(p=>{const n=progPlans(p).length;return`<button class="gr${a&&p.id===a.id?' on':''}" data-a="progset" data-id="${esc(p.id)}" aria-pressed="${!!(a&&p.id===a.id)}"><span class="grow">${esc(p.name)}<span class="gs">${n} ${n===1?'Plan':'Pläne'}</span></span><span class="ck">✓</span></button>`}).join('')}</div>
-  <div class="row" style="margin:6px 0 14px"><input class="in sp" id="prgn" placeholder="Name für neues Programm" autocomplete="off" style="flex:1"><button class="btn" data-a="progadd">Anlegen</button></div>
-  ${a?`<div class="grp"><button class="gr" data-a="progren"><span class="grow">„${esc(a.name)}“ umbenennen</span></button><button class="gr" data-a="xout"><span class="grow">„${esc(a.name)}“ teilen</span></button><button class="gr" data-a="xin"><span class="grow">Pläne importieren</span></button>${a?`<button class="gr dz" data-a="progdel"><span class="grow">„${esc(a.name)}“ löschen</span></button>`:''}</div>`:''}
+  sheet(`<h2>Trainingspläne</h2><p class="small mut" style="margin:-4px 0 12px">Ein Trainingsplan fasst Trainingstage zusammen, z. B. Push/Pull/Beine. Die Startseite zeigt den aktiven.</p>
+  <div class="grp">${P.map(p=>{const n=progPlans(p).length;return`<button class="gr${a&&p.id===a.id?' on':''}" data-a="progset" data-id="${esc(p.id)}" aria-pressed="${!!(a&&p.id===a.id)}"><span class="grow">${esc(p.name)}<span class="gs">${n} ${n===1?'Trainingstag':'Trainingstage'}</span></span><span class="ck">✓</span></button>`}).join('')}</div>
+  <div class="row" style="margin:6px 0 14px"><input class="in sp" id="prgn" placeholder="Name für neuen Plan" autocomplete="off" style="flex:1"><button class="btn" data-a="progadd">Anlegen</button></div>
+  ${a?`<div class="grp"><button class="gr" data-a="progren"><span class="grow">„${esc(a.name)}“ umbenennen</span></button><button class="gr" data-a="xout"><span class="grow">„${esc(a.name)}“ teilen</span></button><button class="gr" data-a="xin"><span class="grow">Plan importieren</span></button>${a?`<button class="gr dz" data-a="progdel"><span class="grow">„${esc(a.name)}“ löschen</span></button>`:''}</div>`:''}
   <button class="btn2 big" data-a="close">Fertig</button>`)}
 Object.assign(act,{
   progsw:()=>progSheet(),
-  progset:b=>{const p=items[b.dataset.id];if(!p)return;const st=settings();st.prog=p.id;put(st);progSheet();render();toast('Aktives Programm: '+p.name)},
-  progadd:()=>{const n=($('#prgn')?.value||'').trim();if(!n){$('#prgn')?.focus();return}const p={id:uid('prog'),kind:'prog',name:n,created:Date.now()};put(p);const st=settings();st.prog=p.id;put(st);closeSheet();ui.plSeg='plan';if(ui.tab!=='plaene'){location.hash='#plaene'}else render();toast('Programm „'+n+'“ angelegt. Lege jetzt Pläne an oder verschiebe welche hierher.')},
-  progren:()=>{const p=actProg();if(!p)return;sheet(`<h2>Programm umbenennen</h2><input class="in" id="prgr" value="${esc(p.name)}" autocomplete="off"><div class="list" style="margin-top:10px"><button class="btn big" data-a="progrensave">Speichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{prog:p.id})},
+  progset:b=>{const p=items[b.dataset.id];if(!p)return;const st=settings();st.prog=p.id;put(st);progSheet();render();toast('Aktiver Plan: '+p.name)},
+  progadd:()=>{const n=($('#prgn')?.value||'').trim();if(!n){$('#prgn')?.focus();return}const p={id:uid('prog'),kind:'prog',name:n,created:Date.now()};put(p);const st=settings();st.prog=p.id;put(st);closeSheet();ui.plSeg='plan';if(ui.tab!=='plaene'){location.hash='#plaene'}else render();toast('Plan „'+n+'“ angelegt. Lege jetzt Trainingstage an oder verschiebe welche hierher.')},
+  progren:()=>{const p=actProg();if(!p)return;sheet(`<h2>Plan umbenennen</h2><input class="in" id="prgr" value="${esc(p.name)}" autocomplete="off"><div class="list" style="margin-top:10px"><button class="btn big" data-a="progrensave">Speichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{prog:p.id})},
   progrensave:()=>{const p=items[sheetCtx?.prog];const n=($('#prgr')?.value||'').trim();if(p&&n){p.name=n;put(p)}closeSheet();render()},
   progdel:()=>{const p=actProg();if(!p)return;const pl=progPlans(p);
     const bl=blocksOnlyIn(pl.map(x=>x.id));
-    ask(`Programm „${p.name}“ löschen?`,'Löschen',()=>{const ids=[p.id,'settings',...pl.map(x=>x.id),...bl],prev=ids.map(id=>[id,items[id]?clone(items[id]):null]),had=new Set(progs().map(x=>x.id));
-      const st=settings();bl.forEach(del);pl.forEach(x=>del(x.id));del(p.id);if(!progs().length)ensureProgs('Mein Programm');st.prog=progs()[0]?.id;put(st);
+    ask(`Plan „${p.name}“ löschen?`,'Löschen',()=>{const ids=[p.id,'settings',...pl.map(x=>x.id),...bl],prev=ids.map(id=>[id,items[id]?clone(items[id]):null]),had=new Set(progs().map(x=>x.id));
+      const st=settings();bl.forEach(del);pl.forEach(x=>del(x.id));del(p.id);if(!progs().length)ensureProgs('Mein Plan');st.prog=progs()[0]?.id;put(st);
       for(const x of progs())if(!had.has(x.id))prev.push([x.id,null]);
-      toast('Programm gelöscht',()=>{const gone=prev.filter(([id,o])=>!o).map(([id])=>id);for(const [id,o] of prev){if(o)items[id]=o;else delete items[id]}const to=items.settings&&items.settings.prog;for(const pl of all('plan'))if(gone.includes(pl.prog)){pl.prog=to;put(pl)}ensureProgs();persist();render()},null,10000);closeSheet();render()},
-      (pl.length?`Mit gelöscht ${pl.length===1?'wird der Plan':'werden die Pläne'} ${nameList(pl.map(x=>x.id))}`+(bl.length?` und ${bl.length===1?'der Block, der':'die Blöcke, die'} nur dort ${bl.length===1?'vorkommt':'vorkommen'}: ${nameList(bl)}`:'')+'. ':'')+'Übungen, Rekorde und vergangene Trainings bleiben erhalten.')},
+      toast('Plan gelöscht',()=>{const gone=prev.filter(([id,o])=>!o).map(([id])=>id);for(const [id,o] of prev){if(o)items[id]=o;else delete items[id]}const to=items.settings&&items.settings.prog;for(const pl of all('plan'))if(gone.includes(pl.prog)){pl.prog=to;put(pl)}ensureProgs();persist();render()},null,10000);closeSheet();render()},
+      (pl.length?`Mit gelöscht ${pl.length===1?'wird der Trainingstag':'werden die Trainingstage'} ${nameList(pl.map(x=>x.id))}`+(bl.length?` und ${bl.length===1?'der Block, der':'die Blöcke, die'} nur dort ${bl.length===1?'vorkommt':'vorkommen'}: ${nameList(bl)}`:'')+'. ':'')+'Übungen, Rekorde und vergangene Trainings bleiben erhalten.')},
   plseg:b=>{ui.plSeg=b.dataset.v;render()},
   editblk:b=>openSub('blk',b.dataset.id),
   newblk:()=>{const g=newBlock();openSub('blk',g.id);setTimeout(()=>{const n=app.querySelector('[data-f=gname]');n&&n.focus()},50)},
   blkdel2:()=>{const g=items[ui.id];if(!g)return;const u=plansUsing(g.id);if(u.length){toast('Wird noch verwendet in: '+u.map(x=>x.name).join(', ')+'. Entferne ihn dort zuerst.');return}ask('Block löschen?','Löschen',()=>{snapshotUndo([g.id],'Block gelöscht');del(g.id);back()})}
 });
-{const sd=act.seed;act.seed=b=>{sd(b);if(ensureProgs('Ganzkörper'))persist();render()}}
 
 /* ---- exchange format (see krafttracker/import/FORMAT.md) ---- */
 /* ---- v10: exercise matching (import suggestions, aliases, merge) ---- */
@@ -1730,16 +1729,16 @@ function xParse(d){
     const b={name,ex:[],cfg:Object.create(null)};list.slice(0,30).forEach((e,n)=>{const r=ex(e,`${path} › Übung ${n+1}`);if(r&&!b.ex.includes(r.k)){b.ex.push(r.k);if(r.cfg)b.cfg[r.k]=r.cfg}});
     for(const [f,src,lo,hi,def] of [['warm','warmup',0,10,0],['work','sets',0,20,3],['rest','rest',0,900,null]]){const v=xInt(o[src],lo,hi);if(Number.isNaN(v))E.push(`${path}: "${src}" ist keine Zahl.`);b[f]=v===undefined||Number.isNaN(v)?def:v}
     b.reps=xReps(o.reps)??'';b.adapt=!!o.adaptive;if(!b.ex.length)W.push(`${path} („${name||'?'}“): keine Übungen.`);return b};
-  const plan=(o,path)=>{if(!o||typeof o!=='object'||Array.isArray(o)){E.push(path+': Plan muss ein Objekt sein.');return null}
-    const name=xNorm(o.name).slice(0,80);if(!name)E.push(path+': Plan ohne "name".');
+  const plan=(o,path)=>{if(!o||typeof o!=='object'||Array.isArray(o)){E.push(path+': Trainingstag muss ein Objekt sein.');return null}
+    const name=xNorm(o.name).slice(0,80);if(!name)E.push(path+': Trainingstag ohne "name".');
     if(!Array.isArray(o.blocks)){E.push(path+': "blocks" fehlt oder ist keine Liste.');return{name,blocks:[]}}
     if(o.blocks.length>40)E.push(path+': mehr als 40 Blöcke.');
     return{name,blocks:o.blocks.slice(0,40).map((b,n)=>blk(b,`${path} › Block ${n+1}`)).filter(Boolean)}};
-  let prog=null;if(d.program!=null){if(typeof d.program!=='object'||Array.isArray(d.program))E.push('"program" muss ein Objekt sein.');else{prog={name:xNorm(d.program.name).slice(0,80)};if(!prog.name)E.push('Programm ohne "name".')}}
+  let prog=null;if(d.program!=null){if(typeof d.program!=='object'||Array.isArray(d.program))E.push('"program" muss ein Objekt sein.');else{prog={name:xNorm(d.program.name).slice(0,80)};if(!prog.name)E.push('Plan ohne "name".')}}
   const plans=Array.isArray(d.plans)?d.plans:d.plans==null?[]:(E.push('"plans" muss eine Liste sein.'),[]);
   const blocks=Array.isArray(d.blocks)?d.blocks:d.blocks==null?[]:(E.push('"blocks" muss eine Liste sein.'),[]);
-  if(plans.length>50)E.push('Mehr als 50 Pläne.');if(blocks.length>200)E.push('Mehr als 200 einzelne Blöcke.');
-  const P=plans.slice(0,50).map((p,n)=>plan(p,`Plan ${n+1}`)).filter(Boolean),Bk=blocks.slice(0,200).map((b,n)=>blk(b,`Einzelblock ${n+1}`)).filter(Boolean);
+  if(plans.length>50)E.push('Mehr als 50 Trainingstage.');if(blocks.length>200)E.push('Mehr als 200 einzelne Blöcke.');
+  const P=plans.slice(0,50).map((p,n)=>plan(p,`Trainingstag ${n+1}`)).filter(Boolean),Bk=blocks.slice(0,200).map((b,n)=>blk(b,`Einzelblock ${n+1}`)).filter(Boolean);
   if(!P.length&&!Bk.length&&!E.length)E.push('Weder "plans" noch "blocks" enthalten.');
   return{prog,plans:P,blocks:Bk,exs,errors:E,warnings:W}}
 /* summary for the preview, also counts which exercises already exist */
@@ -1755,41 +1754,43 @@ function xApply(r,map){
     const same=bySig.get(sig(o));if(same)return same;put(o);bySig.set(sig(o),o);return o};
   let prog=actProg();
   const uniq=(name,taken)=>{let n=name,i=2;while(taken.has(xKey(n)))n=`${name} (${i++})`;return n};
-  if(r.prog){const old=prog;const p={id:uid('prog'),kind:'prog',name:uniq(r.prog.name,new Set(progs().map(x=>xKey(x.name)))),created:Date.now()};put(p);prog=p;const st=settings();st.prog=p.id;put(st);if(old&&old.id!==p.id&&!all('plan').some(x=>x.prog===old.id))del(old.id)}
-  if(!prog){ensureProgs('Mein Programm');prog=actProg()}
+  if(r.prog){const old=prog;const p={id:uid('prog'),kind:'prog',name:uniq(r.prog.name,new Set(progs().map(x=>xKey(x.name)))),created:Date.now()};put(p);prog=p;const st=settings();st.prog=p.id;put(st);if(old&&old.id!==p.id&&['Mein Programm','Mein Plan'].includes(old.name)&&!all('plan').some(x=>x.prog===old.id))del(old.id)}
+  if(!prog){ensureProgs('Mein Plan');prog=actProg()}
   const taken=new Set(progPlans(prog).map(x=>xKey(x.name)));const ex0=progPlans(prog),hasOrd=ex0.some(x=>x.order!=null);let ord=hasOrd?Math.max(...ex0.map(x=>x.order??0))+1:null,t=Date.now();
   for(const x of r.plans){const name=uniq(x.name,taken);taken.add(xKey(name));put({id:uid('pl'),kind:'plan',name,created:t++,...(hasOrd?{order:ord++}:{}),prog:prog.id,groups:x.blocks.map(b=>({id:uid('g'),bid:mkB(b).id}))})}
   for(const b of r.blocks)mkB(b);
   return{prog,created:created.length,mapped:nMap}}
 Object.assign(act,{
   xin:b=>{closeSheet();xwiz(b&&b.dataset&&+b.dataset.s||1)},
-  xprev:(b,t0)=>{const t=typeof t0==='string'?t0:($('#ximp')?.value||'');const r=xCheck(t);if(r.msg){xErr(r);return}
+  xprev:(b,t0,src)=>{const t=typeof t0==='string'?t0:($('#ximp')?.value||'');const r=xCheck(t);if(r.msg){xErr(r);return}
     const have=xExisting();for(const [k,e] of r.exs){const o=have.get(k);if(!o)continue;if(e.type&&o.type!==e.type)r.warnings.push(`„${o.name}“ gibt es schon als ${TYPES[o.type]||o.type}, die Art bleibt.`);if(o.arch)r.warnings.push(`„${o.name}“ ist archiviert und wird wiederhergestellt.`)}
     const pool=all('ex'),fresh=!pool.some(e=>!e.arch),todo=fresh?[]:[...r.exs].filter(([k])=>!have.has(k)).map(([k,e])=>({k,e,...exSuggest(e.name,e.type,pool)}));
     const byName=pool.filter(e=>!e.arch).sort((a,b)=>a.name.localeCompare(b.name,'de'));
     const mapRow=x=>`<div class="xm"><span class="xn">${esc(x.e.name)}${x.sure?' <span class="xs">Vorschlag</span>':''}</span><select class="in" data-xmap="${esc(x.k)}" aria-label="Zuordnung für ${esc(x.e.name)}"><option value="">Neu anlegen</option>${x.list.length?`<optgroup label="Vorschläge">${x.list.map(o=>`<option value="${esc(o.id)}" ${o.id===x.sure?'selected':''}>→ ${esc(o.name)}${x.e.type&&o.type!==x.e.type?' (andere Art)':''}${o.arch?' (archiviert)':''}</option>`).join('')}</optgroup>`:''}<optgroup label="Alle Übungen">${byName.filter(o=>!x.list.includes(o)).map(o=>`<option value="${esc(o.id)}">→ ${esc(o.name)}</option>`).join('')}</optgroup></select></div>`;
     const nNew=todo.length,nB=r.plans.reduce((a,p)=>a+p.blocks.length,0)+r.blocks.length,a=actProg();
-    sheet(`<h2>Vorschau</h2><p class="small mut" style="margin:-4px 0 10px">${r.prog?`Neues Programm „${esc(r.prog.name)}“, wird aktiv.`:`Kommt ins Programm „${esc(a?a.name:'Mein Programm')}“.`}</p>
-    <div class="grid2"><div class="tile"><div class="v">${r.plans.length}</div><div class="k">${r.plans.length===1?'Plan':'Pläne'}</div></div><div class="tile"><div class="v">${nB}</div><div class="k">Blöcke</div></div>${fresh?`<div class="tile"><div class="v">${r.exs.size}</div><div class="k">${r.exs.size===1?'Übung':'Übungen'}</div></div>`:`<div class="tile"><div class="v">${nNew}</div><div class="k">${nNew===1?'neuer Name':'neue Namen'}</div></div><div class="tile"><div class="v">${r.exs.size-nNew}</div><div class="k">schon vorhanden</div></div>`}</div>
+    sheet(`<h2>Vorschau</h2><p class="small mut" style="margin:-4px 0 10px">${r.prog?`Neuer Plan „${esc(r.prog.name)}“, wird aktiv.`:`Kommt in den Plan „${esc(a?a.name:'Mein Plan')}“.`}</p>
+    <div class="grid2"><div class="tile"><div class="v">${r.plans.length}</div><div class="k">${r.plans.length===1?'Trainingstag':'Trainingstage'}</div></div><div class="tile"><div class="v">${nB}</div><div class="k">${nB===1?'Block':'Blöcke'}</div></div>${fresh?`<div class="tile"><div class="v">${r.exs.size}</div><div class="k">${r.exs.size===1?'Übung':'Übungen'}</div></div>`:`<div class="tile"><div class="v">${nNew}</div><div class="k">${nNew===1?'neuer Name':'neue Namen'}</div></div><div class="tile"><div class="v">${r.exs.size-nNew}</div><div class="k">schon vorhanden</div></div>`}</div>
     <div class="grp">${r.plans.map(p=>`<div class="gr"><span class="grow"><b>${esc(p.name)}</b><br><span class="small mut">${p.blocks.map(b=>esc(b.name)).join(' · ')||'keine Blöcke'}</span></span></div>`).join('')}${r.blocks.map(b=>`<div class="gr"><span class="grow"><b>${esc(b.name)}</b> <span class="small mut">einzelner Block</span></span></div>`).join('')}</div>
     ${todo.length?`<h2>Übungen zuordnen</h2><p class="small mut">Ist eine davon schon bei dir angelegt, wähle sie aus. Sonst wird sie neu angelegt.</p><div class="xmap">${todo.map(mapRow).join('')}</div>`:''}
     ${r.warnings.length?`<div class="xmsg"><b>Hinweise:</b><ul>${r.warnings.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}${r.warnings.length>10?`<li>… und ${r.warnings.length-10} weitere</li>`:''}</ul></div>`:''}
-    <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">Übernehmen</button><button class="btn2" data-a="xin" data-s="5">Zurück</button></div>`,{xr:r})},
+    <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">Übernehmen</button>${src==='basis'?'<button class="btn2" data-a="basis">Zurück</button>':'<button class="btn2" data-a="xin" data-s="5">Zurück</button>'}</div>`,{xr:r})},
   xapply:()=>{const r=sheetCtx?.xr;if(!r)return;try{localStorage.removeItem(XPEND())}catch(e){}const map=Object.create(null);sheetEl.querySelectorAll('[data-xmap]').forEach(el=>{if(el.value)map[el.dataset.xmap]=el.value});lsSet(ROOT+'.prex.'+meta.cur,JSON.stringify(items));const prev=clone(items);const out=xApply(r,map);persistNow();closeSheet();ui.plSeg='plan';
     if(ui.tab!=='plaene')location.hash='#plaene';else{ui.sub=null;render()}
-    toast(`Importiert: ${r.plans.length} ${r.plans.length===1?'Plan':'Pläne'}${out.created?`, ${out.created} ${out.created===1?'neue Übung':'neue Übungen'}`:''}${out.mapped?`, ${out.mapped} zugeordnet`:''}`,()=>{items=prev;persistNow();render()},null,6000)},
+    toast(`Importiert: ${r.plans.length} ${r.plans.length===1?'Trainingstag':'Trainingstage'}${out.created?`, ${out.created} ${out.created===1?'neue Übung':'neue Übungen'}`:''}${out.mapped?`, ${out.mapped} zugeordnet`:''}`,()=>{if(JSON.stringify(items)!==after){toast('Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.');return}items=prev;persistNow();render()},null,6000);let after=JSON.stringify(items);setTimeout(()=>{after=JSON.stringify(items)},0)},
   xout:()=>{closeSheet();const a=actProg(),P=progPlans(a);if(!P.length&&!all('blk').length){toast('Noch nichts zum Teilen');return}
-    sheet(`<h2>Pläne teilen</h2><p class="small mut">Erzeugt einen Text ohne deine Trainings und Rekorde, nur Pläne, Blöcke und Übungen. Andere fügen ihn unter „Pläne importieren“ ein.</p>
-    <div class="grp">${a?`<button class="gr" data-a="xdo" data-k="prog"><span class="grow">Programm „${esc(a.name)}“<span class="gs">${P.length} ${P.length===1?'Plan':'Pläne'}</span></span></button>`:''}${P.map(p=>`<button class="gr" data-a="xdo" data-k="plan" data-id="${esc(p.id)}"><span class="grow">Nur „${esc(p.name)}“</span></button>`).join('')}${all('blk').length?`<button class="gr" data-a="xdo" data-k="blk"><span class="grow">Alle Blöcke als Vorlagen<span class="gs">${all('blk').length}</span></span></button>`:''}</div>
+    sheet(`<h2>Plan teilen</h2><p class="small mut">Erzeugt einen Text ohne deine Trainings und Rekorde, nur Trainingstage, Blöcke und Übungen. Andere fügen ihn unter „Plan importieren“ ein.</p>
+    <div class="grp">${a?`<button class="gr" data-a="xdo" data-k="prog"><span class="grow">Ganzer Plan „${esc(a.name)}“<span class="gs">${P.length} ${P.length===1?'Trainingstag':'Trainingstage'}</span></span></button>`:''}${P.map(p=>`<button class="gr" data-a="xdo" data-k="plan" data-id="${esc(p.id)}"><span class="grow">Nur „${esc(p.name)}“</span></button>`).join('')}${all('blk').length?`<button class="gr" data-a="xdo" data-k="blk"><span class="grow">Alle Blöcke als Vorlagen<span class="gs">${all('blk').length}</span></span></button>`:''}</div>
     <button class="btn2 big" data-a="close">Abbrechen</button>`)},
   xdo:async b=>{const k=b.dataset.k,a=actProg();const txt=JSON.stringify(xBuild(k==='prog'?{prog:a,plans:progPlans(a)}:k==='plan'?{plans:[items[b.dataset.id]]}:{blocks:all('blk')}),null,1);
     const nm=k==='prog'?a.name:k==='plan'?items[b.dataset.id].name:'Bloecke';const name=`krafttraining-${nm.replace(/[^\wäöüÄÖÜß-]+/g,'_')}.json`;
     let file=null;try{file=new File([txt],name,{type:'application/json'})}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});closeSheet();return}catch(e){if(e&&e.name==='AbortError')return}}
-    try{await navigator.clipboard.writeText(txt);closeSheet();toast('Text kopiert. Schick ihn z. B. per Nachricht, die andere Person fügt ihn unter Pläne → „Pläne importieren“ ein.',null,null,6000)}catch(e){sheet(`<h2>Text zum Teilen</h2><p class="small mut">Markiere den Text und kopiere ihn.</p><textarea class="in" rows="10" readonly>${esc(txt)}</textarea><button class="btn big" style="margin-top:10px" data-a="close">Schließen</button>`)}},
+    try{await navigator.clipboard.writeText(txt);closeSheet();toast('Text kopiert. Schick ihn z. B. per Nachricht, die andere Person fügt ihn unter Plan → „Plan importieren“ ein.',null,null,6000)}catch(e){sheet(`<h2>Text zum Teilen</h2><p class="small mut">Markiere den Text und kopiere ihn.</p><textarea class="in" rows="10" readonly>${esc(txt)}</textarea><button class="btn big" style="margin-top:10px" data-a="close">Schließen</button>`)}},
   xw:b=>xwiz(+b.dataset.s||1,b.dataset.d==='1'),
+  basis:()=>{sheet(`<h2>Grundplan wählen</h2><p class="small mut">Fertige Trainingspläne fürs Studio. Du siehst vorher eine Vorschau und kannst alles danach anpassen.</p><div class="grp">${BASIS.map(b=>`<button class="gr" data-a="basisgo" data-v="${b.k}"><span class="grow"><b>${esc(b.t)}</b><span class="gs">${esc(b.d)}</span></span><span class="chev">›</span></button>`).join('')}</div><div class="list"><button class="btn2 big" data-a="close">Abbrechen</button></div>`)},
+  basisgo:b=>{const o=BASIS.find(x=>x.k===b.dataset.v);if(o)act.xprev(null,JSON.stringify(o.x),'basis')},
   xmode:b=>{const q=xq();q.mode=b.dataset.v==='new'?'new':'copy';xqSave(q);xwiz(q.mode==='new'?2:3)},
-  xqset:b=>{const q=xq(),k=b.dataset.k;if(XQ[k]&&XQ[k].some(o=>o[0]===b.dataset.v)){q[k]=b.dataset.v;xqSave(q)}b.parentNode.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})},
+  xqset:b=>{const q=xq(),k=b.dataset.k;if(XQ[k]&&XQ[k].some(o=>o[0]===b.dataset.v)){q[k]=b.dataset.v;xqSave(q)}b.parentNode.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on);const c=x.querySelector('.xck');if(c)c.textContent=on?'✓':''})},
   xgo:b=>{const app=b.dataset.app==='1',url=app?XAPP:XAI[b.dataset.v];if(!url)return;const XP=xPromptFor(xq());let ok=true;try{navigator.clipboard.writeText(XP).catch(()=>{ok=false})}catch(e){ok=false}lsSet(XPEND(),String(Date.now()));const w=app?null:window.open(url,'_blank');if(w){try{w.opener=null}catch(_){}}setTimeout(()=>{if(!ok)sheet(`<h2>Bitte selbst kopieren</h2><p class="small mut">Kopieren wurde blockiert. Tippe in den Text, „Alles auswählen“, dann „Kopieren“, und füge ihn in der KI ein.</p><textarea class="in" rows="10" readonly>${esc(XP)}</textarea><div class="list" style="margin-top:10px"><button class="btn big" data-a="xw" data-s="5">Weiter</button></div>`,{xw:3});else if(sheetCtx&&sheetCtx.xw===3)xwiz(5)},400);if(!w)location.href=url},
   xcancel:()=>{try{localStorage.removeItem(XPEND())}catch(e){}closeSheet()},
   xclip:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){ui.xman=true;xwiz(5);const el=$('#xerr');if(el){el.className='xmsg';el.textContent='Die App darf die Zwischenablage nicht lesen. Füge die Antwort unten selbst ein.'}setTimeout(()=>$('#ximp')?.focus(),60);return}act.xprev(null,t)},
@@ -1814,7 +1815,7 @@ FORMAT
 {
   "format": "${XF}",
   "version": ${XV},
-  "program": { "name": "Name des Programms, z. B. Push Pull Beine" },
+  "program": { "name": "Name des Trainingsplans, z. B. Push Pull Beine" },
   "plans": [
     {
       "name": "Name des Trainingstags, z. B. Push A",
@@ -1833,7 +1834,7 @@ FORMAT
 }
 
 REGELN
-- Ein Plan ist ein Trainingstag. Ein Programm ist die Reihe dieser Trainingstage. "program" weglassen, wenn es nur einen einzelnen Plan gibt.
+- Jeder Eintrag in "plans" ist ein Trainingstag. "program" ist der ganze Trainingsplan, also die Reihe dieser Trainingstage. "program" weglassen, wenn es nur einen einzelnen Trainingstag gibt.
 - Ein Block ist ein Bewegungsmuster. Stehen im Plan Alternativen für dieselbe Stelle (z. B. „Bankdrücken oder Brustpresse“), kommen sie als mehrere Einträge in denselben Block. Sonst hat ein Block genau eine Übung.
 - "exercises": Übungsnamen auf Deutsch, so wie sie im Plan stehen, ohne Satz- oder Gewichtsangaben im Namen.
 - "warmup" = Anzahl Aufwärmsätze (0, wenn nichts angegeben), "sets" = Anzahl Arbeitssätze, "reps" = Ziel-Wiederholungen als Text, z. B. "8–12" oder "5", "rest" = Pause in Sekunden (weglassen, wenn unbekannt, dann gilt die Standardpause der App).
@@ -1870,7 +1871,7 @@ Object.assign(act,{
   exmerge:b=>{const A=items[(b&&b.dataset&&b.dataset.id)||ui.id];if(!A||A.kind!=='ex')return;closeSheet();
     const pool=all('ex').filter(e=>e.id!==A.id&&mergeOk(A,e)),sg=exSuggest(A.name,A.type,pool).list,rest=pool.filter(e=>!sg.includes(e)).sort((x,y)=>x.name.localeCompare(y.name,'de'));
     const row=e=>`<button class="gr" data-a="exmerge2" data-id="${esc(e.id)}"><span class="grow">${esc(e.name)}${e.type!=='weight'||e.arch?`<span class="gs">${[e.type!=='weight'?esc(TYPES[e.type]||''):'',e.arch?'archiviert':''].filter(Boolean).join(' · ')}</span>`:''}</span><span class="chev">›</span></button>`;
-    sheet(`<h2>„${esc(A.name)}“ zusammenführen</h2><p class="small mut" style="margin:-4px 0 12px">Wähle die Übung, die bleiben soll. Alle Trainings, Rekorde und Pläne von „${esc(A.name)}“ wandern dorthin, „${esc(A.name)}“ verschwindet. Möglich sind nur Übungen derselben Art.</p>
+    sheet(`<h2>„${esc(A.name)}“ zusammenführen</h2><p class="small mut" style="margin:-4px 0 12px">Wähle die Übung, die bleiben soll. Alle Trainings, Rekorde und Trainingstage mit „${esc(A.name)}“ wandern dorthin, „${esc(A.name)}“ verschwindet. Möglich sind nur Übungen derselben Art.</p>
     ${pool.length>8?'<input class="in" data-f="mq" placeholder="Suchen" aria-label="Übung suchen" style="margin-bottom:10px"><p class="mut small" id="mqnone" hidden>Keine Treffer.</p>':''}${sg.length?`<div class="mgsec"><div class="hlb">Ähnliche Namen</div><div class="grp">${sg.map(row).join('')}</div></div>`:''}${rest.length?`<div class="mgsec"><div class="hlb">Alle passenden Übungen</div><div class="grp">${rest.map(row).join('')}</div></div>`:''}${!pool.length?'<p class="mut">Es gibt keine andere Übung derselben Art.</p>':''}
     <button class="btn2 big" data-a="close">Abbrechen</button>`,{mergeA:A.id})},
   exmerge2:b=>{const a=sheetCtx?.mergeA,B2=items[b.dataset.id],A=items[a];if(!A||!B2)return;
@@ -1905,7 +1906,7 @@ Object.assign(act,{
   iop:b=>{const c=sheetCtx||{},op=b.dataset.op;closeSheet();actOn(c.mi,op,c.mp)},
   smenu:()=>{const s=cur();if(!s)return;const ed=!!s.end;sheet(`<h2>${esc(s.name)}</h2><div class="grp">${ed?'':'<button class="gr" data-a="sop" data-op="timer"><span class="grow">Satzpause starten</span></button>'}<button class="gr" data-a="sop" data-op="additem"><span class="grow">Übung hinzufügen</span></button></div>${ed?'':'<div class="grp"><button class="gr dz" data-a="sop" data-op="discard"><span class="grow">Training verwerfen</span></button></div>'}<button class="btn2 big" data-a="close">Abbrechen</button>`)},
   sop:b=>{const op=b.dataset.op;closeSheet();act[op](b)},
-  planprev:(b,e)=>{if(e&&e.target.closest('.play'))return;const p=items[b.dataset.id];if(!p)return;sheet(`<h2>${esc(p.name)}</h2><div class="grp">${p.groups.map(r=>{const g=B(r);return`<div class="gr"><span class="grow"><b>${esc(g.name)}</b><br><span class="small mut">${g.work??3} × ${esc(g.reps||'?')} · ${g.ex.map(id=>esc(exName(id))).join(', ')||'keine Übung'}</span></span></div>`}).join('')}</div><div class="list"><button class="btn big" data-a="start" data-id="${esc(p.id)}">Training starten</button><button class="btn2" data-a="editplan" data-id="${esc(p.id)}">Plan bearbeiten</button></div>`)},
+  planprev:(b,e)=>{if(e&&e.target.closest('.play'))return;const p=items[b.dataset.id];if(!p)return;sheet(`<h2>${esc(p.name)}</h2><div class="grp">${p.groups.map(r=>{const g=B(r);return`<div class="gr"><span class="grow"><b>${esc(g.name)}</b><br><span class="small mut">${g.work??3} × ${esc(g.reps||'?')} · ${g.ex.map(id=>esc(exName(id))).join(', ')||'keine Übung'}</span></span></div>`}).join('')}</div><div class="list"><button class="btn big" data-a="start" data-id="${esc(p.id)}">Training starten</button><button class="btn2" data-a="editplan" data-id="${esc(p.id)}">Trainingstag bearbeiten</button></div>`)},
   gotrain:()=>{location.hash==='#training'?go('training'):location.hash='#training'},
   nhide:()=>{lsSet(ROOT+'.nsafari',String(Date.now()));render()},
   pcreate:b=>{const c=sheetCtx||{};exForm(null,{pick:c.pick,ptitle:c.ptitle,name:b.dataset.q});setTimeout(()=>$('#exn')?.focus(),50)},
@@ -1931,7 +1932,7 @@ function onInput(e){
   if(['r','kg','ke','tot','n','sec'].includes(f)){const {s,sets,j}=ctx(t);if(!s||j==null)return;const x=sets[j];if(f==='n')x.n=t.value;else if(f==='sec')x.r=parseT(t.value);else{x[f]=num(t.value);if(f==='r'&&x.r!=null)x.r=Math.round(x.r)}put(s);return}
   if(f==='ximpf'){if(e.type==='change'){const fl=t.files&&t.files[0];if(fl)fl.text().then(x=>{const ta=$('#ximp');if(ta)ta.value=x;act.xprev(null,x)})}return}
   if(f==='pname'){const p=items[ui.id];p.name=t.value;put(p);return}
-  if(f==='pprog'){if(e.type!=='change')return;const p=items[ui.id],pr=items[t.value];if(p&&pr&&pr.kind==='prog'){p.prog=pr.id;delete p.order;put(p);toast('Plan liegt jetzt in „'+pr.name+'“')}return}
+  if(f==='pprog'){if(e.type!=='change')return;const p=items[ui.id],pr=items[t.value];if(p&&pr&&pr.kind==='prog'){p.prog=pr.id;delete p.order;put(p);toast('Trainingstag liegt jetzt in „'+pr.name+'“')}return}
   if(f[0]==='g'){const {p,g}=planOf(t);if((f==='gwarm'||f==='greps')&&tmBlk(g)&&tmDef(g)){g.warm=0;g.reps=''}if(f==='gname')g.name=t.value;if(f==='gwarm')g.warm=Math.max(0,parseInt(t.value)||0);if(f==='gwork')g.work=Math.max(0,parseInt(t.value)||0);if(f==='greps')g.reps=t.value;if(f==='grest')g.rest=+t.value;if(f==='gad')g.adapt=t.checked;saveG(p,g);return}
   if(f==='exq'){if(e.type!=='input')return;$('#exlist').innerHTML=exListHtml(t.value);return}
   if(f==='pq'){if(e.type!=='input')return;$('#pl').innerHTML=pickList(t.value);return}
@@ -2020,17 +2021,17 @@ Object.assign(act,{
   mgset:b=>{const v=b.dataset.v;ui.exMg=v==='_none'||MGL[v]?v:'';closeSheet();render()},
   alrm:b=>{const e=items[sheetCtx&&sheetCtx.ex],v=b.dataset.v;if(!e||!e.aliases)return;e.aliases=e.aliases.filter(a=>a!==v);if(!e.aliases.length)delete e.aliases;put(e);const r=b.closest('.al');r&&r.remove();toast(`„${v}“ vergessen`,()=>{const x=items[e.id];if(!x)return;x.aliases=[...new Set([...(x.aliases||[]),v])].slice(-30);put(x)})},
   blkclean:()=>{const un=all('blk').filter(b=>!plansUsing(b.id).length).map(b=>b.id);if(!un.length)return;
-    ask(un.length===1?'Nicht verwendeten Block löschen?':`${un.length} nicht verwendete Blöcke löschen?`,'Löschen',()=>{snapshotUndo(un,`${un.length} ${un.length===1?'Block':'Blöcke'} gelöscht`);un.forEach(del);closeSheet();render()},`${nameList(un)}. ${un.length===1?'Dieser Block steht':'Diese Blöcke stehen'} in keinem Plan. Übungen, Rekorde und vergangene Trainings bleiben erhalten.`)}
+    ask(un.length===1?'Nicht verwendeten Block löschen?':`${un.length} nicht verwendete Blöcke löschen?`,'Löschen',()=>{snapshotUndo(un,`${un.length} ${un.length===1?'Block':'Blöcke'} gelöscht`);un.forEach(del);closeSheet();render()},`${nameList(un)}. ${un.length===1?'Dieser Block steht':'Diese Blöcke stehen'} an keinem Trainingstag. Übungen, Rekorde und vergangene Trainings bleiben erhalten.`)}
 });
 
 /* v13: short guide behind the "?" in the top bar */
 Object.assign(act,{
   help:()=>sheet(`<div class="help"><h2>So funktioniert’s</h2>
-  <ol class="hl"><li><b>Programm</b><span>Dein Trainingssplit, z. B. Ober-/Unterkörper. Jeder Plan darin ist ein Trainingstag.</span></li>
-  <li><b>Blöcke</b><span>Ein Plan besteht aus Blöcken. Ein Block ist ein Bewegungsmuster mit Übungen zur Auswahl.</span></li>
-  <li><b>Training</b><span>Plan starten, pro Block eine Übung wählen, Sätze eintragen und mit ✓ abhaken. Grau steht dein letztes Mal.</span></li>
+  <ol class="hl"><li><b>Trainingsplan</b><span>Dein Trainingssplit, z. B. Ober-/Unterkörper. Er besteht aus Trainingstagen.</span></li>
+  <li><b>Blöcke</b><span>Ein Trainingstag besteht aus Blöcken. Ein Block ist ein Bewegungsmuster mit Übungen zur Auswahl.</span></li>
+  <li><b>Training</b><span>Trainingstag starten, pro Block eine Übung wählen, Sätze eintragen und mit ✓ abhaken. Grau steht dein letztes Mal.</span></li>
   <li><b>Fortschritt</b><span>Rekorde und Verläufe entstehen automatisch.</span></li></ol>
-  <div class="hn"><b>Alten Plan übertragen</b><span>Pläne → „Pläne importieren“: KI-Vorlage kopieren, mit Fotos in ChatGPT, Claude oder Gemini einfügen, Antwort zurückkopieren.</span></div>
+  <div class="hn"><b>Alten Plan übertragen</b><span>Auf der Startseite „Plan erstellen“ oder unter Plan → „Plan importieren“. Die App führt dich Schritt für Schritt durch.</span></div>
   <div class="hn"><b>Deine Daten</b><span>Alles bleibt auf diesem Gerät. Sichere es ab und zu über das Zahnrad.</span></div></div>
   <button class="btn2 big" style="margin-top:16px" data-a="close">Schließen</button>`)
 });
@@ -2042,7 +2043,7 @@ function bkParse(t){let d;try{d=JSON.parse(String(t).trim())}catch(e){return nul
   if(ok(d.items))return{all:false,at:+d.at||0,list:[{name:String(d.profile||'Unbekanntes Profil').slice(0,200),items:d.items}]};return null}
 const dlong=t=>new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
 function bkSheet(b,i){const e=b.list[i],st=bkStats(e.items),cn=meta.profiles.find(p=>p.id===meta.cur)?.name||'Profil',cs=bkStats(items);
-  const sum=x=>`${x.n} ${x.n===1?'Training':'Trainings'}, ${x.plans} ${x.plans===1?'Plan':'Pläne'}${x.last?', letztes am '+dstr(x.last).replace(/\.$/,''):''}`;
+  const sum=x=>`${x.n} ${x.n===1?'Training':'Trainings'}, ${x.plans} ${x.plans===1?'Trainingstag':'Trainingstage'}${x.last?', letztes am '+dstr(x.last).replace(/\.$/,''):''}`;
   const W=[];if(e.name.trim().toLowerCase()!==cn.trim().toLowerCase())W.push(`Das Backup gehört zu „${esc(e.name)}“, nicht zu „${esc(cn)}“.`);
   if(loadLock)W.push(`Die Daten von „${esc(cn)}“ sind gerade nicht lesbar. Sie werden vorher gesichert.`);else if(cs.n>st.n||cs.last>st.last)W.push(`Dein jetziger Stand ist neuer: ${cs.n} statt ${st.n} Trainings.`);
   if(cs.run)W.push('Gerade läuft ein Training. Es wird mit ersetzt.');
@@ -2072,22 +2073,22 @@ function bkRestoreAll(b){persistNow();const metaOld=JSON.stringify(meta),saved=[
   storageOk=ok0;loadProfile();ui.editing=null;closeSheet();go('training');history.replaceState(null,'','#training');toast('Alle Profile wiederhergestellt',undo,null,8000)}
 
 /* ---------- v16: guided AI import ---------- */
-const XQ={goal:[['muskel','Muskelaufbau'],['kraft','Kraft'],['fit','Fit und gesund']],days:[['2','2'],['3','3'],['4','4'],['5','5']],place:[['gym','Studio','im Fitnessstudio'],['hanteln','Hanteln','zuhause mit Hanteln'],['ohne','Ohne Geräte','zuhause ohne Geräte']],lvl:[['neu','Einsteiger'],['erf','Mit Erfahrung']]};
-const XQL={goal:'Ziel',days:'Trainingstage pro Woche',place:'Ausstattung',lvl:'Erfahrung'};
-function xq(){let q=null;try{q=JSON.parse(lsGet(ROOT+'.xq.'+meta.cur)||'null')}catch(e){}q=q&&typeof q==='object'&&!Array.isArray(q)?q:{};const d={mode:'copy',goal:'muskel',days:'3',place:'gym',lvl:'neu'};for(const k in d)if(typeof q[k]!=='string'||(XQ[k]&&!XQ[k].some(o=>o[0]===q[k]))||(k==='mode'&&!['copy','new'].includes(q[k])))q[k]=d[k];return q}
+const XQ={goal:[['muskel','Muskelaufbau'],['kraft','Kraft'],['fit','Fit und gesund']],days:[['2','2'],['3','3'],['4','4'],['5','5']],place:[['gym','Studio','im Fitnessstudio'],['hanteln','Hanteln','zuhause mit Hanteln'],['ohne','Ohne Geräte','zuhause ohne Geräte']],lvl:[['neu','Einsteiger'],['erf','Mit Erfahrung']],split:[['ki','KI entscheidet','die passende Aufteilung für meine Tage'],['gk','Ganzkörper','Ganzkörper'],['ou','Ober-/Unterkörper','Ober-/Unterkörper'],['ppl','Push/Pull/Beine','Push/Pull/Beine'],['mg','Nach Muskelgruppen','Split nach Muskelgruppen (z. B. Brust/Trizeps, Rücken/Bizeps, Beine, Schultern)']]};
+const XQL={goal:'Ziel',days:'Trainingstage pro Woche',place:'Ausstattung',lvl:'Erfahrung',split:'Aufteilung'};
+function xq(){let q=null;try{q=JSON.parse(lsGet(ROOT+'.xq.'+meta.cur)||'null')}catch(e){}q=q&&typeof q==='object'&&!Array.isArray(q)?q:{};const d={mode:'copy',goal:'muskel',days:'3',place:'gym',lvl:'neu',split:'ki'};for(const k in d)if(typeof q[k]!=='string'||(XQ[k]&&!XQ[k].some(o=>o[0]===q[k]))||(k==='mode'&&!['copy','new'].includes(q[k])))q[k]=d[k];return q}
 const xqSave=q=>lsSet(ROOT+'.xq.'+meta.cur,JSON.stringify(q));
 function xPromptFor(q){let p=xPrompt();if(q.mode!=='new')return p;
   const L=k=>{const o=XQ[k].find(o=>o[0]===q[k])||[];return o[2]||o[1]||''};
   p=p.replace('Du hilfst mir, meinen Trainingsplan in eine Krafttraining-App zu übertragen. Ich schicke dir Screenshots oder Text meines bisherigen Plans. Wandle ihn in genau EIN JSON-Objekt',
-    `Erstelle mir einen Trainingsplan für eine Krafttraining-App. Meine Angaben: Ziel: ${L('goal')}. Trainingstage pro Woche: ${L('days')}. Ort: ${L('place')}${q.place==='ohne'?' (nur Körpergewicht)':''}. Erfahrung: ${L('lvl')}. Lege ein Programm mit einem Plan pro Trainingstag an, mit sinnvoller Übungsauswahl, Sätzen, Wiederholungen und Pausen. Gib pro Block, wo es passt, 1 bis 2 Alternativen an (z. B. wenn ein Gerät belegt ist). Gib das Ergebnis als genau EIN JSON-Objekt`);
-  return p.replace('- Nichts erfinden. Was nicht erkennbar ist, weglassen.','- Verwende gängige, eindeutige Übungsnamen.')}
-function xwiz(st,direct){if(st===4)st=3;const q=xq(),nw=q.mode==='new',steps=nw?[1,2,3,5]:[1,3,5],n=direct?0:steps.indexOf(st)+1,tot=steps.length,hd=t=>`${st>1&&n?`<div class="xstep"><span>Schritt ${n} von ${tot}</span><i style="--p:${(n/tot).toFixed(3)}"></i></div>`:''}<h2>${t}</h2>`;
+    `Erstelle mir einen Trainingsplan für eine Krafttraining-App. Meine Angaben: Ziel: ${L('goal')}. Trainingstage pro Woche: ${L('days')}. Ort: ${L('place')}${q.place==='ohne'?' (nur Körpergewicht)':''}. Erfahrung: ${L('lvl')}. Aufteilung: ${L('split')}. Lege einen Trainingsplan mit einem Eintrag in "plans" pro Trainingstag an, mit sinnvoller Übungsauswahl, Sätzen, Wiederholungen und Pausen. Gib pro Block, wo es passt, 1 bis 2 Alternativen an (z. B. wenn ein Gerät belegt ist). Gib das Ergebnis als genau EIN JSON-Objekt`).replace('im folgenden Format um und antworte','im folgenden Format und antworte');
+  return p.replace('- Nichts erfinden. Was nicht erkennbar ist, weglassen.','- Verwende gängige, eindeutige Übungsnamen.\n- Richte dich nach den Empfehlungen des American College of Sports Medicine (ACSM, 2026): jede große Muskelgruppe mindestens 2× pro Woche, für Muskelaufbau etwa 10 Arbeitssätze pro Muskelgruppe und Woche, für Kraft schwerere Lasten (etwa 80 % des Maximums) mit 2–3 Arbeitssätzen pro Übung. Einsteiger: wenige, einfache Übungen, eher Geräte.\n- Passt die gewünschte Aufteilung nicht gut zu den Trainingstagen, nimm die nächstpassende Variante und achte trotzdem darauf, dass jede Muskelgruppe möglichst 2× pro Woche drankommt.\n-')}
+function xwiz(st,direct){if(st===4)st=3;const q=xq(),nw=q.mode==='new',steps=nw?[2,3,5]:[3,5],n=direct?0:steps.indexOf(st)+1,tot=steps.length,hd=t=>`${st>1&&n?`<div class="xstep"><span>Schritt ${n} von ${tot}</span><i style="--p:${(n/tot).toFixed(3)}"></i></div>`:''}<h2>${t}</h2>`;
   const back=p=>`<button class="btn2" data-a="xw" data-s="${p}">Zurück</button>`;
   let h='';
-  if(st===1)h=`<h2>Hast du schon einen Plan?</h2><p class="small mut xw1">Eine KI wie ChatGPT ist ein Chat-Programm. Sie liest ein Foto oder einen Screenshot deines Plans und schreibt ihn so ab, dass die App ihn versteht.</p><div class="grp"><button class="gr" data-a="xmode" data-v="copy"><span class="grow"><b>Ja, Plan übertragen</b><span class="gs">Foto oder Screenshot reicht</span></span><span class="chev">›</span></button><button class="gr" data-a="xmode" data-v="new"><span class="grow"><b>Nein, Plan erstellen lassen</b><span class="gs">die KI stellt ihn für dich zusammen</span></span><span class="chev">›</span></button><button class="gr" data-a="xw" data-s="5" data-d="1"><span class="grow"><b>Geteilten Plan einfügen</b><span class="gs">Text, den dir jemand geschickt hat</span></span><span class="chev">›</span></button><button class="gr" data-a="newplan"><span class="grow"><b>Ohne KI selbst anlegen</b><span class="gs">Plan Schritt für Schritt eintippen</span></span><span class="chev">›</span></button></div><button class="link xskip" data-a="xw" data-s="5" data-d="1">Ich habe die Antwort der KI schon kopiert</button><button class="btn2 big" data-a="close">Abbrechen</button>`;
-  else if(st===2)h=`${hd('Ein paar Fragen')}${Object.keys(XQ).map(k=>`<label class="lb">${XQL[k]}</label><div class="seg xqs" role="radiogroup" aria-label="${XQL[k]}">${XQ[k].map(([v,l])=>`<button class="${q[k]===v?'on':''}" data-a="xqset" data-k="${k}" data-v="${v}" role="radio" aria-checked="${q[k]===v}">${l}</button>`).join('')}</div>`).join('')}<div class="list"><button class="btn big" data-a="xw" data-s="3">Weiter</button>${back(1)}</div>`;
-  else if(st===3)h=`${hd(nw?'In der KI erstellen lassen':'Plan an die KI geben')}${nw?'':`<div class="xph"><b>Mach zuerst ein Foto oder einen Screenshot deines Plans.</b> Papier gut beleuchtet abfotografieren, jede Seite einzeln. Mehrere Bilder gehen.</div>`}
-    <p class="small mut">Der Knopf unten kopiert die Anweisung und öffnet ChatGPT. Dort dann:</p>
+  if(st===1)h=`<h2>Plan erstellen</h2><p class="small mut xw1">Wähle, wie du starten möchtest.</p><div class="grp"><button class="gr" data-a="xmode" data-v="copy"><span class="grow"><b>Bisherigen Plan übertragen</b><span class="gs">per KI, Foto oder Screenshot reicht</span></span><span class="chev">›</span></button><button class="gr" data-a="xmode" data-v="new"><span class="grow"><b>Neuer Plan von der KI</b><span class="gs">nach ein paar Fragen zu Ziel und Aufteilung</span></span><span class="chev">›</span></button><button class="gr" data-a="basis"><span class="grow"><b>Grundplan wählen</b><span class="gs">Ganzkörper, Ober-/Unterkörper oder Push/Pull/Beine</span></span><span class="chev">›</span></button><button class="gr" data-a="xw" data-s="5" data-d="1"><span class="grow"><b>Geteilten Plan einfügen</b><span class="gs">Text, den dir jemand geschickt hat</span></span><span class="chev">›</span></button><button class="gr" data-a="newplan"><span class="grow"><b>Ohne KI selbst anlegen</b><span class="gs">Trainingstage selbst eintippen</span></span><span class="chev">›</span></button></div><button class="link xskip" data-a="xw" data-s="5" data-d="1">Ich habe die Antwort der KI schon kopiert</button><button class="btn2 big" data-a="close">Abbrechen</button>`;
+  else if(st===2)h=`${hd('Ein paar Fragen')}${Object.keys(XQ).map(k=>k==='split'?`<label class="lb">${XQL[k]}</label><div class="grp xqsp" role="radiogroup" aria-label="${XQL[k]}">${XQ[k].map(([v,l])=>`<button class="gr${q[k]===v?' on':''}" data-a="xqset" data-k="${k}" data-v="${v}" role="radio" aria-checked="${q[k]===v}"><span class="grow">${l}</span><span class="xck" aria-hidden="true">${q[k]===v?'✓':''}</span></button>`).join('')}</div>`:`<label class="lb">${XQL[k]}</label><div class="seg xqs" role="radiogroup" aria-label="${XQL[k]}">${XQ[k].map(([v,l])=>`<button class="${q[k]===v?'on':''}" data-a="xqset" data-k="${k}" data-v="${v}" role="radio" aria-checked="${q[k]===v}">${l}</button>`).join('')}</div>`).join('')}<div class="list"><button class="btn big" data-a="xw" data-s="3">Weiter</button>${back(1)}</div>`;
+  else if(st===3)h=`${hd(nw?'Von der KI erstellen lassen':'Plan an die KI geben')}${nw?'':`<div class="xph"><b>Mach zuerst ein Foto oder einen Screenshot deines Plans.</b> Papier gut beleuchtet abfotografieren, jede Seite einzeln. Mehrere Bilder gehen.</div>`}
+    <p class="small mut">ChatGPT ist eine Chat-App mit KI. ${nw?'Sie stellt dir den Plan zusammen.':'Sie liest dein Foto und schreibt den Plan für diese App ab.'} Der Knopf unten kopiert die Anweisung und öffnet ChatGPT. Dort dann:</p>
     <ol class="xsteps"><li>SK1<span>Ins Textfeld tippen, gedrückt halten, „Einfügen“.</span></li>${nw?'':'<li>SK2<span>Auf ＋ tippen und das Foto oder den Screenshot anhängen.</span></li>'}<li>SK3<span>Senden. Ist die Antwort fertig, „Kopieren“ tippen und zurück in diese App.</span></li></ol>
     <p class="small xacc">Beim ersten Mal brauchst du bei ChatGPT ein kostenloses Konto (E-Mail genügt, etwa 2 Minuten).${XIN?'':' Ohne App öffnet sich die Website.'}</p><div class="list"><button class="btn big" data-a="xgo" data-v="chatgpt">ChatGPT öffnen</button></div>${XIN?`<p class="small xback"><b>Zurück zur App:</b> oben links auf ✕ tippen.</p><button class="link xskip xapp" data-a="xgo" data-v="chatgpt" data-app="1">ChatGPT-App installiert? Lieber dort öffnen</button>`:''}<details class="xman xoth"><summary>Andere KI nutzen</summary><div class="grp xai"><button class="gr" data-a="xgo" data-v="claude"><span class="grow">Claude öffnen</span><span class="chev">↗</span></button><button class="gr" data-a="xgo" data-v="gemini"><span class="grow">Gemini öffnen</span><span class="chev">↗</span></button></div></details>
     <div class="list"><button class="btn2" data-a="xw" data-s="5">Antwort ist schon kopiert</button>${back(nw?2:1)}</div><button class="link xskip" data-a="newplan">Lieber ohne KI? Plan selbst eintippen</button>`;
@@ -2096,6 +2097,64 @@ function xwiz(st,direct){if(st===4)st=3;const q=xq(),nw=q.mode==='new',steps=nw?
     <div class="list">${direct?back(1):back(3)}<button class="btn2" data-a="xcancel">Abbrechen</button></div>`;
   h=h.replace('SK1','<svg class="xsk" viewBox="0 0 120 64" aria-hidden="true"><rect x="4" y="40" width="112" height="20" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 45v10" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="4" width="62" height="24" rx="7" fill="currentColor"/><path d="M18 28l5 7 5-7z" fill="currentColor"/><text x="39" y="20.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--bg)" font-family="-apple-system,system-ui,sans-serif">Einfügen</text></svg>').replace('SK2','<svg class="xsk" viewBox="0 0 120 64" aria-hidden="true"><rect x="4" y="40" width="112" height="20" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="50" r="9" fill="currentColor"/><path d="M16 45v10M11 50h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><rect x="34" y="2" width="30" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M39 10h20M39 16h20M39 22h14M39 28h17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M22 40c2-14 6-20 10-22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 3"/><text x="70" y="22" font-size="12" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">Foto</text></svg>').replace('SK3','<svg class="xsk" viewBox="0 0 120 64" aria-hidden="true"><rect x="4" y="2" width="96" height="32" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 13h70M14 23h50" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55"/><circle cx="20" cy="50" r="12" fill="currentColor"/><rect x="14" y="45" width="9" height="11" rx="2" fill="none" stroke="var(--bg)" stroke-width="1.6"/><rect x="18" y="42" width="9" height="11" rx="2" fill="currentColor" stroke="var(--bg)" stroke-width="1.6"/><text x="38" y="55" font-size="13" font-weight="600" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">Kopieren</text></svg>');
   ui.xman=false;sheet(h,{xw:st,direct})}
+const BX=(name,o)=>typeof o==='string'?name:{name,...o};
+const BASIS=[
+ {k:'gk',t:'Ganzkörper',d:'3 Tage pro Woche, A und B im Wechsel. Gut für den Einstieg.',x:{format:'krafttracker-plaene',version:1,program:{name:'Ganzkörper 3×'},plans:[
+  {name:'Ganzkörper A',blocks:[
+   {name:'Kniebeuge',exercises:['Beinpresse','Kniebeuge'],warmup:2,sets:3,reps:'8–12',rest:150},
+   {name:'Horizontales Drücken',exercises:['Brustpresse','Bankdrücken','Kurzhantel-Bankdrücken'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Vertikales Ziehen',exercises:['Latzug',{name:'Klimmzüge',type:'assist'}],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Hüftstreckung',exercises:['Rumänisches Kreuzheben','Beinbeuger'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Schultern',exercises:['Seitheben'],warmup:0,sets:2,reps:'12–15',rest:75}]},
+  {name:'Ganzkörper B',blocks:[
+   {name:'Hüftstreckung',exercises:['Hip Thrust','Rumänisches Kreuzheben'],warmup:2,sets:3,reps:'8–12',rest:150},
+   {name:'Vertikales Drücken',exercises:['Schulterdrückmaschine','Kurzhantel-Schulterdrücken'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Horizontales Ziehen',exercises:['Kabelrudern','Rudermaschine'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Kniestreckung',exercises:['Beinstrecker','Bulgarische Split-Kniebeuge'],warmup:0,sets:3,reps:'10–15',rest:90},
+   {name:'Rumpf',exercises:[{name:'Plank',type:'time',reps:'30–45 s'}],warmup:0,sets:2,rest:60}]}]}},
+ {k:'ou',t:'Ober-/Unterkörper',d:'4 Tage pro Woche, jeder Muskel 2× pro Woche.',x:{format:'krafttracker-plaene',version:1,program:{name:'Ober-/Unterkörper 4×'},plans:[
+  {name:'Oberkörper A',blocks:[
+   {name:'Horizontales Drücken',exercises:['Bankdrücken','Brustpresse'],warmup:2,sets:3,reps:'6–10',rest:150},
+   {name:'Horizontales Ziehen',exercises:['Kabelrudern','Langhantelrudern'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Vertikales Drücken',exercises:['Kurzhantel-Schulterdrücken','Schulterdrückmaschine'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Vertikales Ziehen',exercises:['Latzug',{name:'Klimmzüge',type:'assist'}],warmup:0,sets:3,reps:'8–12',rest:120},
+   {name:'Arme',exercises:['Bizepscurls','Trizepsdrücken am Kabel'],warmup:0,sets:2,reps:'10–15',rest:75}]},
+  {name:'Unterkörper A',blocks:[
+   {name:'Kniebeuge',exercises:['Kniebeuge','Beinpresse'],warmup:2,sets:3,reps:'6–10',rest:180},
+   {name:'Hüftstreckung',exercises:['Rumänisches Kreuzheben','Hip Thrust'],warmup:1,sets:3,reps:'8–10',rest:150},
+   {name:'Kniebeugung',exercises:['Beinbeuger'],warmup:0,sets:3,reps:'10–15',rest:90},
+   {name:'Waden',exercises:['Wadenheben'],warmup:0,sets:3,reps:'10–15',rest:75},
+   {name:'Rumpf',exercises:[{name:'Plank',type:'time',reps:'30–45 s'}],warmup:0,sets:2,rest:60}]},
+  {name:'Oberkörper B',blocks:[
+   {name:'Vertikales Ziehen',exercises:[{name:'Klimmzüge',type:'assist'},'Latzug'],warmup:1,sets:3,reps:'6–10',rest:150},
+   {name:'Schräges Drücken',exercises:['Schrägbankdrücken','Kurzhantel-Schrägbankdrücken'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Horizontales Ziehen',exercises:['Rudermaschine','Kabelrudern'],warmup:0,sets:3,reps:'8–12',rest:120},
+   {name:'Schultern',exercises:['Seitheben'],warmup:0,sets:3,reps:'12–15',rest:75},
+   {name:'Arme',exercises:['Hammercurls','Trizepsdrücken am Kabel'],warmup:0,sets:2,reps:'10–15',rest:75}]},
+  {name:'Unterkörper B',blocks:[
+   {name:'Hüftstreckung',exercises:['Hip Thrust','Rumänisches Kreuzheben'],warmup:2,sets:3,reps:'8–12',rest:150},
+   {name:'Einbeinig',exercises:['Bulgarische Split-Kniebeuge','Ausfallschritte'],warmup:0,sets:3,reps:'8–12',rest:120},
+   {name:'Kniestreckung',exercises:['Beinstrecker'],warmup:0,sets:3,reps:'10–15',rest:90},
+   {name:'Kniebeugung',exercises:['Beinbeuger'],warmup:0,sets:3,reps:'10–15',rest:90},
+   {name:'Waden',exercises:['Wadenheben'],warmup:0,sets:3,reps:'10–15',rest:75}]}]}},
+ {k:'ppl',t:'Push/Pull/Beine',d:'3 oder 6 Tage pro Woche. Mit 6 Tagen kommt jeder Muskel 2× dran.',x:{format:'krafttracker-plaene',version:1,program:{name:'Push/Pull/Beine'},plans:[
+  {name:'Push',blocks:[
+   {name:'Horizontales Drücken',exercises:['Bankdrücken','Brustpresse'],warmup:2,sets:3,reps:'6–10',rest:150},
+   {name:'Schräges Drücken',exercises:['Kurzhantel-Schrägbankdrücken','Schrägbankdrücken'],warmup:0,sets:3,reps:'8–12',rest:120},
+   {name:'Vertikales Drücken',exercises:['Kurzhantel-Schulterdrücken','Schulterdrückmaschine'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Schultern',exercises:['Seitheben'],warmup:0,sets:3,reps:'12–15',rest:75},
+   {name:'Trizeps',exercises:['Trizepsdrücken am Kabel',{name:'Dips',type:'assist'}],warmup:0,sets:3,reps:'10–15',rest:75}]},
+  {name:'Pull',blocks:[
+   {name:'Vertikales Ziehen',exercises:[{name:'Klimmzüge',type:'assist'},'Latzug'],warmup:1,sets:3,reps:'6–10',rest:150},
+   {name:'Horizontales Ziehen',exercises:['Kabelrudern','Langhantelrudern'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Hintere Schulter',exercises:['Reverse Butterfly','Face Pulls'],warmup:0,sets:3,reps:'12–15',rest:75},
+   {name:'Bizeps',exercises:['Bizepscurls','Hammercurls'],warmup:0,sets:3,reps:'10–12',rest:75}]},
+  {name:'Beine',blocks:[
+   {name:'Kniebeuge',exercises:['Kniebeuge','Beinpresse'],warmup:2,sets:3,reps:'6–10',rest:180},
+   {name:'Hüftstreckung',exercises:['Rumänisches Kreuzheben','Hip Thrust'],warmup:1,sets:3,reps:'8–10',rest:150},
+   {name:'Kniestreckung',exercises:['Beinstrecker'],warmup:0,sets:3,reps:'10–15',rest:90},
+   {name:'Kniebeugung',exercises:['Beinbeuger'],warmup:0,sets:3,reps:'10–15',rest:90},
+   {name:'Waden',exercises:['Wadenheben'],warmup:0,sets:3,reps:'10–15',rest:75}]}]}}];
 const XAPP='chatgpt://chatgpt.com/',XIN=isIOS&&standalone;
 const XAI={chatgpt:'https://chatgpt.com/',claude:'https://claude.ai/new',gemini:'https://gemini.google.com/app'};
 const XPEND=()=>ROOT+'.xpend.'+meta.cur;
