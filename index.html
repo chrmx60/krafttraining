@@ -1166,6 +1166,10 @@ if(EN)I18NRX.push(
 [/^(.+) \(„(.*)“\): keine Übungen\.$/,(m,p,n)=>p.replace(/Trainingstag (\d+)/,'Training day $1')+' (“'+n+'”): no exercises.']
 );
 if(EN)I18NRX.unshift(
+[/^Max\. (.+) kg · max\. (.+) Bahnen · (\d+)×$/,'Max $1 kg · max $2 lengths · $3×'],
+[/^Beste Belastung (.+) · max\. (.+) Wdh\. · (\d+)×$/,'Best load $1 · max $2 reps · $3×'],
+[/^Längste Zeit (.+) · (\d+)×$/,'Longest time $1 · $2×'],
+[/^Max\. (.+) Wdh\. im Satz · (\d+)×$/,'Max $1 reps in a set · $2×'],
 [/^(\d+) Übungen? gewählt$/,(m,n)=>n+(n==='1'?' exercise selected':' exercises selected')],
 [/^(\d+) (Satz|Sätze)$/,(m,n)=>n+(n==='1'?' set':' sets')],
 [/^Plan „(.+)“ ist bereit$/,'Plan “$1” is ready'],

@@ -6,6 +6,10 @@ The first public test version will be `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [0.21.1] – 2026-12-14
+### Fixed
+- English: in Progress › All exercises, the summary lines for time, carry and bodyweight exercises (including assisted and weighted) are now translated too.
+
 ## [0.21.0] – 2026-12-14
 ### Changed
 - Standard plans: every exercise has a muscle group, better alternatives per block, separate biceps and triceps blocks, “Full body A/B”.
