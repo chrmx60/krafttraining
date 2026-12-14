@@ -784,6 +784,16 @@ svg:has(#chtip){cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* ---------- UI v20: Timer-Label einzeilig ---------- */
 #timer .tl{white-space:nowrap;font-size:12.5px}
 #timer .tl br+*,#timer .tl{min-width:0}
+
+/* 0.21.0: Vorschau mit Übungen je Block */
+.xpb{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:3px;margin-top:6px}.xpb .mut{text-align:right;white-space:nowrap}.xpsum{margin:-4px 0 10px}
+
+/* 0.21.0: Wie letztes Mal */
+.wlm{display:flex;align-items:center;gap:12px;margin:2px 0 10px}.wlm .grow{display:flex;flex-direction:column;min-width:0}.wlm .grow>.small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wlm .btn2{flex:none;width:auto;padding:0 16px;min-height:44px}
+
+/* ---------- UI v21: „Wie letztes Mal“ über dem Block ---------- */
+.wlm{margin:4px 0 0;padding:10px 0 14px;border-bottom:.5px solid var(--line)}
+.wlm .grow>span:first-child{font-weight:600}
 </style>
 </head>
 <body>
@@ -816,41 +826,41 @@ const I18N=EN?Object.assign(Object.create(null),{
 'Zurück':'Back','Weiter':'Next','Abbrechen':'Cancel','Schließen':'Close','Speichern':'Save','Löschen':'Delete','Fertig':'Done',
 'Übernehmen':'Apply','Anlegen':'Create','Bearbeiten':'Edit','Umbenennen':'Rename','Kopieren':'Copy','Kopiert ✓':'Copied ✓','Einfügen':'Paste',
 'Einsetzen':'Insert','Prüfen':'Check','Suchen':'Search','Details':'Details','Rückgängig':'Undo','Wiederherstellen':'Restore','Verwerfen':'Discard',
-'Wird geladen':'Loading','Gespeichert':'Saved','Keine':'None','Name':'Name','Datum':'Date','Dauer':'Duration','Aktiv':'Active','Alt':'Old',
+'Gespeichert':'Saved','Keine':'None','Name':'Name','Datum':'Date','Dauer':'Duration','Aktiv':'Active','Alt':'Old',
 'Nach oben':'Move up','Nach unten':'Move down','Alle zeigen':'Show all','Hinweise':'Notes','Hinweise:':'Notes:','Vorschau':'Preview','Vorschlag':'Suggestion','Von der KI':'From the AI','Neuer Block':'New block','Danach prüfst du alles, bevor es gespeichert wird.':'You’ll review everything before it is saved.',
-'Zurück zum Training':'Back to training','Zurück zum Bearbeiten':'Back to editing','Zurück zur App:':'Back to the app:','oben links auf ✕ tippen.':'tap ✕ at the top left.',
-'Optionen für das Training':'Training options','Optionen für diesen Block':'Block options','Zusätzlich':'Extra',
+'Zurück zum Bearbeiten':'Back to editing','Zurück zur App:':'Back to the app:','oben links auf ✕ tippen.':'tap ✕ at the top left.',
+'Optionen für diesen Block':'Block options',
 /* start, home */
 'Los geht’s':'Let’s go','Erstelle deinen Trainingsplan oder starte mit einem fertigen Standardplan.':'Create your training plan or start with a ready-made standard plan.',
-'Plan erstellen':'Create plan','Standardplan wählen':'Choose a standard plan','Training starten':'Start training','Anpassen':'Customize','Als Nächstes':'Up next',
+'Plan erstellen':'Create plan','Standardplan wählen':'Choose a standard plan','Als Nächstes':'Up next',
 'Freies Training ohne Plan':'Free workout without a plan','Noch kein Trainingstag.':'No training days yet.','Letzte Trainings':'Recent workouts','Diese Woche':'This week',
-'Startseite anpassen':'Customize home','Reihenfolge der Trainingstage':'Order of training days','Anzeigen':'Show','Noch keine Trainingstage.':'No training days yet.',
+'Reihenfolge der Trainingstage':'Order of training days','Anzeigen':'Show','Noch keine Trainingstage.':'No training days yet.',
 '„Als Nächstes“ oben vorschlagen':'Suggest “Up next” at the top','Blöcke unter jedem Trainingstag zeigen':'Show blocks under each training day','„Freies Training“ zeigen':'Show “Free workout”','Letzte Trainings zeigen':'Show recent workouts',
 'Tippe die Übung an, die du heute machst.':'Tap the exercise you’re doing today.',
 /* plan tab */
 'Trainingsplan':'Training plan','Trainingspläne':'Training plans','Trainingstag':'Training day','Trainingstage':'Training days','Blöcke':'Blocks','Block':'Block',
 'Ein Trainingstag besteht aus Blöcken. Pro Block wählst du im Training eine Übung.':'A training day is made of blocks. In each block you pick one exercise during your workout.',
-'+ Neuer Trainingstag':'+ New training day','+ Neuer Block':'+ New block','Neuer Plan':'New plan','Plan teilen':'Share plan','Plan wechseln oder verwalten':'Switch or manage plan',
+'+ Neuer Trainingstag':'+ New training day','+ Neuer Block':'+ New block','Neuer Plan':'New plan','Plan teilen':'Share plan',
 'Änderungen an einem Block gelten an allen Trainingstagen, die ihn nutzen.':'Changes to a block apply to every training day that uses it.',
-'Gespeicherte Blöcke':'Saved blocks','Nicht verwendete Blöcke löschen':'Delete unused blocks','Nicht verwendeten Block löschen?':'Delete unused block?','Leerer Block':'Empty block','Noch leer':'Still empty',
+'Gespeicherte Blöcke':'Saved blocks','Nicht verwendete Blöcke löschen':'Delete unused blocks','Leerer Block':'Empty block','Noch leer':'Still empty',
 'Ein Trainingsplan fasst Trainingstage zusammen, z. B. Push/Pull/Beine. Die Startseite zeigt den aktiven.':'A training plan groups training days, e.g. push/pull/legs. The home screen shows the active one.',
 'Name für neuen Plan':'Name for new plan','Plan gelöscht':'Plan deleted','Plan umbenennen':'Rename plan',
 'Trainingstag bearbeiten':'Edit training day','Trainingstag löschen':'Delete training day','Name des Trainingstags':'Name of the training day','Neuer Trainingstag':'New training day',
-'Name, z. B. Push A':'Name, e.g. Push A','Name, z. B. Push/Pull/Beine':'Name, e.g. Push/Pull/Legs','Danach legst du den ersten Trainingstag an.':'Next you’ll add the first training day.',
+'Name, z. B. Push A':'Name, e.g. Push A','Danach legst du den ersten Trainingstag an.':'Next you’ll add the first training day.',
 '+ Block hinzufügen':'+ Add block','Block hinzufügen':'Add block','Blöcke · antippen zum Bearbeiten':'Blocks · tap to edit','Block bearbeiten':'Edit block','Block löschen':'Delete block',
 'Block entfernen':'Remove block','Block entfernt':'Block removed','Block vom Trainingstag entfernen':'Remove block from training day','Block zuklappen':'Collapse block',
-'Block gilt jetzt nur an diesem Trainingstag':'Block now applies only to this training day','Block verknüpft übernommen':'Block added as linked','Nur hier ändern':'Change only here','Kopie':'Copy',
+'Block gilt jetzt nur an diesem Trainingstag':'Block now applies only to this training day','Nur hier ändern':'Change only here','Kopie':'Copy',
 'Als Block gespeichert. Änderungen gelten an jedem Trainingstag, der ihn nutzt.':'Saved as a block. Changes apply to every training day that uses it.',
 'Antippen übernimmt den Block verknüpft: Änderungen gelten dann an allen Trainingstagen. „Kopie“ übernimmt ihn unabhängig.':'Tap to add the block as linked: changes apply to every training day. “Copy” adds a separate copy.',
 'Wird noch an keinem Trainingstag verwendet. Beim Bearbeiten eines Trainingstags fügst du ihn über „+ Block hinzufügen“ ein.':'Not used on any training day yet. Add it while editing a training day via “+ Add block”.',
-'Bewegungsmuster':'Movement pattern','z. B. Horizontales Drücken':'e.g. horizontal push','Übungen zur Auswahl':'Exercises to choose from','Übung zum Block hinzufügen':'Add exercise to block',
+'Bewegungsmuster':'Movement pattern','Übungen zur Auswahl':'Exercises to choose from','Übung zum Block hinzufügen':'Add exercise to block',
 'Aufwärmsätze':'Warm-up sets','Arbeitssätze':'Work sets','Ziel-Wdh.':'Target reps','Pause':'Rest','Pause nach Aufwärmsätzen':'Rest after warm-up sets','Standard-Pause':'Default rest',
 'Letzter Arbeitssatz adaptiv (Standard für alle Übungen im Block)':'Last work set adaptive (default for all exercises in the block)',
 'Übung antippen, um ihr eigene Sätze zu geben.':'Tap an exercise to give it its own sets.','Sätze wie im Block':'Sets as in block','Für diese Übung speichern':'Save for this exercise',
 'Nicht verwendet':'Not used','Shared':'Shared',
 /* new plan sheet / wizard */
-'Bisherigen Plan übertragen':'Transfer your current plan','Foto oder Screenshot, die KI liest ihn ab':'Photo or screenshot, the AI reads it','Von der KI erstellen lassen':'Let the AI create one',
-'nach ein paar Fragen zu deinem Ziel':'after a few questions about your goal','Ganzkörper, Ober-/Unterkörper, Push/Pull/Beine':'Full body, upper/lower, push/pull/legs','Selbst anlegen':'Create it yourself',
+'Bisherigen Plan übertragen':'Transfer your current plan','Von der KI erstellen lassen':'Let the AI create one',
+'Ganzkörper, Ober-/Unterkörper, Push/Pull/Beine':'Full body, upper/lower, push/pull/legs','Selbst anlegen':'Create it yourself',
 'Geteilten Plan einfügen':'Paste a shared plan','KI-Antwort schon kopiert? Hier einfügen':'Already copied the AI’s answer? Paste it here','Ein paar Fragen':'A few questions',
 'Ziel':'Goal','Trainingstage pro Woche':'Training days per week','Ausstattung':'Equipment','Erfahrung':'Experience','Aufteilung':'Split',
 'Muskelaufbau':'Build muscle','Kraft':'Strength','Fit und gesund':'Fit and healthy','Studio':'Gym','Hanteln':'Dumbbells','Ohne Geräte':'No equipment','Einsteiger':'Beginner','Mit Erfahrung':'Experienced',
@@ -859,16 +869,16 @@ const I18N=EN?Object.assign(Object.create(null),{
 'Papier gut beleuchtet abfotografieren, jede Seite einzeln. Mehrere Bilder gehen.':'Photograph paper in good light, one page at a time. Several images are fine.',
 'ChatGPT ist eine Chat-App mit KI. Sie liest dein Foto und schreibt den Plan für diese App ab. Der Knopf unten kopiert die Anweisung und öffnet ChatGPT. Dort dann:':'ChatGPT is an AI chat app. It reads your photo and converts the training plan for this app. The button below copies the instructions and opens ChatGPT. Then:',
 'ChatGPT ist eine Chat-App mit KI. Sie stellt dir den Plan zusammen. Der Knopf unten kopiert die Anweisung und öffnet ChatGPT. Dort dann:':'ChatGPT is an AI chat app. It puts the training plan together for you. The button below copies the instructions and opens ChatGPT. Then:',
-'Ins Textfeld tippen, gedrückt halten, „Einfügen“.':'Tap the text field, hold, then “Paste”.','Auf ＋ tippen und das Foto oder den Screenshot anhängen.':'Tap ＋ and attach the photo or screenshot.',
+'Auf ＋ tippen und das Foto oder den Screenshot anhängen.':'Tap ＋ and attach the photo or screenshot.',
 'Senden. Ist die Antwort fertig, „Kopieren“ tippen und zurück in diese App.':'Send. When the answer is done, tap “Copy” and come back to this app.','Foto':'Photo',
 'Beim ersten Mal brauchst du bei ChatGPT ein kostenloses Konto (E-Mail genügt, etwa 2 Minuten).':'The first time, you need a free ChatGPT account (an email is enough, about 2 minutes).',
 'Beim ersten Mal brauchst du bei ChatGPT ein kostenloses Konto (E-Mail genügt, etwa 2 Minuten). Ohne App öffnet sich die Website.':'The first time, you need a free ChatGPT account (an email is enough, about 2 minutes). Without the app, the website opens.',
 'ChatGPT öffnen':'Open ChatGPT','ChatGPT-App installiert? Lieber dort öffnen':'Have the ChatGPT app? Open it there','Andere KI nutzen':'Use another AI','Claude öffnen':'Open Claude','Gemini öffnen':'Open Gemini',
-'Antwort ist schon kopiert':'I’ve already copied the answer','Lieber ohne KI? Plan selbst eintippen':'Rather without AI? Type in the plan yourself','Antwort einfügen':'Paste answer',
-'Antwort oder geteilten Plan einfügen':'Paste answer or shared plan','Antwort der KI':'AI’s answer','Antwort der KI oder geteilter Plan':'AI’s answer or shared plan','Antwort hier einfügen':'Paste answer here',
+'Antwort ist schon kopiert':'I’ve already copied the answer',
+'Antwort oder geteilten Plan einfügen':'Paste answer or shared plan','Antwort hier einfügen':'Paste answer here',
 'Hast du in der KI unter der Antwort auf das Kopieren-Symbol getippt? Dann hier tippen. Du siehst vorher eine Vorschau, es wird nichts überschrieben.':'Did you tap the copy icon under the AI’s answer? Then tap here. You’ll see a preview first, nothing is overwritten.',
 'Du siehst vorher eine Vorschau, es wird nichts überschrieben.':'You’ll see a preview first, nothing is overwritten.','Text selbst einfügen oder Datei wählen':'Paste text yourself or choose a file',
-'Hier gedrückt halten → Einfügen':'Hold here → Paste','Datei wählen':'Choose file','oder Datei wählen':'or choose a file','In ChatGPT, Claude oder Gemini einfügen':'Paste into ChatGPT, Claude or Gemini',
+'Datei wählen':'Choose file','oder Datei wählen':'or choose a file','In ChatGPT, Claude oder Gemini einfügen':'Paste into ChatGPT, Claude or Gemini',
 'Bitte selbst kopieren':'Please copy it yourself','Kopieren wurde blockiert. Tippe in den Text, „Alles auswählen“, dann „Kopieren“, und füge ihn in der KI ein.':'Copying was blocked. Tap the text, “Select All”, then “Copy”, and paste it into the AI.',
 'Da ist noch nichts. Tippe in der KI unter ihrer Antwort auf das Kopieren-Symbol.':'Nothing here yet. In the AI, tap the copy icon under its answer.',
 'Das ist nicht die Antwort der KI. Tippe in der KI unter ihrer Antwort auf das Kopieren-Symbol und versuche es nochmal.':'That isn’t the AI’s answer. In the AI, tap the copy icon under its answer and try again.',
@@ -879,26 +889,26 @@ const I18N=EN?Object.assign(Object.create(null),{
 '3 Tage pro Woche, A und B im Wechsel. Gut für den Einstieg.':'3 days a week, alternating A and B. Good for getting started.','4 Tage pro Woche, jeder Muskel 2× pro Woche.':'4 days a week, every muscle twice a week.',
 '3 oder 6 Tage pro Woche. Mit 6 Tagen kommt jeder Muskel 2× dran.':'3 or 6 days a week. With 6 days, every muscle is trained twice a week.',
 'Übungen zuordnen':'Match exercises','Ist eine davon schon bei dir angelegt, wähle sie aus. Sonst wird sie neu angelegt.':'If one of them already exists in your app, select it. Otherwise it will be created.',
-'Neu anlegen':'Create new','Vorschläge':'Suggestions','Alle Übungen':'All exercises','neue Namen':'new names','neuer Name':'new name','schon vorhanden':'already there','Übung':'Exercise',
+'Neu anlegen':'Create new','Vorschläge':'Suggestions','Alle Übungen':'All exercises','neue Namen':'new names','neuer Name':'new name','Übung':'Exercise',
 'Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.':'Something has changed in the meantime, so everything stays as it is.','einzelner Block':'single block','keine Blöcke':'no blocks',
 'Erzeugt einen Text ohne deine Trainings und Rekorde, nur Trainingstage, Blöcke und Übungen. Andere fügen ihn unter Plan → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.':'Creates a text without your workouts and records, only training days, blocks and exercises. Others paste it under Plan → “New plan” → “Paste a shared plan”.',
 'Alle Blöcke als Vorlagen':'All blocks as templates','Text zum Teilen':'Text to share','Liste kopieren':'Copy list','Noch nichts zum Teilen':'Nothing to share yet',
 'Text kopiert. Schick ihn z. B. per Nachricht, die andere Person fügt ihn unter Plan → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.':'Text copied. Send it, e.g. by message; the other person pastes it under Plan → “New plan” → “Paste a shared plan”.',
 /* exercises */
-'Übungen suchen':'Search exercises','Übung suchen':'Search exercise','+ Neu':'+ New','+ Neue Übung':'+ New exercise','Neue Übung':'New exercise','Neue Übung mit diesem Namen':'New exercise with this name',
-'Übung bearbeiten':'Edit exercise','Übung bearbeiten (Name, Art)':'Edit exercise (name, type)','Übung hinzufügen':'Add exercise','+ Übung hinzufügen':'+ Add exercise','Übung tauschen':'Swap exercise',
-'Andere Übung':'Other exercise','+ Andere Übung':'+ Other exercise','Anlegen und auswählen':'Create and select','Alle passenden Übungen':'All matching exercises','Ähnliche Namen':'Similar names',
+'Übungen suchen':'Search exercises','+ Neu':'+ New','+ Neue Übung':'+ New exercise','Neue Übung mit diesem Namen':'New exercise with this name',
+'Übung bearbeiten':'Edit exercise','Übung bearbeiten (Name, Art)':'Edit exercise (name, type)','Übung hinzufügen':'Add exercise','+ Übung hinzufügen':'+ Add exercise',
+'Anlegen und auswählen':'Create and select','Alle passenden Übungen':'All matching exercises','Ähnliche Namen':'Similar names',
 'Art der Erfassung':'Tracking type','Wdh. + Gewicht':'Reps + weight','Nur Wiederholungen':'Reps only','Körpergewicht + Zusatz oder Unterstützung':'Bodyweight + added weight or assistance',
 'Gewicht + Bahnen/Runden':'Weight + lengths/laps','Nur Zeit (z. B. Dehnen, Laufband)':'Time only (e.g. stretching, treadmill)','Muskelgruppe':'Muscle group','Ohne Muskelgruppe':'No muscle group',
 'Körpergewicht, z. B. Klimmzüge: Pro Satz wählst du − für Unterstützung oder + für Zusatzgewicht.':'Bodyweight, e.g. pull-ups: per set choose − for assistance or + for added weight.',
-'Notiz':'Note','Notiz (dauerhaft, z. B. Sitzeinstellung)':'Note (permanent, e.g. seat setting)','Notiz hinzufügen':'Add note','Notiz zu diesem Satz':'Note on this set','Notiz zur Übung':'Exercise note',
+'Notiz (dauerhaft, z. B. Sitzeinstellung)':'Note (permanent, e.g. seat setting)','Notiz hinzufügen':'Add note','Notiz zu diesem Satz':'Note on this set','Notiz zur Übung':'Exercise note',
 'Name, Muskelgruppe, Art, Notiz':'Name, muscle group, type, note','Mit anderer Übung zusammenführen':'Merge with another exercise','Zusammenführen':'Merge','Archivieren':'Archive','archiviert':'archived','Archiviert':'Archived',
-'Muskelgruppen zuordnen':'Assign muscle groups','Mit KI zuordnen':'Assign with AI','Nur ohne Gruppe':'Only without group','Alle Muskelgruppen':'All muscle groups','Vorschläge prüfen, dann übernehmen.':'Check the suggestions, then apply.',
+'Muskelgruppen zuordnen':'Assign muscle groups','Mit KI zuordnen':'Assign with AI','Alle Muskelgruppen':'All muscle groups','Vorschläge prüfen, dann übernehmen.':'Check the suggestions, then apply.',
 'Verlauf':'History','Verlauf und Rekorde':'History and records','Rekorde':'Records','Wiederholungs-Rekorde':'Rep records','Schwerster Satz':'Heaviest set','Schwerstes Gewicht':'Heaviest weight',
 'Schwerstes Gewicht, das du mindestens so oft bewegt hast.':'Heaviest weight you have moved at least this many times.','Volumen':'Volume','kg Volumen':'kg volume','Verlauf Geschätztes 1RM':'Estimated 1RM history',
 'Noch keine Daten. Sobald du diese Übung in einem Training einträgst, siehst du hier Rekorde und Verläufe.':'No data yet. Once you log this exercise in a workout, you’ll see records and history here.',
-'Ab zwei Trainingstagen erscheint hier der Verlauf':'History appears here after two training days','Neueste Rekorde':'Latest records','Trainings gesamt':'Total workouts','Trainings pro Woche':'Workouts per week',
-'Letzte 30 Tage':'Last 30 days','Alle Einheiten':'All sessions','Übungen mit Rekord, 30 Tage':'Exercises with a record, 30 days','PR':'PR',
+'Neueste Rekorde':'Latest records','Trainings gesamt':'Total workouts','Trainings pro Woche':'Workouts per week',
+'Letzte 30 Tage':'Last 30 days','Übungen mit Rekord, 30 Tage':'Exercises with a record, 30 days','PR':'PR',
 /* muscle groups */
 'Brust':'Chest','Rücken':'Back','Schultern':'Shoulders','Bizeps':'Biceps','Trizeps':'Triceps','Unterarme':'Forearms','Bauch & Rumpf':'Abs & core','Quadrizeps':'Quads','Beinrückseite':'Hamstrings',
 'Gesäß':'Glutes','Adduktoren':'Adductors','Waden':'Calves','Ausdauer & Dehnen':'Cardio & stretching',
@@ -907,20 +917,20 @@ const I18N=EN?Object.assign(Object.create(null),{
 'Gewicht':'Weight','Gewicht in kg':'Weight in kg','Start kg':'Start kg','Ende kg':'End kg','Gesamt kg':'Total kg','Startgewicht in kg':'Start weight in kg','Endgewicht in kg':'End weight in kg',
 'Gesamtgewicht bewegt in kg':'Total weight moved in kg','Unterstützung in kg':'Assistance in kg','Unterstützung, tippen für Zusatzgewicht':'Assistance, tap for added weight','Zusatzgewicht, tippen für Unterstützung':'Added weight, tap for assistance',
 'kg (− / +)':'kg (− / +)','Zeit':'Time','Zeit, Minuten und Sekunden':'Time, minutes and seconds','m:ss':'m:ss','Bahnen':'Lengths','Satz erledigt':'Set done',
-'Satzpause':'Rest','Satzpause vorbei':'Rest over','Satzpause starten':'Start rest','Satzpause beenden':'End rest','15 Sekunden mehr':'15 seconds more','15 Sekunden weniger':'15 seconds less',
-'Training beenden?':'Finish workout?','Training gespeichert':'Workout saved','Training löschen':'Delete workout','Training verwerfen':'Discard workout','Training verworfen':'Workout discarded',
-'Training verwerfen? Alle Sätze dieser Einheit gehen verloren.':'Discard workout? All sets of this session will be lost.','Doch weitertrainieren':'Keep training','Trotzdem fertig':'Finish anyway','Trotzdem speichern':'Save anyway',
-'Bearbeiten beenden?':'Stop editing?','Keine Sätze mehr':'No more sets','In diesem Training steht kein Satz mit Wiederholungen mehr.':'This workout has no sets with reps left.',
+'Satzpause':'Rest','Satzpause starten':'Start rest','Satzpause beenden':'End rest',
+'Training gespeichert':'Workout saved','Training löschen':'Delete workout','Training verwerfen':'Discard workout',
+'Doch weitertrainieren':'Keep training','Trotzdem fertig':'Finish anyway',
+'Keine Sätze mehr':'No more sets','In diesem Training steht kein Satz mit Wiederholungen mehr.':'This workout has no sets with reps left.',
 'Bildschirm während des Trainings anlassen':'Keep the screen on during workouts','Übung tauschen, gewählt:':'Swap exercise, selected:',
 /* settings, data, profiles */
 'Daten':'Data','Profile':'Profiles','Profil':'Profile','Name für neues Profil':'Name for new profile','Zu diesem Profil wechseln':'Switch to this profile','Profil löschen':'Delete profile','Profil gewechselt':'Profile switched',
 'Profil wiederhergestellt':'Profile restored','Profil aus dem Backup':'Profile from backup','Jedes Profil hat eigene Pläne, Übungen und Trainings.':'Each profile has its own plans, exercises and workouts.',
 'Das aktive Profil lässt sich nicht löschen. Wechsle dafür zuerst zu einem anderen.':'The active profile can’t be deleted. Switch to another one first.',
-'Backup als Datei sichern':'Save backup as file','Backup als Text kopieren':'Copy backup as text','Backup laden':'Load backup','Backup prüfen':'Check backup','Backup-Datei wählen':'Choose backup file',
-'Backup-Text':'Backup text','Backup-Text einfügen':'Paste backup text','Backup geladen':'Backup loaded','Jetzt sichern':'Back up now','Du hast noch kein Backup gemacht.':'You haven’t made a backup yet.',
+'Backup als Text kopieren':'Copy backup as text','Backup laden':'Load backup','Backup prüfen':'Check backup','Backup-Datei wählen':'Choose backup file',
+'Backup geladen':'Backup loaded','Jetzt sichern':'Back up now','Du hast noch kein Backup gemacht.':'You haven’t made a backup yet.',
 'Wähle eine Backup-Datei oder füge den kopierten Text ein. Vor dem Laden siehst du, was ersetzt wird.':'Choose a backup file or paste the copied text. Before loading you’ll see what will be replaced.',
-'Alle Profile wiederherstellen':'Restore all profiles','Alle Profile aus dem Backup wiederherstellen?':'Restore all profiles from the backup?','Alle Profile wiederhergestellt':'All profiles restored',
-'Der jetzige Stand wird vorher gesichert. Du kannst ihn in den Einstellungen zurückholen.':'Your current data is saved first. You can bring it back in Settings.','Trotzdem ersetzen':'Replace anyway','Wird ersetzt':'Will be replaced',
+'Alle Profile wiederherstellen':'Restore all profiles','Alle Profile wiederhergestellt':'All profiles restored',
+'Der jetzige Stand wird vorher gesichert. Du kannst ihn in den Einstellungen zurückholen.':'Your current data is saved first. You can bring it back in Settings.','Trotzdem ersetzen':'Replace anyway',
 'Stand vor dem letzten Laden wiederherstellen':'Restore data from before the last load','Stand vor dem letzten Plan-Import wiederherstellen':'Restore data from before the last plan import',
 'Alle Daten liegen nur lokal auf diesem Gerät. Sichere sie ab und zu als Datei, z. B. in iCloud Drive. Noch kein Backup.':'All data stays on this device only. Back it up as a file now and then, e.g. to iCloud Drive. No backup yet.',
 'Geschätztes 1RM':'Estimated 1RM','Bestes geschätztes 1RM':'Best estimated 1RM','Bestes Volumen':'Best volume','Meiste Wdh. im Satz':'Most reps in a set',
@@ -929,7 +939,7 @@ const I18N=EN?Object.assign(Object.create(null),{
 'Ein Trainingstag besteht aus Blöcken. Ein Block ist ein Bewegungsmuster mit Übungen zur Auswahl.':'A training day is made of blocks. A block is a movement pattern with exercises to choose from.',
 'Trainingstag starten, pro Block eine Übung wählen, Sätze eintragen und mit ✓ abhaken. Grau steht dein letztes Mal.':'Start a training day, pick one exercise per block, log your sets and tick them off with ✓. Your previous numbers are shown in grey.',
 '„A“ ist ein Aufwärmsatz und zählt nicht für Rekorde. „Adaptiv“ ist für Geräte, die das Gewicht während des Satzes anpassen: Start-, End- und Gesamtgewicht vom Gerät eintragen.':'“W” is a warm-up set and doesn’t count towards records. “Adaptive” is for machines that adjust the weight during the set: enter the start, end and total weight from the machine.',
-'Rekorde und Verläufe entstehen automatisch.':'Records and history are created automatically.','Alten Plan übertragen':'Transfer your old plan',
+
 'Auf der Startseite „Plan erstellen“ oder unter Plan → „Neuer Plan“. Die App führt dich Schritt für Schritt durch.':'Tap “Create plan” on the home screen or go to Plan → “New plan”. The app guides you step by step.',
 'Deine Daten':'Your data','Alles bleibt auf diesem Gerät. Sichere es ab und zu über das Zahnrad.':'Everything stays on this device. Back it up now and then via the gear icon.',
 /* standard plans: names shown in the list only (imported data comes from BASIS_EN) */
@@ -1072,7 +1082,7 @@ if(EN)Object.assign(I18N,{
 'Längste Zeit':'Longest time','Längste Zeit im Satz':'Longest time in a set','Meiste Zeit gesamt':'Most total time','Zeit gesamt':'Total time',
 'Meiste Wiederholungen':'Most reps','Meiste Wdh.':'Most reps','Meiste Wdh. gesamt':'Most total reps','Wdh. gesamt':'Total reps','Max. Wdh.':'Max reps','Wdh. im Satz':'Reps in a set',
 'Meistes Zusatzgewicht':'Most added weight','Wenigste Unterstützung':'Least assistance','Körpergewicht':'Bodyweight','Unterstützung':'Assistance','Rekord':'Record',
-'Meiste Bahnen im Satz':'Most lengths in a set','Bahnen gesamt':'Total lengths','Volumen (kg × Bahnen)':'Volume (kg × lengths)','Belastung (− Hilfe / + Zusatz)':'Load (− assistance / + added)',
+'Meiste Bahnen im Satz':'Most lengths in a set','Bahnen gesamt':'Total lengths','Meiste Bahnen gesamt':'Most total lengths','Volumen (kg × Bahnen)':'Volume (kg × lengths)','Belastung (− Hilfe / + Zusatz)':'Load (− assistance / + added)',
 'Adaptiv: höchstes Endgewicht':'Adaptive: highest end weight','Adaptiv: höchstes Startgewicht':'Adaptive: highest start weight','Höchstes Endgewicht':'Highest end weight','Höchstes Startgewicht':'Highest start weight','Meistes Gesamtgewicht':'Most total weight',
 'Ziel-Zeit':'Target time','Block-Standard verwenden':'Use block default','Eigene Einstellung aktiv.':'Custom setting active.',
 'Profil umbenennen':'Rename profile','Backup gesichert':'Backup saved','Backup-Datei gespeichert':'Backup file saved','Backup in die Zwischenablage kopiert':'Backup copied to clipboard','Das ist kein gültiges Backup':'This isn’t a valid backup',
@@ -1103,7 +1113,7 @@ if(EN)Object.assign(I18N,{
 'Ab zwei Trainingstagen erscheint hier der Verlauf':'History appears here after two workouts','Alten Plan übertragen':'Transfer your current plan',
 'nach ein paar Fragen zu deinem Ziel':'After a few questions about your goal','Foto oder Screenshot, die KI liest ihn ab':'From a photo or screenshot, read by the AI',
 'Ins Textfeld tippen, gedrückt halten, „Einfügen“.':'Tap and hold the text field, then “Paste”.','Plan wechseln oder verwalten':'Switch or manage plans','Übung suchen':'Search exercises',
-'Übung tauschen':'Swap exercise','+ Andere Übung':'+ Another exercise','schon vorhanden':'already exists','Nur ohne Gruppe':'Only without muscle group','Satzpause vorbei':'Rest done',
+'Übung tauschen':'Swap exercise','+ Andere Übung':'+ Another exercise','schon vorhanden':'already there','Nur ohne Gruppe':'Only without muscle group','Satzpause vorbei':'Rest done',
 '15 Sekunden mehr':'Add 15 seconds','15 Sekunden weniger':'Remove 15 seconds','Rekorde und Verläufe entstehen automatisch.':'Records and history build up automatically.','Backup als Datei sichern':'Save backup as a file',
 'Name, z. B. Push/Pull/Beine':'Name, e.g. Push/pull/legs',
 'Du bist im Safari-Tab.':'You’re in a Safari tab.','Mehr':'More',
@@ -1112,12 +1122,12 @@ if(EN)Object.assign(I18N,{
 'Die App darf die Zwischenablage nicht lesen. Füge die Antwort unten selbst ein.':'The app isn’t allowed to read the clipboard. Paste the answer below yourself.',
 'Der Text ist unvollständig, am Ende fehlt die schließende }. Wurde die Antwort der KI abgeschnitten?':'The text is incomplete: the closing } is missing at the end. Was the AI’s answer cut off?',
 'In diesem Backup sind keine lesbaren Daten.':'This backup contains no readable data.','Wähle zuerst eine Datei oder füge den Text ein.':'Choose a file first or paste the text.',
-'Oberste Ebene muss ein Objekt { … } sein.':'The top level must be an object { … }.','Notiz zur Übung bearbeiten':'Edit exercise note','Andere Übung':'Another exercise','Adaptiv':'Adaptive','Adaptiv: meistes Gesamtgewicht':'Adaptive: most total weight','Adaptiv: Gesamtgewicht':'Adaptive: total weight','Adaptiv: Startgewicht':'Adaptive: start weight',
+'Oberste Ebene muss ein Objekt { … } sein.':'The top level must be an object { … }.','Notiz zur Übung bearbeiten':'Edit exercise note','Andere Übung':'Another exercise','Wie letztes Mal':'Same as last time','oder':'or','Plan übernehmen':'Use this plan','Adaptiv':'Adaptive','Adaptiv: meistes Gesamtgewicht':'Adaptive: most total weight','Adaptiv: Gesamtgewicht':'Adaptive: total weight','Adaptiv: Startgewicht':'Adaptive: start weight',
 'Übernehmen kannst du ihn beim Bearbeiten eines Trainingstags über „+ Block hinzufügen“.':'You can add it when editing a training day via “+ Add block”.','z. B. Horizontales Drücken':'e.g. Horizontal push'
 });
 if(EN)I18NRX.unshift(
 [/^Neuer Rekord: (.+)$/,(m,x)=>'New record: '+tr(x)],
-[/^Meiste Wdh\. mit (.+)$/,'Most reps with $1'],[/^Meiste Bahnen mit (.+)$/,'Most lengths with $1'],
+[/^Meiste Wdh\. mit (.+)$/,(m,x)=>'Most reps with '+(x==='Körpergewicht'?'bodyweight':x)],[/^Meiste Bahnen mit (.+)$/,'Most lengths with $1'],
 [/^Pause (\d+:\d\d)$/,'Rest $1'],
 [/^Verlauf (.+)$/,(m,x)=>{const t=tr(x);return t===x?m:t+' history'}],
 [/^(\d+) (?:Satz|Sätze) nur grau vorgeschlagen, Speichern lässt (?:ihn|sie) weg: (.+)\.$/,(m,n,x)=>n+(n==='1'?' set is only a grey suggestion; saving skips it: ':' sets are only grey suggestions; saving skips them: ')+x+'.'],
@@ -1156,6 +1166,10 @@ if(EN)I18NRX.push(
 [/^(.+) \(„(.*)“\): keine Übungen\.$/,(m,p,n)=>p.replace(/Trainingstag (\d+)/,'Training day $1')+' (“'+n+'”): no exercises.']
 );
 if(EN)I18NRX.unshift(
+[/^(\d+) Übungen? gewählt$/,(m,n)=>n+(n==='1'?' exercise selected':' exercises selected')],
+[/^(\d+) (Satz|Sätze)$/,(m,n)=>n+(n==='1'?' set':' sets')],
+[/^Plan „(.+)“ ist bereit$/,'Plan “$1” is ready'],
+[/^(\d+) (?:Trainingstag|Trainingstage) · (\d+) (?:Übung|Übungen)$/,(m,a,b)=>a+(a==='1'?' training day · ':' training days · ')+b+(b==='1'?' exercise':' exercises')],
 [/^(Satz|Aufwärmsatz) (\d+)$/,(m,t,n)=>(t==='Satz'?'Set ':'Warm-up set ')+n],
 [/^(.+) kg Volumen$/,'$1 kg volume'],
 [/^Die Art lässt sich nicht mehr frei ändern, weil es schon Einträge gibt und alte Sätze sonst falsch gelesen würden\.( Der Wechsel zu „Körpergewicht“ geht, alte Sätze zählen dann als Körpergewicht\.)? Für eine andere Erfassung lege eine neue Übung an\.$/,(m,b)=>'The type can’t be changed freely any more because logged sets would be read wrongly.'+(b?' You can switch to “Bodyweight”; old sets then count as bodyweight.':'')+' For a different tracking type, create a new exercise.']
@@ -1439,16 +1453,20 @@ function sessLi(s){const n=s.items.reduce((a,i)=>a+(i.sets[i.pick]||[]).filter(i
 function vSession(s){
   const editing=!!s.end;
   return`<div class="shd"><div class="grow"><div class="sn">${esc(s.name)}</div><div class="ss">${editing?'Training bearbeiten · '+dstr(s.start):`<span id="elapsed">${dur((Date.now()-s.start)/1000)}</span>`}</div></div>
-  <button class="more" data-a="smenu" aria-label="Optionen für das Training"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><button class="btn" data-a="${editing?'editdone':'finish'}">Fertig</button></div>
+  <button class="more" data-a="smenu" aria-label="Optionen für das Training"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><button class="btn" data-a="${editing?'editdone':'finish'}">${editing||!EN?'Fertig':'Finish'}</button></div>
   ${s.items.map((it,i)=>vItem(s,it,i)).join('')}
   <div class="list" style="margin-top:14px"><button class="btn2" data-a="additem">+ Übung hinzufügen</button></div>`;
 }
+/* 0.21.0: zuletzt gewählte Übung je Block; „Wie letztes Mal“ wählt nur auf Tipp */
+function lastPickOf(s,it){if(!it.gid)return null;const id=all('sess').filter(x=>x.end&&x.id!==s.id).sort((a,b)=>b.start-a.start).flatMap(x=>x.items).find(x=>x.gid===it.gid&&x.pick)?.pick;return id&&it.opts.includes(id)&&items[id]&&!items[id].arch?id:null}
+function asLast(s){return s.items.filter(x=>!x.pick).map(x=>[x,lastPickOf(s,x)]).filter(([x,id])=>id)}
 function vItem(s,it,i){
   const p=it.pick;
-  let h=`<section class="card" data-i="${i}"><div class="ih"><div>${p?(it.gid?`<small>${esc(it.name)}</small>`:(s.plan&&s.items.some(x=>x.gid)?'<small>Zusätzlich</small>':(mgOf(items[p])?`<small>${esc(MGL[items[p].mg])}</small>`:''))):''}<h3>${p?(it.opts.length>1||it.gid?`<button class="exsw" data-a="swapm" aria-label="Übung tauschen, gewählt: ${esc(exName(p))}">${esc(exName(p))}<svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`):esc(it.name)}</h3>${p&&it.opts.length>1?`<div class="exn">${it.opts.length} Übungen zur Auswahl</div>`:''}</div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="Optionen für diesen Block"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
+  let h=`<section class="card" data-i="${i}"><div class="ih"><div>${p?(it.gid?(xKey(it.name||'')===xKey(exName(p))?'':`<small>${esc(it.name)}</small>`):(s.plan&&s.items.some(x=>x.gid)?'<small>Zusätzlich</small>':(mgOf(items[p])?`<small>${esc(MGL[items[p].mg])}</small>`:''))):''}<h3>${p?`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`:esc(it.name)}</h3></div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="Optionen für diesen Block"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
   if(!p){
-    const lastPick=all('sess').filter(x=>x.end&&x.id!==s.id).sort((a,b)=>b.start-a.start).flatMap(x=>x.items).find(x=>x.gid&&x.gid===it.gid)?.pick;
-    h+=`${s.items.findIndex(x=>!x.pick)===i?'<p class="small mut pkhint">Tippe die Übung an, die du heute machst.</p>':''}<div class="pkg">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="pko${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${esc(exName(id))}</span><span class="pks">${id===lastPick?'Zuletzt':l?dshort(l.s.start):''}</span></button>`}).join('')}<button class="pko add" data-a="addopt"><i class="rd pl">+</i><span class="grow">Andere Übung</span></button></div></section>`;
+    const lastPick=lastPickOf(s,it),fst=s.items.findIndex(x=>!x.pick)===i,lp=fst?asLast(s):[];
+    if(fst&&lp.length>1)h=`<div class="wlm"><span class="grow"><span>Wie letztes Mal</span><span class="small mut">${lp.map(([x,id])=>esc(exName(id))).join(' · ')}</span></span><button class="btn2" data-a="aslast">Übernehmen</button></div>`+h;
+    h+=`${fst?'<p class="small mut pkhint">Tippe die Übung an, die du heute machst.</p>':''}<div class="pkg">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="pko${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${esc(exName(id))}</span><span class="pks">${id===lastPick?'Zuletzt':l?dshort(l.s.start):''}</span></button>`}).join('')}<button class="pko add" data-a="addopt"><i class="rd pl">+</i><span class="grow">Andere Übung</span></button></div></section>`;
     return h;
   }
   const type=exType(p),sets=it.sets[p]||[],last=lastOf(p,s.id);
@@ -1506,7 +1524,7 @@ function vSessDetail(s){
   if(!s)return head('Nicht gefunden',1);
   const prs=sessPrs(s);
   return`${head(esc(s.name),1)}<div class="mut" style="margin-top:4px">${dstr(s.start)} · ${new Date(s.start).toLocaleTimeString(LOC,{hour:EN?'numeric':'2-digit',minute:'2-digit'})} Uhr · ${durL((s.end-s.start)/1000)}</div>
-  ${prs.length?`<div class="card"><b>Rekorde in diesem Training</b><div class="small" style="margin-top:4px">${prs.map(r=>`${esc(exName(r.ex))}: ${esc(r.l)}`).join('<br>')}</div></div>`:''}
+  ${prs.length?`<div class="card"><b>Rekorde in diesem Training</b><div class="small" style="margin-top:4px">${prs.map(r=>`<span>${esc(exName(r.ex))}</span>: ${esc(r.l)}`).join('<br>')}</div></div>`:''}
   ${s.items.map(it=>{const t=exType(it.pick),sets=it.sets[it.pick]||[],m=metr(sets);return`<div class="hist"><div class="row"><a href="#" class="d sp" data-a="exinfo" data-id="${esc(it.pick)}">${esc(exName(it.pick))}</a>${m&&t==='weight'?`<span class="small mut">${fmt1(m.vol)} kg Volumen</span>`:''}</div>${setLines(t,sets)}</div>`}).join('')||'<p class="mut">Keine Sätze.</p>'}
   <div class="row" style="margin-top:16px"><button class="btn2" data-a="editsess" data-id="${esc(s.id)}">Bearbeiten</button><button class="btn2 danger" data-a="delsess" data-id="${esc(s.id)}">Löschen</button></div>`;
 }
@@ -1749,7 +1767,7 @@ function tick(){
   if(left<=0&&!ui.timerAlerted){ui.timerAlerted=true;beep()}
   if(left<-180){stopTimer();return}
   const over=left<=0;
-  if(timerEl.hidden||timerEl.dataset.over!==String(over)){timerEl.dataset.over=over;timerEl.className=over?'over':'';timerEl.innerHTML=`<span class="tt"></span><span class="tl">${over?'Satzpause vorbei':'Satzpause<br><span class="te">bis '+new Date(ui.timerEnd).toLocaleTimeString(LOC,{hour:EN?'numeric':'2-digit',minute:'2-digit'})+'</span>'}</span>${over?'':'<button data-a="tminus" aria-label="15 Sekunden weniger">−15</button><button data-a="tplus" aria-label="15 Sekunden mehr">+15</button>'}<button data-a="tstop" aria-label="${over?'Weiter':'Satzpause beenden'}">${over?'Weiter':'✕'}</button><div class="bar"></div>`;timerEl.hidden=false}
+  if(timerEl.hidden||timerEl.dataset.over!==String(over)){timerEl.dataset.over=over;timerEl.className=over?'over':'';timerEl.innerHTML=`<span class="tt"></span><span class="tl">${over?'Satzpause vorbei':'Satzpause<br><span class="te">bis '+new Date(ui.timerEnd).toLocaleTimeString(LOC,{hour:EN?'numeric':'2-digit',minute:'2-digit'})+'</span>'}</span>${over?'':'<button data-a="tminus" aria-label="15 Sekunden weniger">−15</button><button data-a="tplus" aria-label="15 Sekunden mehr">+15</button>'}<button data-a="tstop" aria-label="${over?(EN?'OK':'Weiter'):'Satzpause beenden'}">${over?(EN?'OK':'Weiter'):'✕'}</button><div class="bar"></div>`;timerEl.hidden=false}
   timerEl.querySelector('.tt').textContent=over?'+'+mmss(-left):mmss(left);const te=timerEl.querySelector('.te');if(te)te.textContent='bis '+new Date(ui.timerEnd).toLocaleTimeString(LOC,{hour:EN?'numeric':'2-digit',minute:'2-digit'});
   timerEl.querySelector('.bar').style.width=(over?100:100*(1-left/ui.timerDur))+'%';
 }
@@ -1850,6 +1868,7 @@ const act={
   free:()=>newSession('Freies Training',null,[]),
   note:b=>{const {s,it,i,j}=ctx(b);ui.noteOpen[s.id+':'+(it.k||i)+':'+j]=true;render();const el=app.querySelector(`[data-i="${i}"] .setnote[data-s="${j}"] input`);el&&el.focus()},
   pick:b=>{const {s,it}=ctx(b);const prev=clone(s);it.pick=b.dataset.id;makeSets(it,it.pick);put(s);render()},
+  aslast:()=>{const s=active();if(!s)return;const prev=clone(s),L=asLast(s);if(!L.length)return;L.forEach(([x,id])=>{x.pick=id;makeSets(x,id)});put(s);render();const after=JSON.stringify(s);toast(`${L.length} ${L.length===1?'Übung':'Übungen'} gewählt`,()=>{const c=active();if(!c||c.id!==prev.id)return;if(JSON.stringify(c)!==after){toast('Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.');return}put(prev);render()})},
   unpick:b=>{const {s,it}=ctx(b);it.pick=null;put(s);render();toast('Auswahl aufgehoben, eingetragene Sätze bleiben gespeichert')},
   addopt:b=>{const {s,it}=ctx(b);pickExercise('Übung für „'+esc(it.name)+'“',id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
     const pl=s.plan&&items[s.plan],g=B(pl&&it.gid&&pl.groups.find(x=>x.id===it.gid));
@@ -2154,14 +2173,14 @@ Object.assign(act,{
     const mapRow=x=>`<div class="xm"><span class="xn">${esc(x.e.name)}${x.sure?' <span class="xs">Vorschlag</span>':''}</span><select class="in" data-xmap="${esc(x.k)}" aria-label="Zuordnung für ${esc(x.e.name)}"><option value="">Neu anlegen</option>${x.list.length?`<optgroup label="Vorschläge">${x.list.map(o=>`<option value="${esc(o.id)}" ${o.id===x.sure?'selected':''}>→ ${esc(o.name)}${x.e.type&&o.type!==x.e.type?' (andere Art)':''}${o.arch?' (archiviert)':''}</option>`).join('')}</optgroup>`:''}<optgroup label="Alle Übungen">${byName.filter(o=>!x.list.includes(o)).map(o=>`<option value="${esc(o.id)}">→ ${esc(o.name)}</option>`).join('')}</optgroup></select></div>`;
     const nNew=todo.length,nB=r.plans.reduce((a,p)=>a+p.blocks.length,0)+r.blocks.length,a=actProg();
     sheet(`<h2>Vorschau</h2><p class="small mut" style="margin:-4px 0 10px">${r.prog?`Neuer Plan „${esc(r.prog.name)}“, wird aktiv.`:`Kommt in den Plan „${esc(a?a.name:DEFP)}“.`}</p>
-    <div class="grid2"><div class="tile"><div class="v">${r.plans.length}</div><div class="k">${r.plans.length===1?'Trainingstag':'Trainingstage'}</div></div><div class="tile"><div class="v">${nB}</div><div class="k">${nB===1?'Block':'Blöcke'}</div></div>${fresh?`<div class="tile"><div class="v">${r.exs.size}</div><div class="k">${r.exs.size===1?'Übung':'Übungen'}</div></div>`:`<div class="tile"><div class="v">${nNew}</div><div class="k">${nNew===1?'neuer Name':'neue Namen'}</div></div><div class="tile"><div class="v">${r.exs.size-nNew}</div><div class="k">schon vorhanden</div></div>`}</div>
-    <div class="grp">${r.plans.map(p=>`<div class="gr"><span class="grow"><b>${esc(p.name)}</b><br><span class="small mut">${p.blocks.map(b=>esc(b.name)).join(' · ')||'keine Blöcke'}</span></span></div>`).join('')}${r.blocks.map(b=>`<div class="gr"><span class="grow"><b>${esc(b.name)}</b> <span class="small mut">einzelner Block</span></span></div>`).join('')}</div>
+    ${fresh?`<p class="small mut xpsum">${r.plans.length} ${r.plans.length===1?'Trainingstag':'Trainingstage'} · ${r.exs.size} ${r.exs.size===1?'Übung':'Übungen'}</p>`:`<div class="grid2"><div class="tile"><div class="v">${r.plans.length}</div><div class="k">${r.plans.length===1?'Trainingstag':'Trainingstage'}</div></div><div class="tile"><div class="v">${nB}</div><div class="k">${nB===1?'Block':'Blöcke'}</div></div><div class="tile"><div class="v">${nNew}</div><div class="k">${nNew===1?'neuer Name':'neue Namen'}</div></div><div class="tile"><div class="v">${r.exs.size-nNew}</div><div class="k">schon vorhanden</div></div></div>`}
+    <div class="grp">${r.plans.map(p=>`<div class="gr"><span class="grow"><b>${esc(p.name)}</b>${p.blocks.length?`<span class="xpb">${p.blocks.map(b=>{const n=b.ex.map(k=>r.exs.get(k)?.name||k),c=b.ex.length?b.cfg[b.ex[0]]:null,rp=b.reps||(c&&c.reps)||'';return`<span class="small">${n.length?n.map(esc).join('<span class="mut"> oder </span>'):esc(b.name)}</span><span class="small mut">${rp?`${b.work} × ${esc(rp)}`:`${b.work} ${+b.work===1?'Satz':'Sätze'}`}</span>`}).join('')}</span>`:'<br><span class="small mut">keine Blöcke</span>'}</span></div>`).join('')}${r.blocks.map(b=>`<div class="gr"><span class="grow"><b>${esc(b.name)}</b> <span class="small mut">einzelner Block</span></span></div>`).join('')}</div>
     ${todo.length?`<h2>Übungen zuordnen</h2><p class="small mut">Ist eine davon schon bei dir angelegt, wähle sie aus. Sonst wird sie neu angelegt.</p><div class="xmap">${todo.map(mapRow).join('')}</div>`:''}
     ${r.warnings.length?`<div class="xmsg"><b>Hinweise:</b><ul>${r.warnings.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}${r.warnings.length>10?`<li>… und ${r.warnings.length-10} weitere</li>`:''}</ul></div>`:''}
-    <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">Übernehmen</button>${src==='basis'?'<button class="btn2" data-a="basis">Zurück</button>':'<button class="btn2" data-a="xin" data-s="5">Zurück</button>'}</div>`,{xr:r})},
-  xapply:()=>{const r=sheetCtx?.xr;if(!r)return;try{localStorage.removeItem(XPEND())}catch(e){}const map=Object.create(null);sheetEl.querySelectorAll('[data-xmap]').forEach(el=>{if(el.value)map[el.dataset.xmap]=el.value});lsSet(ROOT+'.prex.'+meta.cur,JSON.stringify(items));const prev=clone(items);const out=xApply(r,map);persistNow();closeSheet();ui.plSeg='plan';
-    if(ui.tab!=='plaene')location.hash='#plaene';else{ui.sub=null;render()}
-    toast(`Importiert: ${r.plans.length} ${r.plans.length===1?'Trainingstag':'Trainingstage'}${out.created?`, ${out.created} ${out.created===1?'neue Übung':'neue Übungen'}`:''}${out.mapped?`, ${out.mapped} zugeordnet`:''}`,()=>{if(JSON.stringify(items)!==after){toast('Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.');return}items=prev;persistNow();render()},null,6000);let after=JSON.stringify(items);setTimeout(()=>{after=JSON.stringify(items)},0)},
+    <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">${src==='basis'?'Plan übernehmen':'Übernehmen'}</button>${src==='basis'?'<button class="btn2" data-a="basis">Zurück</button>':'<button class="btn2" data-a="xin" data-s="5">Zurück</button>'}</div>`,{xr:r,src})},
+  xapply:()=>{const r=sheetCtx?.xr;if(!r)return;try{localStorage.removeItem(XPEND())}catch(e){}const map=Object.create(null);sheetEl.querySelectorAll('[data-xmap]').forEach(el=>{if(el.value)map[el.dataset.xmap]=el.value});lsSet(ROOT+'.prex.'+meta.cur,JSON.stringify(items));const prev=clone(items);const bas=sheetCtx.src==='basis';const out=xApply(r,map);persistNow();closeSheet();ui.plSeg='plan';
+    if(bas){ui.sub=null;act.gotrain()}else if(ui.tab!=='plaene')location.hash='#plaene';else{ui.sub=null;render()}
+    toast(bas&&r.prog?`Plan „${(out.prog||r.prog).name}“ ist bereit`:`Importiert: ${r.plans.length} ${r.plans.length===1?'Trainingstag':'Trainingstage'}${out.created?`, ${out.created} ${out.created===1?'neue Übung':'neue Übungen'}`:''}${out.mapped?`, ${out.mapped} zugeordnet`:''}`,()=>{if(JSON.stringify(items)!==after){toast('Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.');return}items=prev;persistNow();render()},null,6000);let after=JSON.stringify(items);setTimeout(()=>{after=JSON.stringify(items)},0)},
   xout:()=>{closeSheet();const a=actProg(),P=progPlans(a);if(!P.length&&!all('blk').length){toast('Noch nichts zum Teilen');return}
     sheet(`<h2>Plan teilen</h2><p class="small mut">Erzeugt einen Text ohne deine Trainings und Rekorde, nur Trainingstage, Blöcke und Übungen. Andere fügen ihn unter Plan → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.</p>
     <div class="grp">${a?`<button class="gr" data-a="xdo" data-k="prog"><span class="grow">Ganzer Plan „${esc(a.name)}“<span class="gs">${P.length} ${P.length===1?'Trainingstag':'Trainingstage'}</span></span></button>`:''}${P.map(p=>`<button class="gr" data-a="xdo" data-k="plan" data-id="${esc(p.id)}"><span class="grow">Nur „${esc(p.name)}“</span></button>`).join('')}${all('blk').length?`<button class="gr" data-a="xdo" data-k="blk"><span class="grow">Alle Blöcke als Vorlagen<span class="gs">${all('blk').length}</span></span></button>`:''}</div>
@@ -2499,18 +2518,18 @@ function xwiz(st,direct){if(st===4)st=3;const q=xq(),nw=q.mode==='new',steps=nw?
   ui.xman=false;sheet(h,{xw:st,direct})}
 const BX=(name,o)=>typeof o==='string'?name:{name,...o};
 const BASIS=[
- {k:'gk',t:'Ganzkörper',d:'3 Tage pro Woche, A und B im Wechsel. Gut für den Einstieg.',x:{format:'krafttracker-plaene',version:1,program:{name:'Ganzkörper 3×'},plans:[
+ {k:'gk',t:'Ganzkörper',d:'3 Tage pro Woche, A und B im Wechsel. Gut für den Einstieg.',x:{format:'krafttracker-plaene',version:1,program:{name:'Ganzkörper A/B'},plans:[
   {name:'Ganzkörper A',blocks:[
    {name:'Kniebeuge',exercises:['Beinpresse','Kniebeuge'],warmup:2,sets:3,reps:'8–12',rest:150},
    {name:'Horizontales Drücken',exercises:['Brustpresse','Bankdrücken','Kurzhantel-Bankdrücken'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Vertikales Ziehen',exercises:['Latzug',{name:'Klimmzüge',type:'assist'}],warmup:1,sets:3,reps:'8–12',rest:120},
-   {name:'Hüftstreckung',exercises:['Rumänisches Kreuzheben','Beinbeuger'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Hüftstreckung',exercises:['Rumänisches Kreuzheben','Hyperextensions'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Schultern',exercises:['Seitheben'],warmup:0,sets:2,reps:'12–15',rest:75}]},
   {name:'Ganzkörper B',blocks:[
    {name:'Hüftstreckung',exercises:['Hip Thrust','Rumänisches Kreuzheben'],warmup:2,sets:3,reps:'8–12',rest:150},
    {name:'Vertikales Drücken',exercises:['Schulterdrückmaschine','Kurzhantel-Schulterdrücken'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Horizontales Ziehen',exercises:['Kabelrudern','Rudermaschine'],warmup:1,sets:3,reps:'8–12',rest:120},
-   {name:'Kniestreckung',exercises:['Beinstrecker','Bulgarische Split-Kniebeuge'],warmup:0,sets:3,reps:'10–15',rest:90},
+   {name:'Einbeinig',exercises:['Bulgarische Split-Kniebeuge','Ausfallschritte'],warmup:0,sets:3,reps:'8–12',rest:120},
    {name:'Rumpf',exercises:[{name:'Plank',type:'time',reps:'30–45 s'}],warmup:0,sets:2,rest:60}]}]}},
  {k:'ou',t:'Ober-/Unterkörper',d:'4 Tage pro Woche, jeder Muskel 2× pro Woche.',x:{format:'krafttracker-plaene',version:1,program:{name:'Ober-/Unterkörper 4×'},plans:[
   {name:'Oberkörper A',blocks:[
@@ -2518,7 +2537,8 @@ const BASIS=[
    {name:'Horizontales Ziehen',exercises:['Kabelrudern','Langhantelrudern'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Vertikales Drücken',exercises:['Kurzhantel-Schulterdrücken','Schulterdrückmaschine'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Vertikales Ziehen',exercises:['Latzug',{name:'Klimmzüge',type:'assist'}],warmup:0,sets:3,reps:'8–12',rest:120},
-   {name:'Arme',exercises:['Bizepscurls','Trizepsdrücken am Kabel'],warmup:0,sets:2,reps:'10–15',rest:75}]},
+   {name:'Bizeps',exercises:['Bizepscurls','Hammercurls'],warmup:0,sets:2,reps:'10–15',rest:75},
+   {name:'Trizeps',exercises:['Trizepsdrücken am Kabel',{name:'Dips',type:'assist'}],warmup:0,sets:2,reps:'10–15',rest:75}]},
   {name:'Unterkörper A',blocks:[
    {name:'Kniebeuge',exercises:['Kniebeuge','Beinpresse'],warmup:2,sets:3,reps:'6–10',rest:180},
    {name:'Hüftstreckung',exercises:['Rumänisches Kreuzheben','Hip Thrust'],warmup:1,sets:3,reps:'8–10',rest:150},
@@ -2530,7 +2550,8 @@ const BASIS=[
    {name:'Schräges Drücken',exercises:['Schrägbankdrücken','Kurzhantel-Schrägbankdrücken'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Horizontales Ziehen',exercises:['Rudermaschine','Kabelrudern'],warmup:0,sets:3,reps:'8–12',rest:120},
    {name:'Schultern',exercises:['Seitheben'],warmup:0,sets:3,reps:'12–15',rest:75},
-   {name:'Arme',exercises:['Hammercurls','Trizepsdrücken am Kabel'],warmup:0,sets:2,reps:'10–15',rest:75}]},
+   {name:'Bizeps',exercises:['Hammercurls','Bizepscurls'],warmup:0,sets:2,reps:'10–15',rest:75},
+   {name:'Trizeps',exercises:['Trizepsdrücken am Kabel'],warmup:0,sets:2,reps:'10–15',rest:75}]},
   {name:'Unterkörper B',blocks:[
    {name:'Hüftstreckung',exercises:['Hip Thrust','Rumänisches Kreuzheben'],warmup:2,sets:3,reps:'8–12',rest:150},
    {name:'Einbeinig',exercises:['Bulgarische Split-Kniebeuge','Ausfallschritte'],warmup:0,sets:3,reps:'8–12',rest:120},
@@ -2608,18 +2629,18 @@ MY EXISTING EXERCISES
 These exercises already exist in my app. If an exercise from my plan matches one of them, even with different spelling or in another language (e.g. "Bankdrücken" = "Bench press"), use exactly that name and leave out "type". Additions in brackets such as machine, brand or gym are real differences: if none matches clearly, use the name from the plan.
 `+L.map(e=>'- '+e.name).join('\n')}
 const BX_EN=[
- {k:'gk',t:'Full body',d:'3 days a week, alternating A and B. Good for getting started.',x:{format:'krafttracker-plaene',version:1,program:{name:'Full body 3×'},plans:[
+ {k:'gk',t:'Full body',d:'3 days a week, alternating A and B. Good for getting started.',x:{format:'krafttracker-plaene',version:1,program:{name:'Full body A/B'},plans:[
   {name:'Full body A',blocks:[
    {name:'Squat',exercises:['Leg press','Squat'],warmup:2,sets:3,reps:'8–12',rest:150},
    {name:'Horizontal push',exercises:['Chest press','Bench press','Dumbbell bench press'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Vertical pull',exercises:['Lat pulldown',{name:'Pull-ups',type:'assist'}],warmup:1,sets:3,reps:'8–12',rest:120},
-   {name:'Hip hinge',exercises:['Romanian deadlift','Leg curl'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Hip extension',exercises:['Romanian deadlift','Back extension'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Shoulders',exercises:['Lateral raise'],warmup:0,sets:2,reps:'12–15',rest:75}]},
   {name:'Full body B',blocks:[
-   {name:'Hip hinge',exercises:['Hip thrust','Romanian deadlift'],warmup:2,sets:3,reps:'8–12',rest:150},
+   {name:'Hip extension',exercises:['Hip thrust','Romanian deadlift'],warmup:2,sets:3,reps:'8–12',rest:150},
    {name:'Vertical push',exercises:['Shoulder press machine','Dumbbell shoulder press'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Horizontal pull',exercises:['Seated cable row','Row machine'],warmup:1,sets:3,reps:'8–12',rest:120},
-   {name:'Knee extension',exercises:['Leg extension','Bulgarian split squat'],warmup:0,sets:3,reps:'10–15',rest:90},
+   {name:'Single leg',exercises:['Bulgarian split squat','Lunges'],warmup:0,sets:3,reps:'8–12',rest:120},
    {name:'Core',exercises:[{name:'Plank',type:'time',reps:'30–45 s'}],warmup:0,sets:2,rest:60}]}]}},
  {k:'ou',t:'Upper/lower',d:'4 days a week, every muscle twice a week.',x:{format:'krafttracker-plaene',version:1,program:{name:'Upper/lower 4×'},plans:[
   {name:'Upper A',blocks:[
@@ -2627,10 +2648,11 @@ const BX_EN=[
    {name:'Horizontal pull',exercises:['Seated cable row','Barbell row'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Vertical push',exercises:['Dumbbell shoulder press','Shoulder press machine'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Vertical pull',exercises:['Lat pulldown',{name:'Pull-ups',type:'assist'}],warmup:0,sets:3,reps:'8–12',rest:120},
-   {name:'Arms',exercises:['Biceps curl','Cable triceps pushdown'],warmup:0,sets:2,reps:'10–15',rest:75}]},
+   {name:'Biceps',exercises:['Biceps curl','Hammer curl'],warmup:0,sets:2,reps:'10–15',rest:75},
+   {name:'Triceps',exercises:['Cable triceps pushdown',{name:'Dips',type:'assist'}],warmup:0,sets:2,reps:'10–15',rest:75}]},
   {name:'Lower A',blocks:[
    {name:'Squat',exercises:['Squat','Leg press'],warmup:2,sets:3,reps:'6–10',rest:180},
-   {name:'Hip hinge',exercises:['Romanian deadlift','Hip thrust'],warmup:1,sets:3,reps:'8–10',rest:150},
+   {name:'Hip extension',exercises:['Romanian deadlift','Hip thrust'],warmup:1,sets:3,reps:'8–10',rest:150},
    {name:'Knee flexion',exercises:['Leg curl'],warmup:0,sets:3,reps:'10–15',rest:90},
    {name:'Calves',exercises:['Calf raise'],warmup:0,sets:3,reps:'10–15',rest:75},
    {name:'Core',exercises:[{name:'Plank',type:'time',reps:'30–45 s'}],warmup:0,sets:2,rest:60}]},
@@ -2639,9 +2661,10 @@ const BX_EN=[
    {name:'Incline push',exercises:['Incline bench press','Incline dumbbell press'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Horizontal pull',exercises:['Row machine','Seated cable row'],warmup:0,sets:3,reps:'8–12',rest:120},
    {name:'Shoulders',exercises:['Lateral raise'],warmup:0,sets:3,reps:'12–15',rest:75},
-   {name:'Arms',exercises:['Hammer curl','Cable triceps pushdown'],warmup:0,sets:2,reps:'10–15',rest:75}]},
+   {name:'Biceps',exercises:['Hammer curl','Biceps curl'],warmup:0,sets:2,reps:'10–15',rest:75},
+   {name:'Triceps',exercises:['Cable triceps pushdown'],warmup:0,sets:2,reps:'10–15',rest:75}]},
   {name:'Lower B',blocks:[
-   {name:'Hip hinge',exercises:['Hip thrust','Romanian deadlift'],warmup:2,sets:3,reps:'8–12',rest:150},
+   {name:'Hip extension',exercises:['Hip thrust','Romanian deadlift'],warmup:2,sets:3,reps:'8–12',rest:150},
    {name:'Single leg',exercises:['Bulgarian split squat','Lunges'],warmup:0,sets:3,reps:'8–12',rest:120},
    {name:'Knee extension',exercises:['Leg extension'],warmup:0,sets:3,reps:'10–15',rest:90},
    {name:'Knee flexion',exercises:['Leg curl'],warmup:0,sets:3,reps:'10–15',rest:90},
@@ -2660,11 +2683,25 @@ const BX_EN=[
    {name:'Biceps',exercises:['Biceps curl','Hammer curl'],warmup:0,sets:3,reps:'10–12',rest:75}]},
   {name:'Legs',blocks:[
    {name:'Squat',exercises:['Squat','Leg press'],warmup:2,sets:3,reps:'6–10',rest:180},
-   {name:'Hip hinge',exercises:['Romanian deadlift','Hip thrust'],warmup:1,sets:3,reps:'8–10',rest:150},
+   {name:'Hip extension',exercises:['Romanian deadlift','Hip thrust'],warmup:1,sets:3,reps:'8–10',rest:150},
    {name:'Knee extension',exercises:['Leg extension'],warmup:0,sets:3,reps:'10–15',rest:90},
    {name:'Knee flexion',exercises:['Leg curl'],warmup:0,sets:3,reps:'10–15',rest:90},
    {name:'Calves',exercises:['Calf raise'],warmup:0,sets:3,reps:'10–15',rest:75}]}]}}];
 
+/* 0.21.0: Muskelgruppe je Standardplan-Übung (nur für neu angelegte Übungen oder Übungen ohne Gruppe) */
+const BMG={'Beinpresse':'quads','Kniebeuge':'quads','Beinstrecker':'quads','Bulgarische Split-Kniebeuge':'quads','Ausfallschritte':'quads',
+'Brustpresse':'brust','Bankdrücken':'brust','Kurzhantel-Bankdrücken':'brust','Schrägbankdrücken':'brust','Kurzhantel-Schrägbankdrücken':'brust',
+'Latzug':'ruecken','Klimmzüge':'ruecken','Kabelrudern':'ruecken','Rudermaschine':'ruecken','Langhantelrudern':'ruecken',
+'Rumänisches Kreuzheben':'hams','Hyperextensions':'hams','Beinbeuger':'hams','Hip Thrust':'gesaess',
+'Seitheben':'schultern','Schulterdrückmaschine':'schultern','Kurzhantel-Schulterdrücken':'schultern','Reverse Butterfly':'schultern','Face Pulls':'schultern',
+'Bizepscurls':'bizeps','Hammercurls':'bizeps','Trizepsdrücken am Kabel':'trizeps','Dips':'trizeps','Wadenheben':'waden','Plank':'bauch',
+'Leg press':'quads','Squat':'quads','Leg extension':'quads','Bulgarian split squat':'quads','Lunges':'quads',
+'Chest press':'brust','Bench press':'brust','Dumbbell bench press':'brust','Incline bench press':'brust','Incline dumbbell press':'brust',
+'Lat pulldown':'ruecken','Pull-ups':'ruecken','Seated cable row':'ruecken','Row machine':'ruecken','Barbell row':'ruecken',
+'Romanian deadlift':'hams','Back extension':'hams','Leg curl':'hams','Hip thrust':'gesaess',
+'Lateral raise':'schultern','Shoulder press machine':'schultern','Dumbbell shoulder press':'schultern','Reverse fly':'schultern','Face pulls':'schultern',
+'Biceps curl':'bizeps','Hammer curl':'bizeps','Cable triceps pushdown':'trizeps','Calf raise':'waden'};
+for(const L of [BASIS,BX_EN])for(const b of L)for(const p of b.x.plans)for(const k of p.blocks)k.exercises=k.exercises.map(e=>{const o=typeof e==='string'?{name:e}:Object.assign({},e);if(!o.muscle&&BMG[o.name])o.muscle=BMG[o.name];return o});
 const XAPP='chatgpt://chatgpt.com/',XIN=isIOS&&standalone;
 const XAI={chatgpt:'https://chatgpt.com/',claude:'https://claude.ai/new',gemini:'https://gemini.google.com/app'};
 const XPEND=()=>ROOT+'.xpend.'+meta.cur;

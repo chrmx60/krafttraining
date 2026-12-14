@@ -6,6 +6,18 @@ The first public test version will be `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [0.21.0] – 2026-12-14
+### Changed
+- Standard plans: every exercise has a muscle group, better alternatives per block, separate biceps and triceps blocks, “Full body A/B”.
+- The plan preview lists the exercises of each block.
+- “Use this plan” takes you straight to the Training tab.
+- Workout: the block name shows only if it differs from the exercise, ⇄ swaps, the title opens history and records.
+- English: “Finish” ends a workout, the rest timer shows “OK” when it runs out, records are fully translated.
+### Added
+- “Same as last time” picks last time’s exercises for all open blocks in one tap.
+### Notes
+- Muscle groups you have already set are kept.
+
 ## [0.20.0] – 2026-12-13
 ### Added
 - The app follows the device language: German if it is set to German, English for any other language.
