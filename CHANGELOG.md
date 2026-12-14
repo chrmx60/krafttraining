@@ -2,9 +2,17 @@
 
 All notable changes to Krafttracker. Versions follow `0.MINOR.PATCH` during development:
 a new feature raises MINOR, wording and small fixes raise PATCH.
-The first public test version will be `1.0.0-alpha.1`.
+The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
+
+## [1.0.0-alpha.1] – 2026-12-14
+First public test version.
+### Added
+- README in English and German with screenshots, and the AGPL-3.0 licence.
+### Changed
+- Workout: the exercise note is always visible under the exercise name; tap it to add or edit a note. It is no longer in the ⋯ menu.
+- Workout: the line with target and rest time is gone; a weight suggestion still appears there when there is one.
 
 ## [0.21.1] – 2026-12-14
 ### Fixed

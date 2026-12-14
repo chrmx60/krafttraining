@@ -794,6 +794,12 @@ svg:has(#chtip){cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* ---------- UI v21: „Wie letztes Mal“ über dem Block ---------- */
 .wlm{margin:4px 0 0;padding:10px 0 14px;border-bottom:.5px solid var(--line)}
 .wlm .grow>span:first-child{font-weight:600}
+.exnote.on{color:var(--ink)}
+.exnote span{overflow-wrap:anywhere}
+.meta0{height:8px}
+
+/* ---------- UI v22: Übungsnotiz max. 3 Zeilen ---------- */
+.exnote.on span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1015,7 +1021,7 @@ const I18NRX=EN?[
 [/^(Aufwärmsatz|Arbeitssatz|Adaptiver Satz) (\d+)(, Rekord)?, Optionen$/,(m,t,n,r)=>({Aufwärmsatz:'Warm-up set',Arbeitssatz:'Work set','Adaptiver Satz':'Adaptive set'}[t])+' '+n+(r?', record':'')+', options'],
 [/^(Gewicht in kg|Wiederholungen), letztes Mal (.+)$/,(m,t,x)=>(t==='Wiederholungen'?'Reps':'Weight in kg')+', last time '+x],
 [/^Notiz: (.+)$/,'Note: $1'],
-[/^Notiz zur Übung bearbeiten: (.+)$/,'Edit exercise note: $1'],
+[/^Notiz zur Übung bearbeiten: ([\s\S]+)$/,'Edit exercise note: $1'],
 [/^(.+) · bleibt dauerhaft stehen, z\. B\. Sitzeinstellung oder Gewicht vom Schlitten\.$/,'$1 · stays permanently, e.g. seat setting or sled weight.'],
 [/^Sätze für diese Übung im Block „(.+)“\. Gerade gilt der Block-Standard\.$/,'Sets for this exercise in the block “$1”. The block default applies right now.'],
 [/^(.+)\. Eingetragene Sätze bleiben beim Tauschen gespeichert\.$/,'$1. Logged sets are kept when you swap.'],
@@ -1474,9 +1480,9 @@ function vItem(s,it,i){
     return h;
   }
   const type=exType(p),sets=it.sets[p]||[],last=lastOf(p,s.id);
-  const en=items[p]&&items[p].note;if(en)h+=`<button class="exnote" data-a="exnote" data-id="${esc(p)}" aria-label="Notiz zur Übung bearbeiten: ${esc(en)}">${ICON.note}<span>${esc(en)}</span></button>`;
+  const en=items[p]&&items[p].note;h+=en?`<button class="exnote on" data-a="exnote" data-id="${esc(p)}" aria-label="Notiz zur Übung bearbeiten: ${esc(en)}">${ICON.note}<span>${esc(en)}</span></button>`:`<button class="exnote" data-a="exnote" data-id="${esc(p)}">${ICON.note}<span>Notiz zur Übung</span></button>`;
   const lw=last?last.sets.filter(x=>x.t!=='a'&&x.t!=='ad'):[],la=last?last.sets.filter(x=>x.t==='a'):[],lad=last?last.sets.filter(x=>x.t==='ad'):[];
-  const cf=cfgOf(it,p);h+=`<div class="meta">${cf.work?`Ziel ${cf.reps?`${cf.work} × ${esc(cf.reps)}${type==='time'&&/^\s*\d+\s*$/.test(cf.reps)?' s':''}`:`${cf.work} ${+cf.work===1?'Satz':'Sätze'}`}${cf.adapt&&type==='weight'?', letzter adaptiv':''} · `:''}Pause ${mmss(it.rest||settings().rest)}${suggest(Object.assign({},it,cf),type,last)}</div>`;
+  const cf=cfgOf(it,p),sg=suggest(Object.assign({},it,cf),type,last).replace(/^<br>/,'');h+=sg?`<div class="meta">${sg}</div>`:'<div class="meta0"></div>';
   let wn=0,an=0,dn=0;
   const kgv=v=>v!=null?esc(EN?String(Math.round(v*1000)/1000):String(Math.round(v*1000)/1000).replace('.',',')):'';
   const one=type==='reps'||type==='time';
@@ -2304,7 +2310,7 @@ Object.assign(act,{
 function actOn(i,op,id){const sec=app.querySelector(`section[data-i="${i}"]`);if(!sec)return;const f=document.createElement('button');if(id)f.dataset.id=id;sec.appendChild(f);try{act[op](f,{preventDefault(){}})}finally{f.remove()}}
 Object.assign(act,{
   imenu:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick,n=s.items.length,O=[];
-    if(p)O.push(['swapm','Übung tauschen']);if(p)O.push(['exinfo','Verlauf und Rekorde']);if(p)O.push(['exnote',items[p]&&items[p].note?'Notiz zur Übung bearbeiten':'Notiz zur Übung']);if(p)O.push(['exeditid','Übung bearbeiten']);
+    if(p)O.push(['swapm','Übung tauschen']);if(p)O.push(['exinfo','Verlauf und Rekorde']);if(p)O.push(['exeditid','Übung bearbeiten']);
     if(i>0)O.push(['iup','Nach oben']);if(i<n-1)O.push(['idown','Nach unten']);
     sheet(`<h2>${esc(p?exName(p):it.name)}</h2>${O.length?`<div class="grp">${O.map(([k,l])=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span></button>`).join('')}</div>`:''}<div class="grp"><button class="gr dz" data-a="iop" data-op="rmitem"><span class="grow">Block entfernen</span></button></div><button class="btn2 big" data-a="close">Abbrechen</button>`,{mi:i,mp:p})},
   swapm:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick;

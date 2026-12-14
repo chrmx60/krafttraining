@@ -10,10 +10,13 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 - Sharing a plan with 0 training days should be blocked or explained.
 
 ## Beginners
+- Workout without previous values: since the target/rest line was removed (1.0.0-alpha.1), the target (e.g. 8–12, 45 s) is not shown during a workout. Showing it as a grey placeholder needs care, because grey values are saved when a set is ticked. Maintainer decides.
 - Less jargon in set labels.
 - Empty block (“Still empty”) should directly offer to pick an exercise.
 
 ## Later
+- English “History and records”: set list (“15 Wdh.”, “× 4 Bahnen”) and the chart title “Belastung” are still German.
+- “+ Adaptive” is cut off at 320 px in the set action row.
 - Exercise detail of time exercises overflows horizontally at 320 px.
 - Standard plans: dips are not a like-for-like swap for triceps pushdowns (overhead cable extension would be).
 - “Rudermaschine”/“Row machine” can be read as the cardio rower; consider “Machine row”.
