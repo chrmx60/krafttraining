@@ -6,6 +6,18 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.3] – 2026-12-16
+A tidy-up round: less text, one thing per screen. Your data and the workout screen are unchanged.
+### Changed
+- Exercise: “Records | History” switch. Records are a plain list; history holds the chart and all workouts. “Edit” is in the ⋯ menu.
+- Progress: “Overview | Exercises” switch. Three numbers instead of four, the five latest records, and only the key values per exercise.
+- Training day: “Reorder” next to “Blocks” shows up and down arrows on every block; “Done” hides them again. Blocks are no longer moved from inside a block.
+- Block: opens as its own screen with an “Exercises | Settings” switch. “Remove block from training day” (on the Blocks tab: “Delete block”) is at the bottom of both.
+- Home: the block list under the training days is off by default; switch it on under “Customise”.
+- Settings, edit exercise, plan and workout details: fewer explanations and labels. “Merge with another exercise” is in the exercise’s ⋯ menu.
+### Fixed
+- English: a single rep count in rep records and the “Load” chart value are now translated.
+
 ## [1.0.0-alpha.2] – 2026-12-16
 ### Added
 - Exercises: new option “Weight per side” for reps + weight exercises. The workout shows “kg per side”. If you switch it on or off for an exercise that already has sets, the app asks whether to halve or double the previous weights (with undo).
