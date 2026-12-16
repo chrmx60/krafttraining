@@ -6,6 +6,12 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.4] – 2026-12-16
+### Changed
+- Exercise: a third tab “Settings” next to “Records | History” shows name, muscle group, tracking and note; tap a line to edit. “Merge with another exercise” (and “Restore” for archived exercises) is there too. The ⋯ menu in the header is gone.
+- Exercise without any workouts yet: only the settings are shown.
+- README screenshots show the current version.
+
 ## [1.0.0-alpha.3] – 2026-12-16
 A tidy-up round: less text, one thing per screen. Your data and the workout screen are unchanged.
 ### Changed

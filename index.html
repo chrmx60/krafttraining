@@ -876,6 +876,12 @@ h1:has(+.exsub){padding-right:40px}
 .mseg{background:none;gap:18px;justify-content:flex-start;padding:0;margin:14px 0 0}
 .mseg button{flex:none;background:none!important;box-shadow:none!important;padding:0;min-height:36px;color:var(--mut);font-weight:500}
 .mseg button.on{color:var(--ink);font-weight:600}
+
+/* ---------- UI v27: Übung mit Reiter Einstellungen ---------- */
+.exset{margin-top:14px}
+.exset .gr .grow{flex:none}
+.exset .gr .gs{flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);margin-left:16px;font-size:16px}
+h1:has(+.exst),h1:has(+.exnote){padding-right:0}
 </style>
 </head>
 <body>
@@ -937,7 +943,7 @@ const I18N=EN?Object.assign(Object.create(null),{
 'Wird noch an keinem Trainingstag verwendet. Beim Bearbeiten eines Trainingstags fügst du ihn über „+ Block hinzufügen“ ein.':'Not used on any training day yet. Add it while editing a training day via “+ Add block”.',
 'Bewegungsmuster':'Movement pattern','Übungen zur Auswahl':'Exercises to choose from','Übung zum Block hinzufügen':'Add exercise to block',
 'Aufwärmsätze':'Warm-up sets','Arbeitssätze':'Work sets','Ziel-Wdh.':'Target reps','Pause':'Rest','Pause nach Aufwärmsätzen':'Rest after warm-up sets','Standard-Pause':'Default rest',
-'Letzter Arbeitssatz adaptiv (Standard für alle Übungen im Block)':'Last work set adaptive (default for all exercises in the block)','Letzter Arbeitssatz adaptiv':'Last work set adaptive','Übersicht':'Overview','Sortieren':'Reorder','Erfassung':'Tracking','z. B. Sitzeinstellung':'e.g. seat setting','Fest, weil es schon Einträge gibt.':'Fixed because there are already entries.',
+'Letzter Arbeitssatz adaptiv (Standard für alle Übungen im Block)':'Last work set adaptive (default for all exercises in the block)','Letzter Arbeitssatz adaptiv':'Last work set adaptive','je Seite':'per side','Übersicht':'Overview','Sortieren':'Reorder','Erfassung':'Tracking','z. B. Sitzeinstellung':'e.g. seat setting','Fest, weil es schon Einträge gibt.':'Fixed because there are already entries.',
 'Übung antippen, um ihr eigene Sätze zu geben.':'Tap an exercise to give it its own sets.','Sätze wie im Block':'Sets as in block','Für diese Übung speichern':'Save for this exercise',
 'Nicht verwendet':'Not used','Shared':'Shared',
 /* new plan sheet / wizard */
@@ -1710,7 +1716,7 @@ const METRICS={weight:[['e1','Geschätztes 1RM','kg'],['top','Schwerster Satz','
 let chartPts=[],chartUnit='',chartD=3;
 function vExercise(id){
   const e=items[id];if(!e)return head('Nicht gefunden',1);
-  const R=records(id),t=e.type,KG=e.side?'kg je Seite':'kg',ET=ui.exTab==='ver'?'ver':'rek';
+  const R=records(id),t=e.type,KG=e.side?'kg je Seite':'kg',ET=!R.n?'set':ui.exTab==='ver'?'ver':ui.exTab==='set'?'set':'rek';
   const tile=(k,v,u,at)=>`<div class="rr"><span class="k">${k}</span><span class="v">${v}${u?` <small>${u}</small>`:''}</span></div>`;
   let tiles='';
   if(t==='weight')tiles=tile('Schwerstes Gewicht',fmt(R.top?.v),KG,R.top?.at)+tile('Bestes geschätztes 1RM',fmt1(R.e1?.v),KG,R.e1?.at)+tile('Bestes Volumen',fmt1(R.vol?.v),KG,R.vol?.at)+tile('Meiste Wdh. im Satz',fmt(R.maxR?.v),'',R.maxR?.at);
@@ -1729,10 +1735,9 @@ function vExercise(id){
     const rows=grp.map(g=>`<tr><td>${g.from===g.to?g.from:g.from+'–'+g.to} Wdh.</td><td><b>${fmt(g.b.kg)} kg</b></td><td class="mut">${dshort(g.b.at)}</td></tr>`).join('');
     rm=`<h2>Wiederholungs-Rekorde</h2><table class="rmt"><tbody>${rows}</tbody></table>`;
   }
-  return`${head(esc(e.name),1)}<div class="exsub"><button class="more" data-a="exmenu" aria-label="Weitere Optionen für ${esc(e.name)}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>${(sub=>sub?`<p class="mut small exst">${sub}</p>`:'')([e.arch?'Archiviert':'',t==='weight'?'':TYPES[t],mgOf(e)?esc(MGL[mgOf(e)]):''].filter(Boolean).join(' · '))}${e.note?`<button class="exnote" data-a="exnote" data-id="${esc(e.id)}" aria-label="Notiz zur Übung bearbeiten: ${esc(e.note)}">${ICON.note}<span>${esc(e.note)}</span></button>`:''}
-  ${R.n?`<div class="seg vseg"><button class="${ET==='rek'?'on':''}" data-a="vtab" data-k="exTab" data-v="rek">Rekorde</button><button class="${ET==='ver'?'on':''}" data-a="vtab" data-k="exTab" data-v="ver">Verlauf</button></div>${ET==='ver'?`<div class="seg mseg">${ms.map(m=>`<button class="${m[0]===mk?'on':''}" data-a="metric" data-m="${m[0]}">${(t==='time'?{maxR:'Längste Zeit',tot:'Zeit gesamt'}[m[0]]:SHORT[m[0]])||m[1]}</button>`).join('')}</div>
-  <svg id="chart" role="img" aria-label="Verlauf ${esc(md[1])}"></svg><h2>Alle Einheiten</h2>${R.h.slice().reverse().map(h=>{const m=metr(h.sets);return`<div class="hist"><div class="row"><span class="d sp">${dstr(h.s.start)}</span></div>${setLines(t,h.sets)}</div>`}).join('')}`:`<div class="rlist">${tiles}</div>${rm}`}`
-  :`<div class="empty"><p class="mut">Noch keine Daten. Sobald du diese Übung in einem Training einträgst, siehst du hier Rekorde und Verläufe.</p></div>`}`;
+  return`${head(esc(e.name),1)}${(sub=>sub?`<p class="mut small exst">${sub}</p>`:'')([e.arch?'Archiviert':'',t==='weight'?'':TYPES[t],mgOf(e)?esc(MGL[mgOf(e)]):''].filter(Boolean).join(' · '))}${e.note?`<button class="exnote" data-a="exnote" data-id="${esc(e.id)}" aria-label="Notiz zur Übung bearbeiten: ${esc(e.note)}">${ICON.note}<span>${esc(e.note)}</span></button>`:''}
+  ${ET==='set'?`${R.n?`<div class="seg vseg"><button data-a="vtab" data-k="exTab" data-v="rek">Rekorde</button><button data-a="vtab" data-k="exTab" data-v="ver">Verlauf</button><button class="on" data-a="vtab" data-k="exTab" data-v="set">Einstellungen</button></div>`:''}<div class="grp exset"><button class="gr" data-a="exedit"><span class="grow">Name</span><span class="gs">${esc(e.name)}</span></button><button class="gr" data-a="exedit"><span class="grow">Muskelgruppe</span><span class="gs">${mgOf(e)?esc(MGL[mgOf(e)]):'Keine'}</span></button><button class="gr" data-a="exedit"><span class="grow">Erfassung</span><span class="gs">${TYPES[t]}${e.side?' · je Seite':''}</span></button><button class="gr" data-a="exedit"><span class="grow">Notiz</span><span class="gs">${e.note?esc(e.note):'–'}</span></button></div><div class="grp">${e.arch?'<button class="gr" data-a="exunarch"><span class="grow">Wiederherstellen</span></button>':''}<button class="gr" data-a="exmerge"><span class="grow">Mit anderer Übung zusammenführen</span></button></div>`:`<div class="seg vseg"><button class="${ET==='rek'?'on':''}" data-a="vtab" data-k="exTab" data-v="rek">Rekorde</button><button class="${ET==='ver'?'on':''}" data-a="vtab" data-k="exTab" data-v="ver">Verlauf</button><button data-a="vtab" data-k="exTab" data-v="set">Einstellungen</button></div>${ET==='ver'?`<div class="seg mseg">${ms.map(m=>`<button class="${m[0]===mk?'on':''}" data-a="metric" data-m="${m[0]}">${(t==='time'?{maxR:'Längste Zeit',tot:'Zeit gesamt'}[m[0]]:SHORT[m[0]])||m[1]}</button>`).join('')}</div>
+  <svg id="chart" role="img" aria-label="Verlauf ${esc(md[1])}"></svg><h2>Alle Einheiten</h2>${R.h.slice().reverse().map(h=>{const m=metr(h.sets);return`<div class="hist"><div class="row"><span class="d sp">${dstr(h.s.start)}</span></div>${setLines(t,h.sets)}</div>`}).join('')}`:`<div class="rlist">${tiles}</div>${rm}`}`}`;
 }
 function vProgress(){
   const sess=all('sess').filter(s=>s.end).sort((a,b)=>b.start-a.start);
