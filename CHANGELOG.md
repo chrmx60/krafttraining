@@ -6,6 +6,19 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.2] – 2026-12-16
+### Added
+- Exercises: new option “Weight per side” for reps + weight exercises. The workout shows “kg per side”. If you switch it on or off for an exercise that already has sets, the app asks whether to halve or double the previous weights (with undo).
+- Workout: “Change order” (workout ⋯ and block ⋯) lists all blocks with up and down arrows; “Do this next” moves a block right after the ones you have started. Both only change this workout, not the plan.
+- Set notes: ✕ deletes your note (with undo) or hides last time’s note for this set.
+### Changed
+- Workout: blocks no longer reorder themselves when you tick the first set of a block.
+- Workout: a new weight or rep count replaces last time’s value in the field instead of showing it small above; clear the field and last time’s value is back in grey.
+- Set notes wrap over several lines instead of being cut off; last time’s note shows in grey inside the field.
+- Tapping the active tab scrolls to the top.
+### Fixed
+- iPhone (iOS 26): the tab bar, rest timer and workout header no longer drift into the middle of the screen while scrolling, especially after the keyboard was open. The page now scrolls in its own area.
+
 ## [1.0.0-alpha.1] – 2026-12-14
 First public test version.
 ### Added
