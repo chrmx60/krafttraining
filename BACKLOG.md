@@ -18,6 +18,9 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 - Empty block (“Still empty”) should directly offer to pick an exercise.
 
 ## Later
+- Since 1.0.0-alpha.5 the ⚙ is only on the home screen; texts like “Load it via ⚙ → Load backup” could say “Training → ⚙”.
+- The plan name pill (⌄) on the Plan tab looks like a label; make it clearer that it opens “New plan” and sharing.
+- “Delete plan” in the plan picker still has an icon and bold text, unlike the other grey delete lines.
 - Exercise view remembers “Records | History” across exercises; consider starting each exercise on Records.
 - “+ Adaptive” is cut off at 320 px in the set action row.
 - Exercise detail of time exercises overflows horizontally at 320 px.

@@ -882,10 +882,21 @@ h1:has(+.exsub){padding-right:40px}
 .exset .gr .grow{flex:none}
 .exset .gr .gs{flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);margin-left:16px;font-size:16px}
 h1:has(+.exst),h1:has(+.exnote){padding-right:0}
-</style>
+
+/* UI v28: externes Design-Audit (1B 2A 3A 4A 5A 6A) */
+.mgbar:empty{display:none}
+textarea{resize:none}
+.xpb{display:block}.xpb>span{display:block}.xpb>.mut{text-align:left!important;white-space:normal!important;margin:1px 0 8px}.xpb>span:last-child{margin-bottom:0}.xpb>span .mut{white-space:normal!important}.xpb .xn1{display:inline-block}
+.btn2.danger,.gdl{background:none!important;box-shadow:none!important;color:var(--mut)!important;font-weight:400!important;font-size:15px!important;margin-top:28px!important;min-height:44px;width:100%;border-radius:0!important}
+.btn2.danger::before,.gdl::before{display:none!important}
+.sh .btn2.danger{margin-top:8px!important}
+.btn2.danger:active,.gdl:active{opacity:.45}
+body:not([data-tab=training]) .top button,body.sub .top button{visibility:hidden}
+.gr .gv{color:var(--mut);margin-right:6px;font-size:17px}
+/* v29text */</style>
 </head>
 <body>
-<div id="scr"><header class="top"><button id="prof" data-a="profiles">Profil</button><button data-a="help" aria-label="Anleitung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button><button data-a="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<div id="scr"><header class="top"><button id="prof" data-a="profiles" hidden>Profil</button><button data-a="help" aria-label="Anleitung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button><button data-a="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main id="app"><p class="mut">Lädt …</p></main></div>
 <div id="timer" hidden></div>
 <div id="toast" hidden></div>
@@ -979,9 +990,9 @@ const I18N=EN?Object.assign(Object.create(null),{
 'Übungen zuordnen':'Match exercises','Ist eine davon schon bei dir angelegt, wähle sie aus. Sonst wird sie neu angelegt.':'If one of them already exists in your app, select it. Otherwise it will be created.',
 'Neu anlegen':'Create new','Vorschläge':'Suggestions','Alle Übungen':'All exercises','neue Namen':'new names','neuer Name':'new name','Übung':'Exercise',
 'Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.':'Something has changed in the meantime, so everything stays as it is.','einzelner Block':'single block','keine Blöcke':'no blocks',
-'Erzeugt einen Text ohne deine Trainings und Rekorde, nur Trainingstage, Blöcke und Übungen. Andere fügen ihn unter Plan → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.':'Creates a text without your workouts and records, only training days, blocks and exercises. Others paste it under Plan → “New plan” → “Paste a shared plan”.',
+'Erzeugt einen Text ohne deine Trainings und Rekorde, nur Trainingstage, Blöcke und Übungen. Andere fügen ihn im Tab „Plan“ über den Plannamen (⌄) → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.':'Creates a text without your workouts and records, only training days, blocks and exercises. Others paste it on the Plan tab via the plan name (⌄) → “New plan” → “Paste a shared plan”.',
 'Alle Blöcke als Vorlagen':'All blocks as templates','Text zum Teilen':'Text to share','Liste kopieren':'Copy list','Noch nichts zum Teilen':'Nothing to share yet',
-'Text kopiert. Schick ihn z. B. per Nachricht, die andere Person fügt ihn unter Plan → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.':'Text copied. Send it, e.g. by message; the other person pastes it under Plan → “New plan” → “Paste a shared plan”.',
+'Text kopiert. Schick ihn z. B. per Nachricht, die andere Person fügt ihn im Tab „Plan“ über den Plannamen (⌄) → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.':'Text copied. Send it, e.g. by message; the other person pastes it on the Plan tab via the plan name (⌄) → “New plan” → “Paste a shared plan”.',
 /* exercises */
 'Übungen suchen':'Search exercises','+ Neu':'+ New','+ Neue Übung':'+ New exercise','Neue Übung mit diesem Namen':'New exercise with this name',
 'Übung bearbeiten':'Edit exercise','Übung bearbeiten (Name, Art)':'Edit exercise (name, type)','Übung hinzufügen':'Add exercise','+ Übung hinzufügen':'+ Add exercise',
@@ -1028,7 +1039,7 @@ const I18N=EN?Object.assign(Object.create(null),{
 'Trainingstag starten, pro Block eine Übung wählen, Sätze eintragen und mit ✓ abhaken. Grau steht dein letztes Mal.':'Start a training day, pick one exercise per block, log your sets and tick them off with ✓. Your previous numbers are shown in grey.',
 '„A“ ist ein Aufwärmsatz und zählt nicht für Rekorde. „Adaptiv“ ist für Geräte, die das Gewicht während des Satzes anpassen: Start-, End- und Gesamtgewicht vom Gerät eintragen.':'“W” is a warm-up set and doesn’t count towards records. “Adaptive” is for machines that adjust the weight during the set: enter the start, end and total weight from the machine.',
 
-'Auf der Startseite „Plan erstellen“ oder unter Plan → „Neuer Plan“. Die App führt dich Schritt für Schritt durch.':'Tap “Create plan” on the home screen or go to Plan → “New plan”. The app guides you step by step.',
+'Auf der Startseite „Plan erstellen“ oder im Tab „Plan“ oben auf den Plannamen (⌄) tippen und „Neuer Plan“ wählen. Die App führt dich Schritt für Schritt durch.':'Tap “Create plan” on the home screen or on the Plan tab tap the plan name (⌄) and choose “New plan”. The app guides you step by step.',
 'Deine Daten':'Your data','Alles bleibt auf diesem Gerät. Sichere es ab und zu über das Zahnrad.':'Everything stays on this device. Back it up now and then via the gear icon.',
 /* standard plans: names shown in the list only (imported data comes from BASIS_EN) */
 'Ober-/Unterkörper 4×':'Upper/lower 4×','Ganzkörper 3×':'Full body 3×'
@@ -1653,7 +1664,7 @@ function vPlans(){
     ${blks.length?blkSections(blks,(b,u)=>`<button class="li" data-a="editblk" data-id="${esc(b.id)}"><div class="grow"><div class="t">${esc(b.name||'Ohne Namen')}</div><div class="s">${b.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}${u.length?' · in '+u.map(x=>esc(x.name)).join(', '):''}</div></div><span class="chev">›</span></button>`,'list'):'<p class="mut">Noch keine Blöcke.</p>'}
     <div class="list"><button class="addrow2" data-a="newblk">+ Neuer Block</button>${blks.some(b=>!plansUsing(b.id).length)?`<button class="btn2" data-a="blkclean">Nicht verwendete Blöcke löschen</button>`:''}</div>`;
   }
-  h+=`<div class="grp xch"><button class="gr" data-a="xin"><span class="grow">Neuer Plan</span><span class="chev">›</span></button><button class="gr" data-a="xout"><span class="grow">Plan teilen</span><span class="chev">›</span></button></div>`;
+  
   return h;
 }
 /* v14: blocks per program (active first); a block used in several programs shows in each; unused ones folded at the end */
@@ -1688,7 +1699,7 @@ function vPlanEdit(p){
 function exListHtml(q){
   const mf=ui.exMg||'',mgOk=e=>!mf||(mf==='_none'?!mgOf(e):mgOf(e)===mf);
   const list=all('ex').filter(e=>!e.arch).filter(mgOk).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  const li=e=>{const R=records(e.id),m=mgOf(e);return`<button class="li" data-a="exinfo" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${[e.type!=='weight'?(e.type==='assist'?'Körpergewicht':TYPES[e.type]):e.side?'Gewicht je Seite':'',m&&ui.exGroup!=='mg'?esc(MGL[m]):''].filter(Boolean).join(' · ')}</div></div><span class="chev">›</span></button>`};
+  const li=e=>{const R=records(e.id),m=mgOf(e);return`<button class="li" data-a="exinfo" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${[e.type!=='weight'?(e.type==='assist'?'Körpergewicht':TYPES[e.type]):e.side?'Gewicht je Seite':'',m&&ui.exGroup!=='mg'?esc(MGL[m]):'',e.type==='weight'&&R.e1?`1RM ≈ ${fmt1(R.e1.v)} kg`:''].filter(Boolean).join(' · ')}</div></div><span class="chev">›</span></button>`};
   if(ui.exGroup==='mg'&&list.length)return mgSections(list,li,'h2');
   if(ui.exGroup&&list.length){
     const groups=new Map();
@@ -1750,7 +1761,7 @@ function vProgress(){
   const pr30=new Set(sess.filter(s=>s.start>Date.now()-30*864e5).flatMap(s=>sessPrs(s).map(p=>p.ex))).size;
   const exs=all('ex').map(e=>({e,h:hist(e.id)})).filter(x=>x.h.length).sort((a,b)=>b.h[b.h.length-1].s.start-a.h[a.h.length-1].s.start);
   const month=sess.filter(s=>s.start>Date.now()-30*864e5).length;
-  const PT=ui.pgTab==='ex'?'ex':'ov';return`<h1>Fortschritt</h1><div class="seg vseg"><button class="${PT==='ov'?'on':''}" data-a="vtab" data-k="pgTab" data-v="ov">Übersicht</button><button class="${PT==='ex'?'on':''}" data-a="vtab" data-k="pgTab" data-v="ex">Übungen</button></div>${PT==='ov'?`<div class="grid3">
+  const PT='ov';return`<h1>Fortschritt</h1>${PT==='ov'?`<div class="grid3">
   <div class="tile"><div class="v">${weeks[weeks.length-1].n}</div><div class="k">Diese Woche</div></div>
   <div class="tile"><div class="v">${month}</div><div class="k">Letzte 30 Tage</div></div>
   <div class="tile"><div class="v">${sess.length}</div><div class="k">Trainings gesamt</div></div></div>
@@ -1790,7 +1801,7 @@ let lastViewKey='';
 function render(){
   const key=ui.tab+ui.sub+ui.id+ui.editing;
   try{app.innerHTML=view()}catch(e){console.error(e);let nt='';try{nt=notices()}catch(_){nt=loadLock?'<div class="notice"><b>Daten konnten nicht aktualisiert werden.</b> Zum Schutz wird gerade nichts gespeichert.</div>':''}app.innerHTML=nt+'<div class="notice"><b>Diese Ansicht lässt sich gerade nicht anzeigen.</b> Deine gespeicherten Daten bleiben unverändert. Über das Zahnrad kannst du ein Backup sichern oder laden.</div>'}
-  document.body.classList.toggle('sub',!!ui.sub);
+  document.body.classList.toggle('sub',!!ui.sub);document.body.dataset.tab=ui.tab;
   if(typeof runbar==='function')runbar();
   app.querySelectorAll('.setnote textarea').forEach(noteH);
   if(active())wakeOn();else wakeOff();
@@ -1967,7 +1978,7 @@ function saveSession(s,end,mode,pre){
   render();
   const firsts=[...new Set(s.items.filter(i=>i.pick&&(i.sets[i.pick]||[]).some(x=>x.r>0)&&!hist(i.pick,s.id).some(h=>h.s.start<s.start)).map(i=>i.pick))];
   sheet(`<h2>${prs.length?'Stark, Training gespeichert':'Training gespeichert'}</h2><div class="grid2"><div class="tile"><div class="v">${durL((s.end-s.start)/1000)}</div><div class="k">Dauer</div></div><div class="tile"><div class="v">${n}</div><div class="k">Arbeitssätze</div></div><div class="tile"><div class="v">${fmt1(vol)}</div><div class="k">kg Volumen</div></div>${!prs.length&&firsts.length?`<div class="tile"><div class="v">${firsts.length}</div><div class="k">${firsts.length===1?'Neue Übung':'Neue Übungen'}</div></div>`:`<div class="tile"><div class="v">${prs.length}</div><div class="k">${prs.length===1?'Rekord':'Rekorde'}</div></div>`}</div>
-  ${prs.length?`<div class="card">${prs.map(r=>`<div><b>${esc(exName(r.ex))}</b>: ${esc(r.l)}</div>`).join('')}</div>`:''}${firsts.length?`<p class="small mut">Erste Werte gespeichert für ${firsts.map(id=>esc(exName(id))).join(', ')}. Ab dem nächsten Mal zählen Rekorde.</p>`:''}<div class="list" style="margin-top:12px"><button class="btn big" data-a="close">Fertig</button><button class="btn2" data-a="unfinish">Doch weitertrainieren</button></div>`,{before});
+  ${prs.length?`<div class="card">${prs.map(r=>`<div><b>${esc(exName(r.ex))}</b>: ${esc(r.l)}</div>`).join('')}</div>`:''}${firsts.length?`<p class="small mut">Erste Werte gespeichert für ${firsts.map(id=>esc(exName(id))).join(', ')}. Ab dem nächsten Mal zählen Rekorde.</p>`:''}<div class="list" style="margin-top:12px"><button class="btn2 big" data-a="close">Fertig</button><button class="btn2" data-a="unfinish">Doch weitertrainieren</button></div>`,{before});
 }
 /* a session that was never ended: offer to end it at the last activity */
 let staleAsked=false;
@@ -2057,7 +2068,7 @@ const act={
     <div class="list" style="margin-top:12px"><button class="btn big" data-a="gexsave">Für diese Übung speichern</button><button class="btn2" data-a="exeditid" data-id="${esc(id)}">Übung bearbeiten (Name, Art)</button>${own?'<button class="btn2" data-a="gexreset">Block-Standard verwenden</button>':''}<button class="btn2" data-a="close">Abbrechen</button></div>`,{pid:p?p.id:null,gi,ex:id,bid:g.id})},
   gexsave:()=>{const c=sheetCtx,p=c.pid?items[c.pid]:null,g=c.bid&&items[c.bid]||B(p.groups[c.gi]);const a=$('#ca');g.cfg=g.cfg||{};g.cfg[c.ex]={warm:Math.max(0,parseInt($('#cw').value)||0),work:Math.max(0,parseInt($('#ck').value)||0),reps:$('#cr').value.trim(),adapt:a?a.checked:false};saveG(p,g);closeSheet();render();toast('Eigene Sätze für '+exName(c.ex)+' gespeichert')},
   gexreset:()=>{const c=sheetCtx,p=c.pid?items[c.pid]:null,g=c.bid&&items[c.bid]||B(p.groups[c.gi]);if(g.cfg){delete g.cfg[c.ex];if(!Object.keys(g.cfg).length)delete g.cfg}saveG(p,g);closeSheet();render()},
-  blkopt:b=>{const o=items[b.dataset.id];sheet(`<h2>${esc(o.name||'Block')}</h2><p class="small mut">${o.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}<br>${o.warm??0} Aufwärm- und ${o.work??3} Arbeitssätze · ${esc(o.reps||'')} Wdh. · Pause ${mmss(o.rest||settings().rest)}</p><p class="small mut">Übernehmen kannst du ihn beim Bearbeiten eines Trainingstags über „+ Block hinzufügen“.</p><div class="list"><button class="btn2 danger" data-a="blkdel">Vorlage löschen</button><button class="btn2" data-a="close">Schließen</button></div>`,{blk:o.id})},
+  blkopt:b=>{const o=items[b.dataset.id];sheet(`<h2>${esc(o.name||'Block')}</h2><p class="small mut">${o.ex.map(id=>esc(exName(id))).join(' · ')||'Keine Übungen'}<br>${o.warm??0} Aufwärm- und ${o.work??3} Arbeitssätze · ${esc(o.reps||'')} Wdh. · Pause ${mmss(o.rest||settings().rest)}</p><p class="small mut">Übernehmen kannst du ihn beim Bearbeiten eines Trainingstags über „+ Block hinzufügen“.</p><div class="list"><button class="btn2 danger" data-a="blkdel">Vorlage löschen</button><button class="btn2" data-a="close">Fertig</button></div>`,{blk:o.id})},
   blkdel:()=>{const id=sheetCtx.blk;const u=plansUsing(id);if(u.length){toast('Wird noch verwendet in: '+u.map(x=>x.name).join(', ')+'. Entferne ihn dort zuerst.');return}closeSheet();snapshotUndo([id],'Vorlage gelöscht');del(id);render()},
   exeditid:b=>{const e=items[b.dataset.id];if(e){closeSheet();exForm(e,{inline:true})}},
   exgroup:b=>{const v=b.dataset.v;ui.exGroup=v==='mg'?'mg':v==='1';render()},
@@ -2095,17 +2106,17 @@ const act={
   close:()=>closeSheet(),
   askok:()=>{const f=sheetCtx?.ok;closeSheet();f&&f()},
   undo:()=>{const f=undoFn;undoFn=null;toastEl.hidden=true;f&&f()},
-  settings:()=>{const st=settings(),lb=meta.backup?.[meta.cur],pre=lsGet(ROOT+'.pre.'+meta.cur);sheet(`<h2>Einstellungen</h2><label class="lb" for="drest">Standard-Pause</label><select class="in" id="drest" data-f="drest">${[45,60,75,90,120,150,180,240,300].map(r=>`<option value="${r}" ${r==st.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select><label class="lb" for="dwrest">Pause nach Aufwärmsätzen</label><select class="in" id="dwrest" data-f="dwrest">${[30,45,60,75,90,120].map(r=>`<option value="${r}" ${r==(st.restWarm||60)?'selected':''}>${mmss(r)}</option>`).join('')}</select>
+  settings:()=>{const st=settings(),lb=meta.backup?.[meta.cur],pre=lsGet(ROOT+'.pre.'+meta.cur);sheet(`<h2>Einstellungen</h2><div class="grp"><button class="gr" data-a="profiles"><span class="grow">Profil</span><span class="gv" translate="no">${esc(meta.profiles.find(p=>p.id===meta.cur)?.name||'')}</span><span class="chev">›</span></button></div><label class="lb" for="drest">Standard-Pause</label><select class="in" id="drest" data-f="drest">${[45,60,75,90,120,150,180,240,300].map(r=>`<option value="${r}" ${r==st.rest?'selected':''}>${mmss(r)}</option>`).join('')}</select><label class="lb" for="dwrest">Pause nach Aufwärmsätzen</label><select class="in" id="dwrest" data-f="dwrest">${[30,45,60,75,90,120].map(r=>`<option value="${r}" ${r==(st.restWarm||60)?'selected':''}>${mmss(r)}</option>`).join('')}</select>
     ${'wakeLock' in navigator?`<label class="cb"><input type="checkbox" data-f="dwake" ${st.wake===false?'':'checked'}> Bildschirm während des Trainings anlassen</label>`:''}
     <h2>Daten</h2><p class="small mut">${storageOk?`Alle Daten liegen nur lokal auf diesem Gerät${isIOS&&!standalone?' und hier im Safari-Tab getrennt von der Homescreen-App':''}.${meta.profiles.length>1?' Das Backup enthält alle Profile.':''}`:'Achtung: Dieser Browser erlaubt hier keinen dauerhaften Speicher. Daten gehen beim Schließen verloren. Sichere sie vorher.'} ${lb?`Letztes Backup: ${dstr(lb).replace(/\.$/,'')}.`:'Noch kein Backup.'}</p>
     <div class="grp"><button class="gr" data-a="export"><span class="grow">Backup als Datei sichern</span></button><button class="gr" data-a="copyexport"><span class="grow">Backup als Text kopieren</span></button><button class="gr" data-a="import"><span class="grow">Backup laden</span></button>${pre?'<button class="gr" data-a="restorepre"><span class="grow">Stand vor dem letzten Laden wiederherstellen</span></button>':''}${lsGet(ROOT+'.prex.'+meta.cur)?'<button class="gr" data-a="restorepre" data-k="prex"><span class="grow">Stand vor dem letzten Plan-Import wiederherstellen</span></button>':''}</div>
-    <button class="btn big" data-a="close">Schließen</button>`)},
+    <button class="btn2 big" data-a="close">Fertig</button>`)},
   export:async()=>{const pn=meta.profiles.length>1?'alle-Profile':(meta.profiles.find(p=>p.id===meta.cur)?.name||'Profil'),txt=backupTxt();
     const name=`krafttraining-${pn.replace(/[^\wäöüÄÖÜß-]+/g,'_')}-${new Date().toISOString().slice(0,10)}.json`;
     let file=null;try{file=new File([txt],name,{type:'application/json'})}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});markBackup();toast('Backup gesichert');return}catch(e){if(e&&e.name==='AbortError')return}}
     try{const a=document.createElement('a');a.href=URL.createObjectURL(file||new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);markBackup();toast('Backup-Datei gespeichert')}catch(e){act.copyexport()}},
-  copyexport:async()=>{const txt=backupTxt();try{await navigator.clipboard.writeText(txt);markBackup();toast('Backup in die Zwischenablage kopiert')}catch(e){sheet(`<h2>Backup</h2><p class="small mut">Kopieren wurde blockiert. Markiere den Text und kopiere ihn selbst.</p><textarea class="in" rows="8" readonly>${esc(txt)}</textarea><button class="btn big" style="margin-top:10px" data-a="close">Schließen</button>`)}},
+  copyexport:async()=>{const txt=backupTxt();try{await navigator.clipboard.writeText(txt);markBackup();toast('Backup in die Zwischenablage kopiert')}catch(e){sheet(`<h2>Backup</h2><p class="small mut">Kopieren wurde blockiert. Markiere den Text und kopiere ihn selbst.</p><textarea class="in" rows="8" readonly>${esc(txt)}</textarea><button class="btn2 big" style="margin-top:10px" data-a="close">Fertig</button>`)}},
   import:()=>sheet(`<h2>Backup laden</h2><p class="small mut">Wähle eine Backup-Datei oder füge den kopierten Text ein. Vor dem Laden siehst du, was ersetzt wird.</p><textarea class="in" id="imp" rows="4" placeholder="Backup-Text einfügen" aria-label="Backup-Text" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><span class="xpr"><button class="link" data-a="xpaste" data-t="imp">Einfügen</button><label class="filepick small">oder Datei wählen<input type="file" accept=".json,application/json,text/plain" data-f="impf" aria-label="Backup-Datei wählen"></label></span><div class="list" style="margin-top:10px"><button class="btn big" data-a="impprev">Prüfen</button><button class="btn2" data-a="close">Abbrechen</button></div>`),
   impprev:()=>{const t=$('#imp')?.value||'';if(!t.trim()){toast('Wähle zuerst eine Datei oder füge den Text ein.',null,null,3000);return}const b=bkParse(t);if(!b){toast('Das ist kein gültiges Backup',null,null,3500);return}
     const cn=(meta.profiles.find(p=>p.id===meta.cur)?.name||'').trim().toLowerCase();let i=b.list.findIndex(e=>e.name.trim().toLowerCase()===cn);if(i<0)i=b.list.findIndex(e=>e.items);if(i<0){toast('In diesem Backup sind keine lesbaren Daten.',null,null,3500);return}bkSheet(b,i)},
@@ -2117,7 +2128,7 @@ const act={
     ask(newer?`Achtung: ${newer===1?'1 Profil ist':newer+' Profile sind'} auf dem Gerät neuer. Trotzdem alle wiederherstellen?`:'Alle Profile aus dem Backup wiederherstellen?',newer?'Trotzdem wiederherstellen':'Wiederherstellen',()=>bkRestoreAll(c.b),[rep.length?'Ersetzt: '+rep.join(', ')+'.':'',neu.length?'Neu angelegt: '+neu.join(', ')+'.':'','Profile, die nicht im Backup sind, bleiben unverändert.'].filter(Boolean).join(' '))},
   restorepre:b=>{const px=b&&b.dataset&&b.dataset.k==='prex',k=ROOT+(px?'.prex.':'.pre.')+meta.cur;ask(px?'Stand vor dem letzten Plan-Import wiederherstellen? Der jetzige Stand wird dabei ebenfalls gesichert, du kannst zurückwechseln.':'Stand vor dem letzten Laden wiederherstellen? Der jetzige Stand wird dabei ebenfalls gesichert, du kannst zurückwechseln.','Wiederherstellen',()=>{const cur0=items;try{const old=JSON.parse(lsGet(k));items=old;migrate();ensureProgs();dropStrayBlks()}catch(e){items=cur0;toast('Wiederherstellen nicht möglich');return}lsSet(k,loadLock?(lsGet(dataKey())||'{}'):JSON.stringify(cur0));loadLock=false;persistNow();render();toast('Wiederhergestellt')})},
   profiles:()=>sheet(`<h2>Profile</h2><div class="grp profs">${meta.profiles.map(p=>`<div class="gr prow2${p.id===meta.cur?' on':''}">${p.id===meta.cur?`<span class="grow">${esc(p.name)}<span class="gs">Aktiv</span></span>`:`<button class="grow pbtn" data-a="pswitch" data-id="${esc(p.id)}" aria-label="Zu ${esc(p.name)} wechseln">${esc(p.name)}</button>`}<button class="more" data-a="pmenu" data-id="${esc(p.id)}" aria-label="Optionen für ${esc(p.name)}">⋯</button></div>`).join('')}</div>
-    <div class="row" style="margin-top:12px"><input class="in sp" id="pnew" placeholder="Name für neues Profil" style="flex:1"><button class="btn" data-a="padd">Anlegen</button></div><button class="btn2 big" style="margin-top:12px;min-height:48px" data-a="close">Schließen</button>`),
+    <div class="row" style="margin-top:12px"><input class="in sp" id="pnew" placeholder="Name für neues Profil" style="flex:1"><button class="btn" data-a="padd">Anlegen</button></div><button class="btn2 big" style="margin-top:12px;min-height:48px" data-a="close">Fertig</button>`),
   pswitch:b=>{persistNow();meta.cur=b.dataset.id;saveMeta();loadProfile();ui.editing=null;closeSheet();go('training');history.replaceState(null,'','#training');toast('Profil gewechselt')},
   padd:()=>{const n=$('#pnew').value.trim();if(!n){$('#pnew').focus();return}const p={id:uid('p'),name:n};meta.profiles.push(p);saveMeta();act.pswitch({dataset:{id:p.id}})},
   pmenu:b=>{const p=meta.profiles.find(x=>x.id===b.dataset.id);if(!p)return;const cur=p.id===meta.cur,canDel=!cur&&meta.profiles.length>1;
@@ -2129,7 +2140,7 @@ const act={
 function homeCfgSheet(){const plans=progPlans(),O=[['next','„Als Nächstes“ oben vorschlagen'],['blocks','Blöcke unter jedem Trainingstag zeigen'],['free','„Freies Training“ zeigen'],['recent','Letzte Trainings zeigen']];
   sheet(`<h2>Startseite anpassen</h2><div class="hlb">Reihenfolge der Trainingstage</div><div class="hcfg">${plans.map((p,k)=>`<div class="hcr"><span class="grow">${esc(p.name)}</span><button class="link" data-a="hmove" data-id="${esc(p.id)}" data-d="-1" aria-label="${esc(p.name)} nach oben" ${k?'':'disabled'}>↑</button><button class="link" data-a="hmove" data-id="${esc(p.id)}" data-d="1" aria-label="${esc(p.name)} nach unten" ${k<plans.length-1?'':'disabled'}>↓</button></div>`).join('')||'<p class="small mut">Noch keine Trainingstage.</p>'}</div>
   <div class="hlb">Anzeigen</div><div class="hcfg">${O.map(([k,l])=>`<button class="hcr tg" data-a="htog" data-k="${k}" role="switch" aria-checked="${homeOpt(k)}"><span class="grow">${l}</span><span class="sw"></span></button>`).join('')}</div>
-  <button class="btn big" data-a="close" style="margin-top:18px">Fertig</button>`)}
+  <button class="btn2 big" data-a="close" style="margin-top:18px">Fertig</button>`)}
 Object.assign(act,{
   homecfg:()=>homeCfgSheet(),
   hmove:b=>{const plans=progPlans(),k=plans.findIndex(p=>p.id===b.dataset.id),j=k+(+b.dataset.d);if(k<0||j<0||j>=plans.length)return;[plans[k],plans[j]]=[plans[j],plans[k]];plans.forEach((p,i)=>{p.order=i;put(p)});const y=sheetEl.querySelector('.sh')?.scrollTop||0;homeCfgSheet();const sh=sheetEl.querySelector('.sh');if(sh){sh.style.animation='none';sh.scrollTop=y}render()},
@@ -2140,7 +2151,7 @@ Object.assign(act,{
 function progSheet(){const P=progs(),a=actProg();
   sheet(`<h2>Trainingspläne</h2><p class="small mut" style="margin:-4px 0 12px">Ein Trainingsplan fasst Trainingstage zusammen, z. B. Push/Pull/Beine. Die Startseite zeigt den aktiven.</p>
   <div class="grp">${P.map(p=>{const n=progPlans(p).length;return`<button class="gr${a&&p.id===a.id?' on':''}" data-a="progset" data-id="${esc(p.id)}" aria-pressed="${!!(a&&p.id===a.id)}"><span class="grow">${esc(p.name)}<span class="gs">${n} ${n===1?'Trainingstag':'Trainingstage'}</span></span><span class="ck">✓</span></button>`}).join('')}</div>
-  <div class="row" style="margin:6px 0 14px"><input class="in sp" id="prgn" placeholder="Name für neuen Plan" autocomplete="off" style="flex:1"><button class="btn" data-a="progadd">Anlegen</button></div>
+  <div style="height:12px"></div>
   ${a?`<div class="grp"><button class="gr" data-a="progren"><span class="grow">„${esc(a.name)}“ umbenennen</span></button><button class="gr" data-a="xout"><span class="grow">„${esc(a.name)}“ teilen</span></button><button class="gr" data-a="xin"><span class="grow">Neuer Plan</span></button>${a?`<button class="gr dz" data-a="progdel"><span class="grow">„${esc(a.name)}“ löschen</span></button>`:''}</div>`:''}
   <button class="btn2 big" data-a="close">Fertig</button>`)}
 Object.assign(act,{
@@ -2292,7 +2303,7 @@ Object.assign(act,{
     const nNew=todo.length,nB=r.plans.reduce((a,p)=>a+p.blocks.length,0)+r.blocks.length,a=actProg();
     sheet(`<h2>Vorschau</h2><p class="small mut" style="margin:-4px 0 10px">${r.prog?`Neuer Plan „${esc(r.prog.name)}“, wird aktiv.`:`Kommt in den Plan „${esc(a?a.name:DEFP)}“.`}</p>
     ${fresh?`<p class="small mut xpsum">${r.plans.length} ${r.plans.length===1?'Trainingstag':'Trainingstage'} · ${r.exs.size} ${r.exs.size===1?'Übung':'Übungen'}</p>`:`<div class="grid2"><div class="tile"><div class="v">${r.plans.length}</div><div class="k">${r.plans.length===1?'Trainingstag':'Trainingstage'}</div></div><div class="tile"><div class="v">${nB}</div><div class="k">${nB===1?'Block':'Blöcke'}</div></div><div class="tile"><div class="v">${nNew}</div><div class="k">${nNew===1?'neuer Name':'neue Namen'}</div></div><div class="tile"><div class="v">${r.exs.size-nNew}</div><div class="k">schon vorhanden</div></div></div>`}
-    <div class="grp">${r.plans.map(p=>`<div class="gr"><span class="grow"><b>${esc(p.name)}</b>${p.blocks.length?`<span class="xpb">${p.blocks.map(b=>{const n=b.ex.map(k=>r.exs.get(k)?.name||k),c=b.ex.length?b.cfg[b.ex[0]]:null,rp=b.reps||(c&&c.reps)||'';return`<span class="small">${n.length?n.map(esc).join('<span class="mut"> oder </span>'):esc(b.name)}</span><span class="small mut">${rp?`${b.work} × ${esc(rp)}`:`${b.work} ${+b.work===1?'Satz':'Sätze'}`}</span>`}).join('')}</span>`:'<br><span class="small mut">keine Blöcke</span>'}</span></div>`).join('')}${r.blocks.map(b=>`<div class="gr"><span class="grow"><b>${esc(b.name)}</b> <span class="small mut">einzelner Block</span></span></div>`).join('')}</div>
+    <div class="grp">${r.plans.map(p=>`<div class="gr"><span class="grow"><b>${esc(p.name)}</b>${p.blocks.length?`<span class="xpb">${p.blocks.map(b=>{const n=b.ex.map(k=>r.exs.get(k)?.name||k),c=b.ex.length?b.cfg[b.ex[0]]:null,rp=b.reps||(c&&c.reps)||'';return`<span class="small">${n.length?n.map(x=>`<span class="xn1">${esc(x)}</span>`).join('<span class="mut"> oder </span>'):esc(b.name)}</span><span class="small mut">${rp?`${b.work} × ${esc(rp)}`:`${b.work} ${+b.work===1?'Satz':'Sätze'}`}</span>`}).join('')}</span>`:'<br><span class="small mut">keine Blöcke</span>'}</span></div>`).join('')}${r.blocks.map(b=>`<div class="gr"><span class="grow"><b>${esc(b.name)}</b> <span class="small mut">einzelner Block</span></span></div>`).join('')}</div>
     ${todo.length?`<h2>Übungen zuordnen</h2><p class="small mut">Ist eine davon schon bei dir angelegt, wähle sie aus. Sonst wird sie neu angelegt.</p><div class="xmap">${todo.map(mapRow).join('')}</div>`:''}
     ${r.warnings.length?`<div class="xmsg"><b>Hinweise:</b><ul>${r.warnings.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}${r.warnings.length>10?`<li>… und ${r.warnings.length-10} weitere</li>`:''}</ul></div>`:''}
     <div class="list" style="margin-top:12px"><button class="btn big" data-a="xapply">${src==='basis'?'Plan übernehmen':'Übernehmen'}</button>${src==='basis'?'<button class="btn2" data-a="basis">Zurück</button>':'<button class="btn2" data-a="xin" data-s="5">Zurück</button>'}</div>`,{xr:r,src})},
@@ -2300,14 +2311,14 @@ Object.assign(act,{
     if(bas){ui.sub=null;act.gotrain()}else if(ui.tab!=='plaene')location.hash='#plaene';else{ui.sub=null;render()}
     toast(bas&&r.prog?`Plan „${(out.prog||r.prog).name}“ ist bereit`:`Importiert: ${r.plans.length} ${r.plans.length===1?'Trainingstag':'Trainingstage'}${out.created?`, ${out.created} ${out.created===1?'neue Übung':'neue Übungen'}`:''}${out.mapped?`, ${out.mapped} zugeordnet`:''}`,()=>{if(JSON.stringify(items)!==after){toast('Inzwischen wurde etwas geändert, deshalb bleibt alles, wie es ist.');return}items=prev;persistNow();render()},null,6000);let after=JSON.stringify(items);setTimeout(()=>{after=JSON.stringify(items)},0)},
   xout:()=>{closeSheet();const a=actProg(),P=progPlans(a);if(!P.length&&!all('blk').length){toast('Noch nichts zum Teilen');return}
-    sheet(`<h2>Plan teilen</h2><p class="small mut">Erzeugt einen Text ohne deine Trainings und Rekorde, nur Trainingstage, Blöcke und Übungen. Andere fügen ihn unter Plan → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.</p>
+    sheet(`<h2>Plan teilen</h2><p class="small mut">Erzeugt einen Text ohne deine Trainings und Rekorde, nur Trainingstage, Blöcke und Übungen. Andere fügen ihn im Tab „Plan“ über den Plannamen (⌄) → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.</p>
     <div class="grp">${a?`<button class="gr" data-a="xdo" data-k="prog"><span class="grow">Ganzer Plan „${esc(a.name)}“<span class="gs">${P.length} ${P.length===1?'Trainingstag':'Trainingstage'}</span></span></button>`:''}${P.map(p=>`<button class="gr" data-a="xdo" data-k="plan" data-id="${esc(p.id)}"><span class="grow">Nur „${esc(p.name)}“</span></button>`).join('')}${all('blk').length?`<button class="gr" data-a="xdo" data-k="blk"><span class="grow">Alle Blöcke als Vorlagen<span class="gs">${all('blk').length}</span></span></button>`:''}</div>
     <button class="btn2 big" data-a="close">Abbrechen</button>`)},
   xdo:async b=>{const k=b.dataset.k,a=actProg();const txt=JSON.stringify(xBuild(k==='prog'?{prog:a,plans:progPlans(a)}:k==='plan'?{plans:[items[b.dataset.id]]}:{blocks:all('blk')}),null,1);
     const nm=k==='prog'?a.name:k==='plan'?items[b.dataset.id].name:'Bloecke';const name=`krafttraining-${nm.replace(/[^\wäöüÄÖÜß-]+/g,'_')}.json`;
     let file=null;try{file=new File([txt],name,{type:'application/json'})}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});closeSheet();return}catch(e){if(e&&e.name==='AbortError')return}}
-    try{await navigator.clipboard.writeText(txt);closeSheet();toast('Text kopiert. Schick ihn z. B. per Nachricht, die andere Person fügt ihn unter Plan → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.',null,null,6000)}catch(e){sheet(`<h2>Text zum Teilen</h2><p class="small mut">Markiere den Text und kopiere ihn.</p><textarea class="in" rows="10" readonly>${esc(txt)}</textarea><button class="btn big" style="margin-top:10px" data-a="close">Schließen</button>`)}},
+    try{await navigator.clipboard.writeText(txt);closeSheet();toast('Text kopiert. Schick ihn z. B. per Nachricht, die andere Person fügt ihn im Tab „Plan“ über den Plannamen (⌄) → „Neuer Plan“ → „Geteilten Plan einfügen“ ein.',null,null,6000)}catch(e){sheet(`<h2>Text zum Teilen</h2><p class="small mut">Markiere den Text und kopiere ihn.</p><textarea class="in" rows="10" readonly>${esc(txt)}</textarea><button class="btn2 big" style="margin-top:10px" data-a="close">Fertig</button>`)}},
   xw:b=>xwiz(+b.dataset.s||1,b.dataset.d==='1'),
   basis:()=>{sheet(`<h2>Standardplan wählen</h2><p class="small mut">Fertige Trainingspläne fürs Studio. Du siehst vorher eine Vorschau und kannst alles danach anpassen.</p><div class="grp">${(EN?BX_EN:BASIS).map(b=>`<button class="gr" data-a="basisgo" data-v="${b.k}"><span class="grow"><b>${esc(b.t)}</b><span class="gs">${esc(b.d)}</span></span><span class="chev">›</span></button>`).join('')}</div><div class="list"><button class="btn2 big" data-a="close">Abbrechen</button></div>`)},
   basisgo:b=>{const o=(EN?BX_EN:BASIS).find(x=>x.k===b.dataset.v);if(o)act.xprev(null,JSON.stringify(o.x),'basis')},
@@ -2447,7 +2458,7 @@ Object.assign(act,{
 const ARW={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'};
 function ordSheet(focus){const s=cur();if(!s)return;const n=s.items.length;
   sheet(`<h2>Reihenfolge ändern</h2><p class="small mut" style="margin:-4px 0 12px">Gilt nur für dieses Training.</p><div class="grp ord">${s.items.map((it,k)=>{const nm=it.pick?exName(it.pick):it.name,sub=it.pick&&it.gid&&xKey(it.name||'')!==xKey(nm)?it.name:'',dn=begun(it);
-    return`<div class="gr"><span class="grow">${esc(nm)}${sub||dn?`<span class="gs">${[sub?esc(sub):'',dn?(EN?'started':'angefangen'):''].filter(Boolean).join(' · ')}</span>`:''}</span><button class="ob" data-a="ordmv" data-k="${k}" data-d="-1" aria-label="${esc(nm)} nach oben" ${k===0?'disabled':''}>${ARW.up}</button><button class="ob" data-a="ordmv" data-k="${k}" data-d="1" aria-label="${esc(nm)} nach unten" ${k===n-1?'disabled':''}>${ARW.dn}</button></div>`}).join('')}</div><button class="btn big" data-a="close">Fertig</button>`,{ord:1});
+    return`<div class="gr"><span class="grow">${esc(nm)}${sub||dn?`<span class="gs">${[sub?esc(sub):'',dn?(EN?'started':'angefangen'):''].filter(Boolean).join(' · ')}</span>`:''}</span><button class="ob" data-a="ordmv" data-k="${k}" data-d="-1" aria-label="${esc(nm)} nach oben" ${k===0?'disabled':''}>${ARW.up}</button><button class="ob" data-a="ordmv" data-k="${k}" data-d="1" aria-label="${esc(nm)} nach unten" ${k===n-1?'disabled':''}>${ARW.dn}</button></div>`}).join('')}</div><button class="btn2 big" data-a="close">Fertig</button>`,{ord:1});
   if(focus){const b=sheetEl.querySelector(`[data-a=ordmv][data-k="${focus[0]}"][data-d="${focus[1]}"]`);if(b&&!b.disabled)b.focus({preventScroll:true})}}
 Object.assign(act,{
   iorder:()=>ordSheet(),
@@ -2570,7 +2581,7 @@ Object.assign(act,{
   mgfilter:()=>{const ex=all('ex').filter(e=>!e.arch),mf=ui.exMg||'',cnt=k=>ex.filter(e=>k==='_none'?!mgOf(e):mgOf(e)===k).length;
     const row=(k,l,n)=>`<button class="gr${mf===k?' on':''}" data-a="mgset" data-v="${k}"><span class="grow">${esc(l)}${n!=null?`<span class="gs">${n}</span>`:''}</span></button>`;
     sheet(`<h2>Muskelgruppe</h2><div class="grp">${row('','Alle Muskelgruppen',ex.length)}${MG.filter(([k])=>cnt(k)||mf===k).map(([k,l])=>row(k,l,cnt(k))).join('')}${cnt('_none')||mf==='_none'?row('_none','Ohne Muskelgruppe',cnt('_none')):''}</div>
-    <div class="grp"><button class="gr" data-a="mgassign"><span class="grow">Muskelgruppen zuordnen</span><span class="chev">›</span></button></div><button class="btn2 big" data-a="close">Schließen</button>`)},
+    <div class="grp"><button class="gr" data-a="mgassign"><span class="grow">Muskelgruppen zuordnen</span><span class="chev">›</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`)},
   xpaste:async b=>{const el=$('#'+b.dataset.t);if(!el)return;try{const t=await navigator.clipboard.readText();if(t){el.value=t;el.dispatchEvent(new Event('input',{bubbles:true}))}else toast('Die Zwischenablage ist leer.')}catch(e){el.focus();toast('Halte das Feld gedrückt und wähle „Einfügen“.',null,null,3500)}},
   mgset:b=>{const v=b.dataset.v;ui.exMg=v==='_none'||MGL[v]?v:'';closeSheet();render()},
   alrm:b=>{const e=items[sheetCtx&&sheetCtx.ex],v=b.dataset.v;if(!e||!e.aliases)return;e.aliases=e.aliases.filter(a=>a!==v);if(!e.aliases.length)delete e.aliases;put(e);const r=b.closest('.al');r&&r.remove();toast(`„${v}“ vergessen`,()=>{const x=items[e.id];if(!x)return;x.aliases=[...new Set([...(x.aliases||[]),v])].slice(-30);put(x)})},
@@ -2586,9 +2597,9 @@ Object.assign(act,{
   <li><b>Training</b><span>Trainingstag starten, pro Block eine Übung wählen, Sätze eintragen und mit ✓ abhaken. Grau steht dein letztes Mal.</span></li>
   <li><b>Sätze</b><span>„A“ ist ein Aufwärmsatz und zählt nicht für Rekorde. „Adaptiv“ ist für Geräte, die das Gewicht während des Satzes anpassen: Start-, End- und Gesamtgewicht vom Gerät eintragen.</span></li>
   <li><b>Fortschritt</b><span>Rekorde und Verläufe entstehen automatisch.</span></li></ol>
-  <div class="hn"><b>Alten Plan übertragen</b><span>Auf der Startseite „Plan erstellen“ oder unter Plan → „Neuer Plan“. Die App führt dich Schritt für Schritt durch.</span></div>
+  <div class="hn"><b>Alten Plan übertragen</b><span>Auf der Startseite „Plan erstellen“ oder im Tab „Plan“ oben auf den Plannamen (⌄) tippen und „Neuer Plan“ wählen. Die App führt dich Schritt für Schritt durch.</span></div>
   <div class="hn"><b>Deine Daten</b><span>Alles bleibt auf diesem Gerät. Sichere es ab und zu über das Zahnrad.</span></div></div>
-  <button class="btn2 big" style="margin-top:16px" data-a="close">Schließen</button>`)
+  <button class="btn2 big" style="margin-top:16px" data-a="close">Fertig</button>`)
 });
 
 /* ---------- v14: backup preview & restore ---------- */

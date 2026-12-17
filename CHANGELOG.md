@@ -6,6 +6,17 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.5] – 2026-12-17
+Design review: calmer and more consistent screens. The workout screen is unchanged.
+### Changed
+- Sheets you only look at close with a grey “Done”; delete and remove actions are a plain grey line, with the same confirmation or undo as before.
+- “New plan” and sharing a plan are now reached by tapping the plan name (⌄) on the Plan tab; the “Name for new plan” field is gone.
+- Progress is one page again; the exercise list in the Exercises tab shows “1RM ≈” for weight exercises with records.
+- Help (?) and Settings (⚙) are only on the home screen. The profile is now the first line in Settings.
+### Fixed
+- Standard plan preview: exercise names no longer overlap or break in the middle.
+- An empty bar above the exercise list is gone.
+
 ## [1.0.0-alpha.4] – 2026-12-16
 ### Changed
 - Exercise: a third tab “Settings” next to “Records | History” shows name, muscle group, tracking and note; tap a line to edit. “Merge with another exercise” (and “Restore” for archived exercises) is there too. The ⋯ menu in the header is gone.
