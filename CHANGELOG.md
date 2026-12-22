@@ -6,6 +6,25 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.7] – 2026-12-22
+The remaining points of the design review. Your data is unchanged.
+### Added
+- “Show all” under Recent workouts opens a list of every workout by month. Before, only the last eight could be reached.
+### Changed
+- Home: only the next training day has a black “Start” button. Tap another day to see its preview and start it there. “Customise home screen” moved to Settings.
+- New plan: “Create it yourself” and standard plans come first, everything else is grouped under “Import”.
+- Training days and blocks use their own name as the page title. Lines in lists are shorter; warm-ups and rest are shown inside the block.
+- Exercises: a plain + and a sort menu replace the black button and the three tabs. The form asks for muscle group and tracking before the note.
+- Progress: “Last 7 days” instead of “This week”, and only the latest week carries its number. No empty chart after a single workout.
+- Workout details: “Edit” is at the top right, delete is a grey line at the end.
+- Workout: the exercise choice shows dates only, with your last choice in bold. The hint above it disappears after your first workout.
+- Rest, muscle group and similar choices look like iOS rows; no more capital-letter headings outside the workout.
+- Standard plans: the block “Squat” is now “Leg push”, so it no longer has the same name as one of its exercises. Plans you already use keep their names.
+### Fixed
+- A block with an unusual rest time (e.g. 1:40 from an import) shows the right value.
+- Training day preview showed “2 × ?” for timed exercises.
+- After editing a workout, Back returns to the list you came from.
+
 ## [1.0.0-alpha.6] – 2026-12-22
 ### Added
 - Workout: every exercise shows its record under the name, with the date (“today” when you just set it). Adaptive sets have their own line. Tap it to open the exercise’s records.
