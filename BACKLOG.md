@@ -5,12 +5,13 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 ## Next
 - Show the app version (e.g. in Settings), so it is clear whether an update has arrived (the service worker cache delays updates until the second start).
 - Time block: “1 warm-up + duration” cannot be set (default detection too broad).
-- Plan preview shows raw values instead of the formatted ones.
 - Enter key in name fields should save.
 - Standard plan sheet: “Back” should return to the previous sheet.
 - Sharing a plan with 0 training days should be blocked or explained.
 
 ## Beginners
+- “Finish” with only grey values and nothing ticked: the main button saves sets that may not have been done, and the text mentions a “Save” button that is not there. Consider “Back to workout” as the main button.
+- Messages with “Undo” stay visible after changing pages, so it is unclear what they undo.
 - Since 1.0.0-alpha.3 the app no longer explains blocks in the plan editor; consider one line in an open block: “In a workout you pick one of these.”
 - “PR” and “1RM ≈” (Epley) are not explained anywhere since the notes paragraph in Settings was removed; add one sentence to Help.
 - Workout without previous values: since the target/rest line was removed (1.0.0-alpha.1), the target (e.g. 8–12, 45 s) is not shown during a workout. Showing it as a grey placeholder needs care, because grey values are saved when a set is ticked. Maintainer decides.
@@ -20,7 +21,6 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 ## Later
 - Since 1.0.0-alpha.5 the ⚙ is only on the home screen; texts like “Load it via ⚙ → Load backup” could say “Training → ⚙”.
 - The plan name pill (⌄) on the Plan tab looks like a label; make it clearer that it opens “New plan” and sharing.
-- “Delete plan” in the plan picker still has an icon and bold text, unlike the other grey delete lines.
 - Exercise view remembers “Records | History” across exercises; consider starting each exercise on Records.
 - “+ Adaptive” is cut off at 320 px in the set action row.
 - Exercise detail of time exercises overflows horizontally at 320 px.
