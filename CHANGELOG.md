@@ -6,6 +6,18 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.6] – 2026-12-22
+### Added
+- Workout: every exercise shows its record under the name, with the date (“today” when you just set it). Adaptive sets have their own line. Tap it to open the exercise’s records.
+- After a workout: two or three full-screen slides instead of the text summary. Weight moved, your best record with its trend, then the overview. Tap or swipe to move on, hold to pause, swipe down to close.
+### Changed
+- Adaptive sets: the four fields (start, reps, end, total) are always labelled, also when they are empty.
+- An exercise’s Records tab also counts the ticked sets of the running workout.
+### Fixed
+- Adaptive sets: ticking a set with all values unchanged now also saves the grey total from last time.
+### Removed
+- “Same as last time” above the exercise choice. “Last used” in the list stays.
+
 ## [1.0.0-alpha.5] – 2026-12-17
 Design review: calmer and more consistent screens. The workout screen is unchanged.
 ### Changed
