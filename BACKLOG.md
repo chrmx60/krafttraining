@@ -10,7 +10,7 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 
 ## Beginners
 - After a first workout with only a warm-up set the summary shows a large “0 work sets”; a friendlier first slide would help.
-- New exercise form while building a plan: ask only for the name, fold the rest under “More”.
+- Workout view for newcomers: “A”, “Adaptive” and block names such as “Horizontal push” are jargon. Maintainer decides.
 - “Finish” with only grey values and nothing ticked: the main button saves sets that may not have been done, and the text mentions a “Save” button that is not there. Consider “Back to workout” as the main button.
 - Messages with “Undo” stay visible after changing pages, so it is unclear what they undo.
 - Since 1.0.0-alpha.3 the app no longer explains blocks in the plan editor; consider one line in an open block: “In a workout you pick one of these.”

@@ -10,10 +10,10 @@ Older versions were numbered v1 to v19 internally; they are listed here with the
 A calmer first start and home screen. Your data is unchanged; the workout screen stays as it was.
 ### Added
 - First start: name, then one question (“Do you already have a training plan?”). In the iPhone browser the app first shows how to add it to the home screen. A backup can be loaded straight away.
-- “+ Add exercise” on a training day opens the exercise list directly; the block is created along with it. Saved blocks are still available below.
+- “+ Add exercise” on a training day opens the exercise list directly; the block is created along with it. A new exercise only asks for its name, the rest is under “More”. Saved blocks are still available below.
 ### Changed
 - New plan: full-screen pages with one question each instead of one long list. Standard plans are chosen by training days per week.
-- Import with AI: three short steps instead of a page of text, one button to paste the answer. The questionnaire asks one question per page.
+- Bringing in an existing plan: the app asks where it is (phone, paper, shared from this app), then for screenshots or photos, and only then explains ChatGPT in three short steps. One button pastes the answer. The questionnaire asks one question per page.
 - Plan preview: training days are collapsed, tap one to see its exercises.
 - Home: your next training day large with one button, then the other days, “Free workout” and “Past workouts”. The list of recent workouts moved behind “Past workouts”, the backup reminder is a quiet line at the end.
 - Load backup: one button for the file, one for copied text.
