@@ -6,8 +6,8 @@ Mit diesem Format lassen sich Programme, Pläne und Blöcke in die App laden und
 
 1. In der App: „Neuer Plan“ → „Ja, ich habe einen“ → „Auf meinem Handy“ oder „Auf Papier“ → „ChatGPT öffnen“. Die Vorlage wird dabei kopiert.
 2. Die Vorlage in die KI einfügen und Screenshots, Fotos oder Text des alten Plans anhängen.
-3. Die KI stellt höchstens drei kurze Fragen: Stimmt der Plan so? Tauschst du auch mal eine Übung? Wenn ja, schlägt sie Alternativen vor: Passt das so?
-4. Ihre letzte Nachricht kopieren und in der App auf „Plan einfügen“ tippen. Die Vorschau zeigt den Plan, erst „Plan übernehmen“ legt ihn an. Das lässt sich direkt danach rückgängig machen.
+3. Die KI zeigt jeden Trainingstag so, wie sie ihn gelesen hat, und fragt, ob das stimmt.
+4. Ihre letzte Nachricht kopieren und in der App auf „Plan einfügen“ tippen. Nach der Vorschau zeigt die App Tag für Tag die vorgeschlagenen Ersatzübungen. Erst am Ende wird der Plan angelegt. Das lässt sich direkt danach rückgängig machen.
 
 Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder einen Text im selben Format.
 
@@ -52,6 +52,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 | Übung `type` | nein | `weight` (Standard), `reps`, `assist`, `carry`, `time`. Unbekannte Arten werden zu `weight`, mit Hinweis. |
 | Übung `note` | nein | dauerhafte Übungsnotiz, max. 300 Zeichen. Überschreibt keine vorhandene Notiz. |
 | Übung `muscle` | nein | Muskelgruppe (Hauptmuskel): `brust`, `ruecken`, `schultern`, `bizeps`, `trizeps`, `unterarme`, `bauch`, `quads`, `hams`, `gesaess`, `adduktoren`, `waden`, `ganzkoerper`, `ausdauer`. Gilt nur für neu angelegte Übungen; unbekannte Werte werden mit Hinweis ignoriert. |
+| Übung `alternatives` | nein | Vorschläge für Ersatzübungen, als Text oder Objekt mit `name`, `type`, `muscle`. Es zählen höchstens drei. Sie werden erst nach der Auswahl in der App zu Übungen des Blocks. Fehlt `type`, gilt bei `time` und `reps` die Art der Übung. |
 | Übung `warmup`/`sets`/`reps`/`adaptive` | nein | eigene Sätze für diese Übung im Block |
 
 ## Verhalten beim Import
