@@ -9,8 +9,8 @@ Older versions were numbered v1 to v19 internally; they are listed here with the
 ## [1.0.0-alpha.10] – 2026-12-23
 Bringing in an existing plan with AI is now a short conversation. Your data is unchanged.
 ### Changed
-- The AI shows the plan as it read it, then asks at most three simple questions: is it right, do you switch between any exercises, and should it add backup exercises. At the end it sends you back to the app.
-- Every exercise in your plan stays its own exercise. Exercises are only combined as alternatives if the plan clearly says so (“A or B”) or you do.
+- The AI shows the plan as it read it, asks whether it is right and whether you sometimes swap an exercise. If you do, it suggests 2 to 3 alternatives per exercise in one list. Answers can be tapped where the AI supports it. At the end it sends you back to the app.
+- Every exercise in your plan stays its own exercise. Exercises are only combined as alternatives if the plan clearly says so (“A or B”) or you agree to the suggestions.
 - The AI now knows what a block is: a slot where you pick one exercise per workout. This also applies to plans created by AI.
 - The paste screen is called “Is your plan ready?” and its button “Paste plan”, matching what the AI says.
 ### Fixed

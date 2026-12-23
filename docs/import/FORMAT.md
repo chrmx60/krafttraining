@@ -6,7 +6,7 @@ Mit diesem Format lassen sich Programme, Pläne und Blöcke in die App laden und
 
 1. In der App: „Neuer Plan“ → „Ja, ich habe einen“ → „Auf meinem Handy“ oder „Auf Papier“ → „ChatGPT öffnen“. Die Vorlage wird dabei kopiert.
 2. Die Vorlage in die KI einfügen und Screenshots, Fotos oder Text des alten Plans anhängen.
-3. Die KI stellt höchstens drei kurze Fragen: Stimmt der Plan so? Welche Übungen wechselst du ab? Sollen Ersatzübungen dazu?
+3. Die KI stellt höchstens drei kurze Fragen: Stimmt der Plan so? Tauschst du auch mal eine Übung? Wenn ja, schlägt sie Alternativen vor: Passt das so?
 4. Ihre letzte Nachricht kopieren und in der App auf „Plan einfügen“ tippen. Die Vorschau zeigt den Plan, erst „Plan übernehmen“ legt ihn an. Das lässt sich direkt danach rückgängig machen.
 
 Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder einen Text im selben Format.

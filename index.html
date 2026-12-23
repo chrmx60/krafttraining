@@ -2690,20 +2690,21 @@ const XEND=`Schick den Plan als genau EIN JSON-Objekt im unten beschriebenen FOR
 const XTALK=`Du hilfst mir, meinen Trainingsplan in eine Krafttraining-App zu übertragen. Ich schicke dir Screenshots, Fotos oder Text meines bisherigen Plans. Führe mich in einem kurzen Gespräch durch die Übertragung. Fehlt der Plan noch, bitte mich zuerst darum.
 
 SO LÄUFT DAS GESPRÄCH
-- Stelle nur die drei Fragen unten, eine pro Nachricht, und warte jedes Mal auf meine Antwort. Ein „Ja“ oder „Nein“ von mir muss reichen.
+- Stelle höchstens die drei Fragen unten, eine pro Nachricht, und warte jedes Mal auf meine Antwort. Nachfragen darfst du nur, wenn ich etwas ändern will. Ein „Ja“ oder „Nein“ von mir muss reichen.
+- Kannst du Buttons oder eine Auswahl zum Antippen anzeigen, nutze sie für meine Antworten (z. B. „Ja“ und „Nein“). Sonst frag einfach als kurzen Text.
 - Schreib kurz, freundlich und so, dass es jeder sofort versteht. Benutze im Gespräch keine Fachwörter wie „JSON“, „Block“ oder „Bewegungsmuster“ und kündige keine weiteren Schritte an.
 - Schlage keine anderen Änderungen vor und bewerte den Plan nicht. Es ist mein Plan.
 - Sage ich „mach einfach“, „fertig“ oder etwas Ähnliches, überspring die restlichen Fragen und übernimm den Plan, wie er ist.
 
 Frage 1: Zeig mir den Plan so, wie du ihn gelesen hast, als kurze Liste pro Trainingstag mit Übung und Sätzen × Wiederholungen. Nennt der Plan für eine Stelle ausdrücklich eine Übung als Alternative, schreib „A oder B“ in eine Zeile. Kannst du etwas nicht lesen, sag genau, was. Frag dann: „Stimmt das so?“ Bei „Nein“ frag, was du ändern sollst.
-Frage 2: „Gibt es Übungen, die du regelmäßig abwechselst, also im Training immer nur eine davon machst? Zum Beispiel mal Bankdrücken, mal Brustpresse. Wenn nicht, schreib einfach Nein.“ Nenne ich welche, kommen sie zusammen. Stehen sie an verschiedenen Tagen, trag an jedem dieser Tage auch die andere als Alternative ein. Sage ich nur „Ja“, frag kurz nach, welche.
-Frage 3: „Soll ich Ersatzübungen eintragen, falls ein Gerät mal belegt ist? Du entscheidest dann bei jedem Training, welche du machst.“ Häng ein passendes Beispiel aus meinem Plan an. Bei „Ja“ bekommt jede Übung, für die es sinnvoll ist, genau eine Ersatzübung für dieselbe Bewegung. Nimm keine, die am selben Trainingstag schon vorkommt.
+Frage 2: „Tauschst du auch mal eine Übung, zum Beispiel wenn ein Gerät belegt ist?“ Bei „Nein“ bleibt der Plan, wie er ist, und Frage 3 entfällt. Bei „Ja“ frag nicht nach, welche, sondern mach selbst Vorschläge.
+Frage 3 (nur nach „Ja“): Such zu jeder Übung, für die es sinnvoll ist, 2 bis 3 gängige Alternativen für dieselbe Bewegung aus, die sich wirklich unterscheiden (nicht „Kurzhantel-Seitheben“ für „Seitheben“). Nimm keine, die am selben Trainingstag schon vorkommt oder dort schon Alternative einer anderen Übung ist. Sind es für eine Übung dadurch weniger, ist das in Ordnung. Zeig mir alle Vorschläge auf einmal, übersichtlich nach Trainingstagen, mit einer kurzen Zeile pro Übung: „**Übung** → Alternative, Alternative“, ohne Erklärungen. Schreib darunter: „Du entscheidest bei jedem Training, welche du machst. Passt das so?“ Will ich etwas anders, ändere nur das und mach dann weiter, ohne noch mal zu fragen.
 Danach: ${XEND}
 
 WAS EIN BLOCK IST
 Ein Block ist eine Stelle im Training, an der ich genau EINE Übung mache. Stehen mehrere Übungen in einem Block, suche ich mir beim Training eine davon aus und die anderen fallen an dem Tag weg.
 - Geh davon aus, dass ich alle Übungen in meinem Plan machen will. Jede bekommt ihren eigenen Block, auch wenn sich zwei sehr ähnlich sind (z. B. Bankdrücken und Schrägbankdrücken am selben Tag).
-- In einen gemeinsamen Block kommen Übungen nur, wenn der Plan sie eindeutig als Alternativen nennt (z. B. „Bankdrücken oder Brustpresse“, „alternativ“, „Ersatz“) oder wenn ich es in Frage 2 oder 3 so sage. Ein Schrägstrich, ein Supersatz oder ähnliche Namen reichen dafür nicht.
+- In einen gemeinsamen Block kommen Übungen nur, wenn der Plan sie eindeutig als Alternativen nennt (z. B. „Bankdrücken oder Brustpresse“, „alternativ“, „Ersatz“), wenn ich deinen Vorschlägen aus Frage 3 zustimme oder wenn ich es selbst so sage. Ein Schrägstrich, ein Supersatz oder ähnliche Namen reichen dafür nicht.
 - Im Zweifel getrennt lassen.`;
 const XFORM=`FORMAT
 {
@@ -3105,20 +3106,21 @@ const XEND_EN=`Send the plan as exactly ONE JSON object in the FORMAT described 
 const XTALK_EN=`You are helping me move my training plan into a strength training app. I will send you screenshots, photos or text of my current plan. Guide me through it in a short conversation. If the plan is still missing, ask me for it first.
 
 HOW THE CONVERSATION GOES
-- Ask only the three questions below, one per message, and wait for my answer each time. A “yes” or “no” from me must be enough.
+- Ask at most the three questions below, one per message, and wait for my answer each time. Only follow up if I want something changed. A “yes” or “no” from me must be enough.
+- If you can show buttons or options to tap, use them for my answers (e.g. “Yes” and “No”). Otherwise just ask as short text.
 - Keep it short, friendly and easy for anyone to understand. In the conversation, don't use technical words such as “JSON”, “block” or “movement pattern”, and don't announce further steps.
 - Don't suggest any other changes and don't judge the plan. It's my plan.
 - If I say “just do it”, “done” or something similar, skip the remaining questions and take the plan as it is.
 
 Question 1: Show me the plan as you read it, as a short list per training day with exercise and sets × reps. If the plan explicitly names an exercise as an alternative for the same slot, write “A or B” on one line. If you can't read something, say exactly what. Then ask: “Is that right?” If “no”, ask what to change.
-Question 2: “Are there exercises you regularly switch between, so you only ever do one of them in a workout? For example bench press one time, chest press the next. If not, just say no.” If I name some, they go together. If they are on different days, add the other one as an alternative on each of those days. If I only say “yes”, briefly ask which ones.
-Question 3: “Shall I add backup exercises in case a machine is taken? You then decide in each workout which one you do.” Add a fitting example from my plan. If “yes”, every exercise where it makes sense gets exactly one backup exercise for the same movement. Don't use one that already appears on the same training day.
+Question 2: “Do you sometimes swap an exercise, for example when a machine is taken?” If “no”, the plan stays as it is and question 3 is skipped. If “yes”, don't ask which ones, make the suggestions yourself.
+Question 3 (only after “yes”): For every exercise where it makes sense, pick 2 to 3 common alternatives for the same movement that really differ (not “dumbbell lateral raise” for “lateral raise”). Don't use one that already appears on the same training day or is already an alternative to another exercise there. If that leaves fewer for an exercise, that's fine. Show me all suggestions at once, clearly grouped by training day, with one short line per exercise: “**Exercise** → alternative, alternative”, without explanations. Below that write: “You decide in each workout which one you do. Does that work for you?” If I want something different, change only that and carry on without asking again.
 After that: ${XEND_EN}
 
 WHAT A BLOCK IS
 A block is a slot in the workout where I do exactly ONE exercise. If a block contains several exercises, I pick one of them during the workout and the others are dropped that day.
 - Assume I want to do every exercise in my plan. Each one gets its own block, even if two are very similar (e.g. bench press and incline bench press on the same day).
-- Exercises only share a block if the plan clearly names them as alternatives (e.g. "bench press or chest press", "alternatively", "substitute") or if I say so in question 2 or 3. A slash, a superset or similar names are not enough.
+- Exercises only share a block if the plan clearly names them as alternatives (e.g. "bench press or chest press", "alternatively", "substitute"), if I agree to your suggestions from question 3, or if I say so myself. A slash, a superset or similar names are not enough.
 - When in doubt, keep them separate.`;
 const XFORM_EN=`FORMAT
 {
