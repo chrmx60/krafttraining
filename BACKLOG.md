@@ -3,7 +3,7 @@
 Open ideas and known rough edges, roughly by priority. Decisions are made by the maintainer.
 
 ## Next
-- Finishing a workout with only reps typed (grey weight left as is): “Save without them” stores the set without a weight, and the next workout then shows no grey weight. It should take the grey weight, as ticking does.
+- Editing a past workout: a new set with only reps is still saved without the grey weight, and grey values can come from a later workout.
 - First workout ever, nothing entered: “Finish” offers “Discard” as the main button; going back should be the main button there too.
 - A new exercise created while swapping could take the muscle group of the exercise being replaced.
 - Time block: “1 warm-up + duration” cannot be set (default detection too broad).
