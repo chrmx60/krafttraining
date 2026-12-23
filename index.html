@@ -1105,6 +1105,7 @@ h1+.empty{padding-top:0;margin-top:25px;text-align:left}h1+.empty p{margin-top:0
 .ior{color:var(--mut);font-weight:400}
 .mgx .srow .grow{flex:1 1 0;max-width:none;hyphens:auto}.mgx .srow .gv{flex:0 0 auto;max-width:60%}@media(max-width:350px){.mgx .srow .gv{max-width:52%}}.ord .grow{hyphens:auto}.ih .swb,.ih .more,.ih .swb+.more{margin-top:1px}
 body:has(#sheet:not([hidden])) #toast.under{display:none}
+.ver{text-align:center;margin:18px 0 14px}
 </style>
 </head>
 <body>
@@ -1624,6 +1625,8 @@ const put=o=>{o.upd=Date.now();items[o.id]=o;persist()};
 const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
+/* shown at the bottom of Settings; raise it with every release */
+const VER='1.0.0-alpha.14';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -1997,9 +2000,12 @@ function exListHtml(q){
   return (list.map(li).join('')||(q||mf||all('ex').length?'<p class="mut">Keine Übungen gefunden.</p>':'<p class="mut">Noch keine Übungen. Sie entstehen mit deinem ersten Plan.</p>'))+(arch.length?`<h2>Archiviert</h2>`+arch.map(li).join(''):'');
 }
 /* sections per muscle group, exercises without group at the end */
-function mgSections(list,li,tag){const by=new Map();for(const e of list){const m=mgOf(e);if(!by.has(m))by.set(m,[]);by.get(m).push(e)}
+/* first (optional): this group comes first; for a leg exercise the other leg groups follow */
+const LEGS=['quads','hams','gesaess','adduktoren','waden'];
+function mgSections(list,li,tag,first){const by=new Map();for(const e of list){const m=mgOf(e);if(!by.has(m))by.set(m,[]);by.get(m).push(e)}
   const hd=t=>tag==='h2'?`<h2>${esc(t)}</h2>`:`<div class="hlb">${esc(t)}</div>`;
-  return MG.filter(([k])=>by.has(k)).map(([k,l])=>hd(l)+by.get(k).map(li).join('')).join('')+(by.has('')?hd('Ohne Muskelgruppe')+by.get('').map(li).join(''):'')}
+  const rk=k=>k===first?0:LEGS.includes(first)&&LEGS.includes(k)?1:2,G=first?MG.slice().sort((a,b)=>rk(a[0])-rk(b[0])):MG;
+  return G.filter(([k])=>by.has(k)).map(([k,l])=>hd(l)+by.get(k).map(li).join('')).join('')+(by.has('')?hd('Ohne Muskelgruppe')+by.get('').map(li).join(''):'')}
 function mgFilterRow(){const ex=all('ex').filter(e=>!e.arch);if(!ex.length)return'';const none=ex.filter(e=>!mgOf(e)).length;ui.exMg='';
   return none?`<button class="link mgnone" data-a="mgassign">${none} ohne Muskelgruppe · Zuordnen</button>`:''}
 function vExList(){
@@ -2161,17 +2167,17 @@ let toastT=0,undoFn=null;
 function toast(msg,undo,label,ms){toastEl.classList.remove('under');undoFn=undo||null;toastEl.innerHTML=`<span>${esc(msg)}</span>${undo?`<button data-a="undo">${esc(label||'Rückgängig')}</button>`:''}`;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.hidden=true;undoFn=null},ms||(undo?6000:4000))}
 function snapshotUndo(ids,msg){const prev=ids.map(id=>[id,items[id]?clone(items[id]):null]);toast(msg,()=>{const og=ui.sub==='plan'&&ui.openG!=null?items[ui.id]?.groups?.[ui.openG]:null;for(const [id,o] of prev){if(o)items[id]=o;else delete items[id]}if(og){const n=(items[ui.id]?.groups||[]).findIndex(r=>r===og||(og.id&&r.id===og.id));ui.openG=n<0?null:n}persist();render()})}
 
-function pickExercise(title,cb){sheet(`<h2>${title}</h2><div class="pkhd"><input class="in" data-f="pq" placeholder="Suchen" aria-label="Übung suchen"><button class="btn2 pknew" data-a="pnewf">+ Neue Übung</button></div><div class="list" id="pl" style="margin:10px 0">${pickList('')}</div>
-  <button class="btn2" style="width:100%" data-a="close">Abbrechen</button>`,{pick:cb,ptitle:title})}
-function pickList(q){const L=all('ex').filter(e=>!e.arch).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de')),li=e=>`<button class="li" data-a="pex" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div></div></button>`;
-  return (L.some(mgOf)?mgSections(L,li,'hlb'):L.map(li).join(''))||(q.trim()?`<button class="li pcr" data-a="pcreate" data-q="${esc(q.trim())}"><div class="grow"><div class="t">„${esc(q.trim())}“ anlegen</div><div class="s">Neue Übung mit diesem Namen</div></div></button>`:'<p class="mut">Noch keine Übungen. Lege oben eine an.</p>')}
+function pickExercise(title,cb,mg){sheet(`<h2>${title}</h2><div class="pkhd"><input class="in" data-f="pq" placeholder="Suchen" aria-label="Übung suchen"><button class="btn2 pknew" data-a="pnewf">+ Neue Übung</button></div><div class="list" id="pl" style="margin:10px 0">${pickList('',mg)}</div>
+  <button class="btn2" style="width:100%" data-a="close">Abbrechen</button>`,{pick:cb,ptitle:title,pmg:mg})}
+function pickList(q,mg){const L=all('ex').filter(e=>!e.arch).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de')),li=e=>`<button class="li" data-a="pex" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div></div></button>`;
+  return (L.some(mgOf)?mgSections(L,li,'hlb',mg):L.map(li).join(''))||(q.trim()?`<button class="li pcr" data-a="pcreate" data-q="${esc(q.trim())}"><div class="grow"><div class="t">„${esc(q.trim())}“ anlegen</div><div class="s">Neue Übung mit diesem Namen</div></div></button>`:'<p class="mut">Noch keine Übungen. Lege oben eine an.</p>')}
 const exUsed=id=>all('sess').some(s=>(s.items||[]).some(it=>(it.sets?.[id]||[]).some(x=>x.r>0)));
 function exForm(e,o){o=o||{};const nm=o.name!=null?o.name:e?.name||'';const used=e&&exUsed(e.id),allowed=!used?Object.keys(TYPES):e.type==='reps'?['reps','assist']:[e.type],fold=!!o.pick&&!e&&(ui.sub==='plan'||ui.sub==='blk');
   sheet(`<h2>${e?'Übung bearbeiten':'Neue Übung'}</h2><label class="lb" for="exn">Name</label><input class="in" id="exn" value="${esc(nm)}">${fold?`<details class="xman"><summary>${TL('Mehr','More')}</summary>`:''}<div class="grp exo">${selRow('Muskelgruppe','id="exmg"',[['','Keine'],...MG],mgOf(e))}${selRow(TL('Was du einträgst','What you log'),'id="ext" data-f="ext"',allowed.map(k=>[k,TYPES[k]]),e?.type)}<div id="exsw" ${(e?.type||'weight')==='weight'?'':'hidden'}><label class="cb"><input type="checkbox" id="exside" ${e?.side?'checked':''}> Gewicht je Seite</label></div></div>
   ${used?`<p class="small mut">${TL('Ob du hier Gewicht, Wiederholungen oder Zeit einträgst, steht fest, weil du mit dieser Übung schon trainiert hast.','You can’t switch between weight, reps and time any more because you’ve already trained with this exercise.')}</p>`:''}<label class="lb" for="exnf">Notiz</label><textarea class="in" id="exnf" data-f="exnf" rows="2" placeholder="z. B. Sitzeinstellung">${esc(e?.note||'')}</textarea>${fold?'</details>':''}
   
   ${e&&(e.aliases||[]).length?`<label class="lb">Gemerkte Namen beim Import</label><div class="alist">${e.aliases.map(a=>`<div class="al"><span class="grow">${esc(a)}</span><button class="link" data-a="alrm" data-v="${esc(a)}" aria-label="${esc(a)} vergessen">Vergessen</button></div>`).join('')}</div><p class="small mut">Diese Namen ordnet die App beim Import automatisch dieser Übung zu.</p>`:''}
-  ${e&&!o.inline?`<div class="grp exx">${e.arch?mRow('exunarch2','Wiederherstellen'):''}${mRow('exmerge','Mit anderer Übung zusammenführen')}${e.arch?'':mRow('exdel',used?'Übung archivieren':'Übung löschen','dz')}</div>`:''}<div class="list"><button class="btn big" data-a="exsave">${fold?TL('Hinzufügen','Add'):o.pick?'Anlegen und auswählen':'Speichern'}</button><button class="btn2" data-a="${o.pick?'pkback':'close'}">Abbrechen</button></div>`,{ex:e?.id,pick:o.pick,ptitle:o.ptitle});const nt=$('#exnf');if(nt&&nt.value)noteH(nt)}
+  ${e&&!o.inline?`<div class="grp exx">${e.arch?mRow('exunarch2','Wiederherstellen'):''}${mRow('exmerge','Mit anderer Übung zusammenführen')}${e.arch?'':mRow('exdel',used?'Übung archivieren':'Übung löschen','dz')}</div>`:''}<div class="list"><button class="btn big" data-a="exsave">${fold?TL('Hinzufügen','Add'):o.pick?'Anlegen und auswählen':'Speichern'}</button><button class="btn2" data-a="${o.pick?'pkback':'close'}">Abbrechen</button></div>`,{ex:e?.id,pick:o.pick,ptitle:o.ptitle,pmg:o.pmg});const nt=$('#exnf');if(nt&&nt.value)noteH(nt)}
 
 
 /* 1.0.0-alpha.2: Gewicht je Seite. Beim Umschalten einer Übung mit Einträgen werden kg auf Wunsch umgerechnet (Undo über Toast) */
@@ -2284,8 +2290,10 @@ function finishSession(){
   if(lost)L.push(lost===1?TL('Bei 1 Satz fehlen die Wiederholungen. Er wird nicht gespeichert.','1 set has no reps. It won’t be saved.'):TL(`Bei ${lost} Sätzen fehlen die Wiederholungen. Sie werden nicht gespeichert.`,lost+' sets have no reps. They won’t be saved.'));
   const bt=(a,l)=>[a,l],Bs=[];
   if(will)Bs.push(bt('finsave',np&&!kept?TL('Nur Abgehakte speichern','Save only ticked sets'):np?TL(np===1?'Ohne ihn speichern':'Ohne sie speichern',np===1?'Save without it':'Save without them'):'Speichern'));
+  /* nothing ticked and nothing entered: going back is the main button */
+  if(!will)Bs.push(bt('close','Zurück zum Training'));
   if(np)Bs.push(bt('finfill',np===1?TL('Abhaken und speichern','Tick it and save'):TL('Alle abhaken und speichern','Tick all and save')));
-  Bs.push(bt('close','Zurück zum Training'));if(!will)Bs.push(bt('findiscard','Training verwerfen'));
+  Bs.push(will?bt('close','Zurück zum Training'):bt('findiscard','Training verwerfen'));
   sheet(`<h2>Training beenden?</h2>${L.length?`<p class="mut finp">${L.join(' ')}</p>`:''}<div class="list">${Bs.map(([a,l],k)=>`<button class="${k?a==='findiscard'?'btn2 fdis':'btn2':'btn big'}" data-a="${a}">${l}</button>`).join('')}</div>`);
 }
 function saveSession(s,end,mode,pre){
@@ -2399,7 +2407,7 @@ const act={
   addopt:b=>{const {s,it}=ctx(b);pickExercise(TL('Andere Übung','Another exercise'),id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
     const pl=s.plan&&items[s.plan],g=B(pl&&it.gid&&pl.groups.find(x=>x.id===it.gid));
     if(g&&!g.ex.includes(id)){g.ex.push(id);put(g);toast(TL(exName(id)+' steht jetzt auch im Plan zur Auswahl',exName(id)+' can now also be chosen in your plan'))}
-    render()})},
+    render()},mgOf(items[it.pick||it.opts.find(id=>items[id])]))},
   additem:()=>{const s=cur();pickExercise('Übung hinzufügen',id=>{const it={k:uid('i'),gid:null,name:'Zusätzlich',opts:[id],pick:id,rest:settings().rest,warm:0,work:3,reps:'',sets:{}};makeSets(it,id);s.items.push(it);put(s);render()})},
   rmitem:b=>{const {s,i}=ctx(b);const nm=s.items[i].pick?exName(s.items[i].pick):gName(itG(s.items[i]));snapshotUndo([s.id],TL(nm+' entfernt',nm+' removed'));s.items.splice(i,1);put(s);render()},
   kind:b=>{const {s,it,sets,i,j}=ctx(b);const x=sets[j];const opts=[['a','Aufwärmsatz'],['w','Arbeitssatz']].concat(exType(it.pick)==='weight'?[['ad','Adaptiver Satz']]:[]);const lab=x.t==='a'?'Aufwärmsatz '+sets.slice(0,j+1).filter(y=>y.t==='a').length:'Satz '+sets.slice(0,j+1).filter(y=>y.t!=='a').length;sheet(`<h2>${lab}</h2><div class="grp">${opts.map(([k,l])=>`<button class="gr${(x.t||'w')===k?' on':''}" data-a="settype" data-t="${k}" aria-pressed="${(x.t||'w')===k}"><span class="grow">${l}</span><span class="ck">✓</span></button>`).join('')}</div><div class="grp"><button class="gr dz" data-a="delset"><span class="grow">Satz löschen</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{sid:s.id,i,j})},
@@ -2498,8 +2506,8 @@ const act={
     exApply(id,v,1)},
   exsconv:b=>{const c=sheetCtx||{};if(!c.exv)return;exApply(c.ex,c.exv,+b.dataset.x||1)},
   exsback:()=>{const c=sheetCtx||{},o=items[c.ex];if(!o)return closeSheet();exForm(Object.assign({},o,{name:c.exv.name,note:c.exv.note,mg:c.exv.mg,side:c.exv.side}),{inline:ui.sub!=='ex'})},
-  pnewf:()=>{const c=sheetCtx||{},q=($('[data-f=pq]')?.value||'').trim();exForm(null,{pick:c.pick,ptitle:c.ptitle,name:q});setTimeout(()=>$('#exn')?.focus(),50)},
-  pkback:()=>{const c=sheetCtx||{};if(c.pick)pickExercise(c.ptitle||'Übung wählen',c.pick);else closeSheet()},
+  pnewf:()=>{const c=sheetCtx||{},q=($('[data-f=pq]')?.value||'').trim();exForm(null,{pick:c.pick,ptitle:c.ptitle,pmg:c.pmg,name:q});setTimeout(()=>$('#exn')?.focus(),50)},
+  pkback:()=>{const c=sheetCtx||{};if(c.pick)pickExercise(c.ptitle||'Übung wählen',c.pick,c.pmg);else closeSheet()},
   exdel:()=>{const id=sheetCtx.ex,e=items[id];closeSheet();const used=exUsed(id);
     const refs=all('plan').filter(p=>p.groups.some(g=>g.ex&&g.ex.includes(id))).concat(all('blk').filter(b=>b.ex.includes(id))).map(o=>o.id);
     ask(used?TL('Übung archivieren?','Archive exercise?'):TL('Übung löschen?','Delete exercise?'),used?'Archivieren':'Löschen',()=>{
@@ -2515,6 +2523,7 @@ const act={
   settings:()=>{const st=settings(),lb=meta.backup?.[meta.cur],pre=lsGet(ROOT+'.pre.'+meta.cur);sheet(`<h2>Einstellungen</h2><div class="grp"><button class="gr" data-a="profiles"><span class="grow">Profil</span><span class="gv" translate="no">${esc(meta.profiles.find(p=>p.id===meta.cur)?.name||'')}</span><span class="chev">›</span></button><button class="gr" data-a="homecfg"><span class="grow">Startseite anpassen</span><span class="chev">›</span></button></div><div class="grp">${selRow('Standard-Pause','id="drest" data-f="drest"',restOpts([45,60,75,90,120,150,180,240,300],st.rest),st.rest)}${selRow('Pause nach Aufwärmsätzen','id="dwrest" data-f="dwrest"',restOpts([30,45,60,75,90,120],st.restWarm||60),st.restWarm||60)}${'wakeLock' in navigator?`<label class="cb"><input type="checkbox" data-f="dwake" ${st.wake===false?'':'checked'}> Bildschirm im Training anlassen</label>`:''}</div>
     <h2>Daten</h2><p class="small mut">${storageOk?`Alle Daten liegen nur lokal auf diesem Gerät${isIOS&&!standalone?' und hier im Safari-Tab getrennt von der Homescreen-App':''}.${meta.profiles.length>1?' Das Backup enthält alle Profile.':''}`:'Achtung: Dieser Browser erlaubt hier keinen dauerhaften Speicher. Daten gehen beim Schließen verloren. Sichere sie vorher.'} ${lb?`Letztes Backup: ${dstr(lb).replace(/\.$/,'')}.`:'Noch kein Backup.'}</p>
     <div class="grp"><button class="gr" data-a="export"><span class="grow">Backup als Datei sichern</span></button><button class="gr" data-a="copyexport"><span class="grow">Backup als Text kopieren</span></button><button class="gr" data-a="import"><span class="grow">Backup laden</span></button>${pre?'<button class="gr" data-a="restorepre"><span class="grow">Stand vor dem letzten Laden wiederherstellen</span></button>':''}${lsGet(ROOT+'.prex.'+meta.cur)?'<button class="gr" data-a="restorepre" data-k="prex"><span class="grow">Stand vor dem letzten Plan-Import wiederherstellen</span></button>':''}</div>
+    <p class="small mut ver" translate="no">Version ${VER}</p>
     <button class="btn2 big" data-a="close">Fertig</button>`)},
   export:async()=>{const pn=meta.profiles.length>1?'alle-Profile':(meta.profiles.find(p=>p.id===meta.cur)?.name||'Profil'),txt=backupTxt();
     const name=`krafttraining-${pn.replace(/[^\wäöüÄÖÜß-]+/g,'_')}-${new Date().toISOString().slice(0,10)}.json`;
@@ -2910,7 +2919,7 @@ Object.assign(act,{
   planprev:(b,e)=>{if(e&&e.target.closest('.play'))return;const p=items[b.dataset.id];if(!p)return;sheet(`<h2>${esc(p.name)}</h2><div class="grp">${p.groups.map(r=>{const g=B(r);return`<div class="gr"><span class="grow" translate="no"><b>${esc(gName(g))}</b>${g.ex.length?`<span class="gs">${gSub(g)}</span>`:''}</span></div>`}).join('')}</div><div class="grp"><button class="gr" data-a="editplan" data-id="${esc(p.id)}"><span class="grow">Trainingstag bearbeiten</span><span class="chev">›</span></button></div><div class="list"><button class="btn big" data-a="start" data-id="${esc(p.id)}">Training starten</button><button class="btn2" data-a="close">Fertig</button></div>`)},
   gotrain:()=>{location.hash==='#training'?go('training'):location.hash='#training'},
   nhide:()=>{lsSet(ROOT+'.nsafari',String(Date.now()));render()},
-  pcreate:b=>{const c=sheetCtx||{};exForm(null,{pick:c.pick,ptitle:c.ptitle,name:b.dataset.q});setTimeout(()=>$('#exn')?.focus(),50)},
+  pcreate:b=>{const c=sheetCtx||{};exForm(null,{pick:c.pick,ptitle:c.ptitle,pmg:c.pmg,name:b.dataset.q});setTimeout(()=>$('#exn')?.focus(),50)},
   gsort:()=>{ui.gSort=!ui.gSort;render()},gnoop:()=>{},
   vtab:b=>{if(!['exTab','pgTab'].includes(b.dataset.k))return;ui[b.dataset.k]=b.dataset.v;render();(document.getElementById('scr')||window).scrollTo?.(0,0)},
   gopen:b=>{const {gi}=planOf(b);ui.gY=SCR.scrollTop;ui.openG=gi;try{history.pushState({kt:1},'',location.href)}catch(e){}render()}
@@ -2960,7 +2969,7 @@ function onInput(e){
   if(f==='exnf'){noteH(t);return}
   if(f==='ext'){const w=$('#exsw');if(w)w.hidden=t.value!=='weight';return}
   if(f==='exq'){if(e.type!=='input')return;$('#exlist').innerHTML=exListHtml(t.value);return}
-  if(f==='pq'){if(e.type!=='input')return;$('#pl').innerHTML=pickList(t.value);return}
+  if(f==='pq'){if(e.type!=='input')return;$('#pl').innerHTML=pickList(t.value,sheetCtx?.pmg);return}
   if(f==='drest'){const st=settings();st.rest=+t.value;put(st);return}
   if(f==='dwrest'){const st=settings();const v=+t.value;if(v>0&&v<=600){st.restWarm=v;put(st)}return}
   if(f==='dwake'){const st=settings();st.wake=t.checked;put(st);if(t.checked)wakeOn();else wakeOff();return}

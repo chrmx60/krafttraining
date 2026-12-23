@@ -6,6 +6,14 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.14] – 2026-12-23
+Small improvements for testing and training. Your data is unchanged.
+### Added
+- Settings show the app version at the bottom, so you can see whether an update has arrived.
+### Changed
+- Swapping an exercise in a workout: “Another exercise” starts with the muscle group of the current exercise. For a leg exercise the other leg muscles come next, then everything else.
+- Finishing a workout with no sets to save yet: the main button now takes you back to the workout instead of ticking and saving every set.
+
 ## [1.0.0-alpha.13] – 2026-12-23
 The same things now look and work the same everywhere. Your data is unchanged.
 ### Changed
