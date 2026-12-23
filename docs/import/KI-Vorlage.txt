@@ -26,7 +26,7 @@ FORMAT
       "name": "Name des Trainingstags, z. B. Push A",
       "blocks": [
         {
-          "name": "Bewegungsmuster oder Muskelgruppe, z. B. Horizontales Drücken",
+          "name": "Muskelgruppe, z. B. Brust",
           "exercises": [{ "name": "Bankdrücken", "muscle": "brust", "alternatives": [{ "name": "Brustpresse", "type": "weight" }] }],
           "warmup": 1,
           "sets": 3,
@@ -42,7 +42,7 @@ REGELN
 - Jeder Eintrag in "plans" ist ein Trainingstag. "program" ist der ganze Trainingsplan, also die Reihe dieser Trainingstage. "program" weglassen, wenn es nur einen einzelnen Trainingstag gibt.
 - Nennt der Plan selbst mehrere Übungen zur Wahl, stehen sie als mehrere Einträge in "exercises" desselben Blocks. Sonst hat ein Block genau eine Übung.
 - "alternatives": Gib jeder Übung, die allein in ihrem Block steht, 2 bis 3 gängige Ersatzübungen für dieselbe Bewegung mit, falls ein Gerät mal belegt ist. Nur hier ergänzt du selbst etwas. Sie müssen sich wirklich unterscheiden (nicht „Kurzhantel-Seitheben“ für „Seitheben“) und dürfen am selben Trainingstag nirgends sonst vorkommen. Lieber weniger als unpassende. Gib bei jeder Ersatzübung immer "type" an, auch "weight" für Gewicht + Wiederholungen, z. B. "alternatives": [{ "name": "Latzug", "type": "weight" }, { "name": "Liegestütze", "type": "reps" }].
-- Benenne den Block nach dem Bewegungsmuster oder der Muskelgruppe.
+- Benenne den Block nach der Muskelgruppe in einfachen Worten, z. B. Brust, Rücken oder Beine.
 - "exercises": Übungsnamen auf Deutsch, so wie sie im Plan stehen, ohne Satz- oder Gewichtsangaben im Namen.
 - "warmup" = Anzahl Aufwärmsätze (0, wenn nichts angegeben), "sets" = Anzahl Arbeitssätze, "reps" = Ziel-Wiederholungen als Text, z. B. "8–12" oder "5", "rest" = Pause in Sekunden (weglassen, wenn unbekannt, dann gilt die Standardpause der App).
 - Art der Übung: Standard ist Gewicht + Wiederholungen. Für andere Arten schreibe die Übung als Objekt mit "type":

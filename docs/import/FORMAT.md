@@ -23,7 +23,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
       "name": "Push A",
       "blocks": [
         {
-          "name": "Horizontales Drücken",
+          "name": "Brust",
           "exercises": ["Bankdrücken", { "name": "Brustpresse", "sets": 4, "reps": "10–15" }],
           "warmup": 1, "sets": 3, "reps": "8–12", "rest": 120, "adaptive": false
         }
@@ -41,7 +41,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 | `program.name` | nein | Wenn vorhanden, entsteht ein neues Programm, das aktiv wird. Ohne `program` landen die Pläne im aktiven Programm. |
 | `plans[]` | `plans` oder `blocks` | Trainingstage, max. 50. `name` (Pflicht), `blocks[]` (Pflicht, max. 40) |
 | `blocks[]` (oben) | `plans` oder `blocks` | einzelne Blöcke als Vorlagen, ohne Plan, max. 200 |
-| Block `name` | ja | Bewegungsmuster, max. 80 Zeichen |
+| Block `name` | ja | Muskelgruppe in einfachen Worten, z. B. „Brust“, max. 80 Zeichen |
 | Block `exercises[]` | ja | 1–30 Übungen, als Text oder Objekt. Mehrere Übungen bedeuten Alternativen. |
 | Block `warmup` | nein | Aufwärmsätze 0–10, Standard 0 |
 | Block `sets` | nein | Arbeitssätze 0–20, Standard 3 |

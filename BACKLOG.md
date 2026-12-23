@@ -33,6 +33,9 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 - German wording polish from the copy review (e.g. “Ab zwei Trainingstagen”, “Es wird mit ersetzt”, “Hilfe” vs “Unterstützung”).
 - Beginner feedback: explain blocks better, “Workout saved” sheet blocks tab switching, jargon such as “hip hinge”.
 - Units: lbs as an option.
+- Sharing a plan loses “adaptive off” and “no target” of a single exercise that has its own sets.
+- Exercise picker: start with the muscle group of the exercise that is being replaced.
+- Some tap targets in the workout are lower than 44 px (record line, exercise note).
 - English exercise synonyms for import matching.
 - Decide: should a new exercise added during training also become an alternative in the plan block?
 

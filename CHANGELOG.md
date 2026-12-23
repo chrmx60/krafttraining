@@ -6,6 +6,26 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.11] – 2026-12-23
+A calmer, self-explanatory app after a full review. Your data is unchanged.
+### Changed
+- Plan: the tab shows your training days. Renaming, sharing, a new plan and deleting are behind “…”.
+- Training day: each entry is called by its exercise (“Leg press, or squat”) instead of a movement pattern.
+- Exercise in the plan: one page with sets, reps and rest as simple rows, and the backup exercises below.
+- Exercise page: records and history. “Edit” is at the top right.
+- Progress: recent records show the weight and reps.
+- Finish workout: one short sentence and clear buttons. Anything that would not be saved is announced.
+- Plainer words: “Max strength (estimated)” instead of 1RM, “Weight moved” instead of volume, everyday names for the groups in the standard plans.
+- The suggested weight in a workout can be taken over with one tap. It stays grey until the set is ticked off.
+- Menus are shorter, close with “Done” and show delete as a grey line. Messages disappear when you change pages.
+### Fixed
+- After swapping an exercise, the workout keeps the order in which you trained.
+- A note from last time only appears on the same set.
+- A set with only a note is no longer saved as done.
+- Time exercises keep a range you typed yourself.
+- Undo restores exactly what was removed and keeps the exercise you have open.
+- Long names no longer overlap on small iPhones; remaining German words in the English app are translated.
+
 ## [1.0.0-alpha.10] – 2026-12-23
 Bringing in an existing plan with AI is now a short conversation. Your data is unchanged.
 ### Changed
