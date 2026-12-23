@@ -1859,6 +1859,9 @@ function recLine0(ex,s){
 }
 /* a slot in the workout is called as in the plan: by its first exercise. The stored name stays as it is */
 const itT=it=>itG(it).ex.length?' translate="no"':'',itG=it=>({ex:(it.opts||[]).filter(id=>items[id]),name:it.name}),itOr=it=>{const o=gOr(itG(it));return o?` <span class="ior">${esc(o)}</span>`:''};
+/* for each set, the set from last time whose values are shown in grey */
+function greyOf(sets,last){const by={},n={},ty=x=>x.t==='a'||x.t==='ad'?x.t:'w';for(const x of last?last.sets:[])(by[ty(x)]=by[ty(x)]||[]).push(x);
+  return sets.map(x=>{const t=ty(x),l=by[t]||[];n[t]=(n[t]||0)+1;return l[n[t]-1]||l[l.length-1]})}
 function vItem(s,it,i){
   const p=it.pick;
   let h=`<section class="card" data-i="${i}"><div class="ih"><div><h3>${p?`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`:`<span${itT(it)}>${esc(gName(itG(it)))}${itOr(it)}</span>`}</h3></div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="${TL('Optionen für diese Übung','Options for this exercise')}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
@@ -1872,13 +1875,13 @@ function vItem(s,it,i){
   h+=recLine(p,s)+nb;
   const lw=last?last.sets.filter(x=>x.t!=='a'&&x.t!=='ad'):[],la=last?last.sets.filter(x=>x.t==='a'):[],lad=last?last.sets.filter(x=>x.t==='ad'):[];
   const cf=cfgOf(it,p),todo=!s.end&&last&&!breakSince(last.s.start,s)&&!sets.some(x=>x.t!=='a'&&x.d),sg=todo?suggest(Object.assign({},it,cf),type,last):'';h+=sg?`<div class="meta">${sg}</div>`:'<div class="meta0"></div>';
-  let wn=0,an=0,dn=0;
+  let wn=0,an=0,dn=0;const greys=greyOf(sets,last);
   const kgv=v=>v!=null?esc(EN?String(Math.round(v*1000)/1000):String(Math.round(v*1000)/1000).replace('.',',')):'';
   const one=type==='reps'||type==='time';
   if(sets.some(x=>x.t!=='ad'))h+=`<div class="set head ${one?'reps':''}"><span>Satz</span>${!one?`<span>${type==='assist'?'kg (− / +)':items[p]&&items[p].side?'kg je Seite':'kg'}</span>`:''}<span>${type==='carry'?'Bahnen':type==='time'?'Zeit':'Wdh.'}</span><span></span><span></span></div>`;
   sets.forEach((x,j)=>{
     const warm=x.t==='a',ad=x.t==='ad';warm?an++:wn++;if(ad)dn++;
-    const src=warm?(la[an-1]||la[la.length-1]):ad?(lad[dn-1]||lad[lad.length-1]):(lw[wn-dn-1]||lw[lw.length-1]);
+    const src=greys[j];
     const same=warm?la[an-1]:ad?lad[dn-1]:lw[wn-dn-1]; /* values may come from the last set, a note only from the same one */
     const prev=sets[j-1];const ph=src||(prev&&prev.t===x.t?{r:prev.r,kg:prev.kg,ke:prev.ke}:{});
     const lv=(v,pre='')=>src&&v!=null&&v!==''?`<span class="lv">${pre}${v}</span>`:'';
@@ -2265,6 +2268,17 @@ function fillRow(row,x){
   const to=row.querySelector('[data-f=tot][data-lt]'),same=(v,el)=>el&&Math.abs((v??0)-(num(el.placeholder)??0))<1e-6;
   if(to&&x.tot==null&&same(x.kg,ki)&&same(x.ke,ke)&&same(x.r,ri))x.tot=num(to.placeholder);
 }
+/* sets with typed reps that were never ticked: take the grey weight over, just as ticking does.
+   First what is on screen, then exercises that are not shown (swapped away, or finished from another page) */
+function takeGrey(s){
+  const open=x=>x&&x.r>0&&!x.d;
+  for(const row of app.querySelectorAll('.set[data-s]:not(.head)')){const c=ctx(row),x=c.sets&&c.sets[c.j];if(c.s===s&&open(x))fillRow(row,x)}
+  for(const it of s.items)for(const [k,a] of Object.entries(it.sets||{})){const type=exType(k);if(!['weight','carry','assist'].includes(type)||!(a||[]).some(open))continue;
+    greyOf(a,lastOf(k,s.id)).forEach((l,j)=>{const x=a[j],pv=a[j-1],g=l||(pv&&pv.t===x.t?{kg:pv.kg,ke:pv.ke}:null);if(!g||!open(x))return; /* first time ever: the set before, as shown in grey */
+      if(x.kg==null&&g.kg!=null)x.kg=g.kg;
+      if(type==='assist'&&x.sg==null)x.sg=g.sg??'-';
+      if(x.t==='ad'){if(x.ke==null&&g.ke!=null)x.ke=g.ke;if(x.tot==null&&g.tot!=null&&x.kg===g.kg&&x.ke===g.ke&&x.r===g.r)x.tot=g.tot}})}
+}
 /* sets with some input (kg, note …) but no reps yet */
 const hasNote=x=>!!(x.n&&String(x.n).trim());
 /* a weight taken over from the suggestion (sv) is not an entry until the set is done */
@@ -2285,7 +2299,7 @@ function finishSession(){
   if(np)L.push(np===1?TL('1 Satz ist nicht abgehakt.','1 set isn’t ticked off.'):TL(np+' Sätze sind nicht abgehakt.',np+' sets aren’t ticked off.'));
   if(noted)L.push(noted===1?TL('Wenn du sie weglässt, geht auch deine Notiz verloren.'.replace('sie',np===1?'ihn':'sie'),'If you leave '+(np===1?'it':'them')+' out, your note will be lost too.'):TL('Wenn du sie weglässt, gehen auch deine Notizen verloren.','If you leave them out, your notes will be lost too.'));
   const ty=typed.length,po=partOk.length;
-  if(ty)L.push(np?(ty===1?TL('1 weiterer Satz hat schon Werte von dir. Er wird gespeichert.','1 more set already has your values. It will be saved.'):TL(ty+' weitere Sätze haben schon Werte von dir. Sie werden gespeichert.',ty+' more sets already have your values. They will be saved.')):(ty===1?TL('1 Satz ist nicht abgehakt. Er wird mit deinen Werten gespeichert.','1 set isn’t ticked off. It will be saved with your values.'):TL(ty+' Sätze sind nicht abgehakt. Sie werden mit deinen Werten gespeichert.',ty+' sets aren’t ticked off. They will be saved with your values.')));
+  if(ty)L.push(np?(ty===1?TL('1 weiterer Satz hat schon Werte von dir. Er wird gespeichert.','1 more set already has your values. It will be saved.'):TL(ty+' weitere Sätze haben schon Werte von dir. Sie werden gespeichert.',ty+' more sets already have your values. They will be saved.')):(ty===1?TL('1 Satz ist nicht abgehakt. Er wird trotzdem gespeichert.','1 set isn’t ticked off. It will still be saved.'):TL(ty+' Sätze sind nicht abgehakt. Sie werden trotzdem gespeichert.',ty+' sets aren’t ticked off. They will still be saved.')));
   if(po)L.push(po===1?TL('Bei 1 Satz fehlen die Wiederholungen. Dafür wird der graue Wert gespeichert.','1 set has no reps. The grey value will be saved instead.'):TL('Bei '+po+' Sätzen fehlen die Wiederholungen. Dafür werden die grauen Werte gespeichert.',po+' sets have no reps. The grey values will be saved instead.'));
   if(lost)L.push(lost===1?TL('Bei 1 Satz fehlen die Wiederholungen. Er wird nicht gespeichert.','1 set has no reps. It won’t be saved.'):TL(`Bei ${lost} Sätzen fehlen die Wiederholungen. Sie werden nicht gespeichert.`,lost+' sets have no reps. They won’t be saved.'));
   const bt=(a,l)=>[a,l],Bs=[];
@@ -2297,7 +2311,7 @@ function finishSession(){
   sheet(`<h2>Training beenden?</h2>${L.length?`<p class="mut finp">${L.join(' ')}</p>`:''}<div class="list">${Bs.map(([a,l],k)=>`<button class="${k?a==='findiscard'?'btn2 fdis':'btn2':'btn big'}" data-a="${a}">${l}</button>`).join('')}</div>`);
 }
 function saveSession(s,end,mode,pre){
-  const before=pre||clone(s);
+  const before=pre||clone(s);if(!pre)takeGrey(s);
   if(mode==='done')for(const it of s.items)for(const k of Object.keys(it.sets||{}))it.sets[k]=(it.sets[k]||[]).filter(x=>!(x.r>0&&!x.d));
   if(!hasSets(s)){items[s.id]=before;snapshotUndo([s.id],'Training ohne Sätze verworfen');del(s.id);stopTimer();render();return}
   normalizeSess(s);s.end=Math.max(end,s.start);put(s);persistNow();stopTimer();
@@ -2425,9 +2439,9 @@ const act={
     }else{x.d=false;delete x.pr;put(s);render()}
   },
   finish:()=>finishSession(),
-  finsave:()=>{const s=active();if(!s)return;closeSheet();const before=clone(s);fillPart();for(const it of s.items)for(const a of Object.values(it.sets||{}))for(const x of a||[])if(x.r>0&&!x.d){x.d=true;x.at=x.at||Date.now()}put(s);saveSession(s,Date.now(),null,before)},
+  finsave:()=>{const s=active();if(!s)return;closeSheet();const before=clone(s);takeGrey(s);fillPart();for(const it of s.items)for(const a of Object.values(it.sets||{}))for(const x of a||[])if(x.r>0&&!x.d){x.d=true;x.at=x.at||Date.now()}put(s);saveSession(s,Date.now(),null,before)},
   findiscard:()=>{const s=active();if(!s)return;ask('Training verwerfen?','Verwerfen',()=>{snapshotUndo([s.id],'Training verworfen');del(s.id);stopTimer();render()},'Nichts davon wird gespeichert.')},
-  finfill:()=>{const s=active();if(!s)return;closeSheet();const before=clone(s);fillPart();for(const row of pendingRows()){const {sets,j}=ctx(row);const x=sets[j];fillRow(row,x);if(x.r>0){x.d=true;x.at=x.at||Date.now()}}for(const it of s.items)for(const a of Object.values(it.sets||{}))for(const x of a||[])if(x.r>0&&!x.d){x.d=true;x.at=x.at||Date.now()}put(s);saveSession(s,Date.now(),null,before)},
+  finfill:()=>{const s=active();if(!s)return;closeSheet();const before=clone(s);takeGrey(s);fillPart();for(const row of pendingRows()){const {sets,j}=ctx(row);const x=sets[j];fillRow(row,x);if(x.r>0){x.d=true;x.at=x.at||Date.now()}}for(const it of s.items)for(const a of Object.values(it.sets||{}))for(const x of a||[])if(x.r>0&&!x.d){x.d=true;x.at=x.at||Date.now()}put(s);saveSession(s,Date.now(),null,before)},
   stalefin:()=>{const c=sheetCtx,s=items[c.sid];closeSheet();if(!s||s.end)return;const n=lostSets(s);
     if(n){sheet(`<h2>Training beenden?</h2><p class="mut finp">${n===1?TL('Bei 1 Satz fehlen die Wiederholungen. Er wird nicht gespeichert.','1 set has no reps. It won’t be saved.'):TL(`Bei ${n} Sätzen fehlen die Wiederholungen. Sie werden nicht gespeichert.`,n+' sets have no reps. They won’t be saved.')}</p><div class="list"><button class="btn big" data-a="stalecont">Zum Training</button><button class="btn2" data-a="stalefin2">Trotzdem speichern</button></div>`,{sid:s.id,end:c.end});return}
     saveSession(s,c.end)},

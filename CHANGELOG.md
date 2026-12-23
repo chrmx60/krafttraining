@@ -13,6 +13,9 @@ Small improvements for testing and training. Your data is unchanged.
 ### Changed
 - Swapping an exercise in a workout: “Another exercise” starts with the muscle group of the current exercise. For a leg exercise the other leg muscles come next, then everything else.
 - Finishing a workout with no sets to save yet: the main button now takes you back to the workout instead of ticking and saving every set.
+- When you finish, the text for sets with your own values is shorter.
+### Fixed
+- If you typed only the reps and finished without ticking the set, the grey weight was lost and missing in the next workout. It is now saved, just as when you tick the set.
 
 ## [1.0.0-alpha.13] – 2026-12-23
 The same things now look and work the same everywhere. Your data is unchanged.
