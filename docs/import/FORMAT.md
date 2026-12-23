@@ -4,10 +4,10 @@ Mit diesem Format lassen sich Programme, Pläne und Blöcke in die App laden und
 
 ## So bekommen Freunde ihre Pläne in die App
 
-1. In der App: Pläne → „Pläne importieren“ → „KI-Vorlage kopieren“.
-2. Die Vorlage in eine KI (ChatGPT, Claude, Gemini …) einfügen und Screenshots oder Text des alten Plans anhängen.
-3. Die Antwort der KI komplett kopieren und in der App unter „Pläne importieren“ einfügen.
-4. „Prüfen“ zeigt eine Vorschau mit Fehlern und Hinweisen. „Übernehmen“ legt alles an. Das lässt sich direkt danach rückgängig machen.
+1. In der App: „Neuer Plan“ → „Ja, ich habe einen“ → „Auf meinem Handy“ oder „Auf Papier“ → „ChatGPT öffnen“. Die Vorlage wird dabei kopiert.
+2. Die Vorlage in die KI einfügen und Screenshots, Fotos oder Text des alten Plans anhängen.
+3. Die KI zeigt jeden Trainingstag so, wie sie ihn gelesen hat, und fragt, ob das stimmt.
+4. Ihre letzte Nachricht kopieren und in der App auf „Plan einfügen“ tippen. Nach der Vorschau zeigt die App Tag für Tag die vorgeschlagenen Ersatzübungen. Erst am Ende wird der Plan angelegt. Das lässt sich direkt danach rückgängig machen.
 
 Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder einen Text im selben Format.
 
@@ -23,7 +23,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
       "name": "Push A",
       "blocks": [
         {
-          "name": "Horizontales Drücken",
+          "name": "Brust",
           "exercises": ["Bankdrücken", { "name": "Brustpresse", "sets": 4, "reps": "10–15" }],
           "warmup": 1, "sets": 3, "reps": "8–12", "rest": 120, "adaptive": false
         }
@@ -41,7 +41,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 | `program.name` | nein | Wenn vorhanden, entsteht ein neues Programm, das aktiv wird. Ohne `program` landen die Pläne im aktiven Programm. |
 | `plans[]` | `plans` oder `blocks` | Trainingstage, max. 50. `name` (Pflicht), `blocks[]` (Pflicht, max. 40) |
 | `blocks[]` (oben) | `plans` oder `blocks` | einzelne Blöcke als Vorlagen, ohne Plan, max. 200 |
-| Block `name` | ja | Bewegungsmuster, max. 80 Zeichen |
+| Block `name` | ja | Muskelgruppe in einfachen Worten, z. B. „Brust“, max. 80 Zeichen |
 | Block `exercises[]` | ja | 1–30 Übungen, als Text oder Objekt. Mehrere Übungen bedeuten Alternativen. |
 | Block `warmup` | nein | Aufwärmsätze 0–10, Standard 0 |
 | Block `sets` | nein | Arbeitssätze 0–20, Standard 3 |
@@ -52,6 +52,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 | Übung `type` | nein | `weight` (Standard), `reps`, `assist`, `carry`, `time`. Unbekannte Arten werden zu `weight`, mit Hinweis. |
 | Übung `note` | nein | dauerhafte Übungsnotiz, max. 300 Zeichen. Überschreibt keine vorhandene Notiz. |
 | Übung `muscle` | nein | Muskelgruppe (Hauptmuskel): `brust`, `ruecken`, `schultern`, `bizeps`, `trizeps`, `unterarme`, `bauch`, `quads`, `hams`, `gesaess`, `adduktoren`, `waden`, `ganzkoerper`, `ausdauer`. Gilt nur für neu angelegte Übungen; unbekannte Werte werden mit Hinweis ignoriert. |
+| Übung `alternatives` | nein | Vorschläge für Ersatzübungen, als Text oder Objekt mit `name`, `type`, `muscle`. Es zählen höchstens drei. Sie werden erst nach der Auswahl in der App zu Übungen des Blocks. Fehlt `type`, gilt bei `time` und `reps` die Art der Übung. |
 | Übung `warmup`/`sets`/`reps`/`adaptive` | nein | eigene Sätze für diese Übung im Block |
 
 ## Verhalten beim Import
@@ -67,7 +68,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 - Vor dem Übernehmen wird der komplette Stand gesichert (Zahnrad → „Stand vor dem letzten Plan-Import wiederherstellen“, getrennt von der Sicherung beim Backup-Laden). Direkt danach gibt es außerdem „Rückgängig“.
 - Vorhandene Übungen mit anderer Art und archivierte Übungen werden in der Vorschau als Hinweis genannt.
 - Alle Namen werden als Text behandelt, HTML wird nie ausgeführt.
-- Der Text darf Codeblöcke oder Erklärungen der KI enthalten. Ausgewertet wird das erste `{` bis zur letzten `}`.
+- Der Text darf Codeblöcke oder Erklärungen der KI enthalten. Stehen mehrere Pläne im Text, zählt der letzte vollständige.
 - Ein vollständiges App-Backup wird erkannt und abgelehnt, mit Verweis auf „Backup laden“.
 
 ## Versionierung
@@ -76,7 +77,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 
 ## KI-Vorlage
 
-Der Text steht in `KI-Vorlage.txt` und ist identisch mit dem, was die App über „KI-Vorlage kopieren“ in die Zwischenablage legt.
+Der Text steht in `KI-Vorlage.txt` und ist das, was die App für einen vorhandenen Plan in die Zwischenablage legt (ohne die Liste vorhandener Übungen).
 
 ## Muskelgruppen per KI (v11)
 In der App unter Übungen → „Muskelgruppen zuordnen“ → „Liste für eine KI kopieren“. Antwortformat: `{ "format": "krafttracker-muskelgruppen", "version": 1, "exercises": [ { "name": "Bankdrücken", "group": "brust" } ] }`. Die Antwort füllt nur die Auswahlfelder vor; gespeichert wird erst mit „Übernehmen“.
