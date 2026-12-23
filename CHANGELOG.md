@@ -6,6 +6,21 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.13] – 2026-12-23
+The same things now look and work the same everywhere. Your data is unchanged.
+### Changed
+- Workout: an entry is called the same as in the plan (“Chest press or 2 others”). The extra line above the exercise is gone.
+- While a workout is running, the other tabs show one bar with the workout and the rest time instead of two. The buttons for the rest are in the workout.
+- “Change order” in a workout uses the same arrows as the training day. For past workouts, “…” opens it directly.
+- “Assign muscle groups” uses the same rows as the rest of the app.
+- Profiles are a simple list with a tick next to the active one and “+ Profile” below.
+- Edit exercise: merging and archiving are above “Save”.
+- Finish workout: the button now says “Save only ticked sets”.
+- The questions for a new plan no longer show a progress bar, and empty tabs line up.
+### Fixed
+- A message no longer jumps to the top when a window opens.
+- Switching profiles stops the rest of the other profile’s workout.
+
 ## [1.0.0-alpha.12] – 2026-12-23
 Changes after a review from a sports science point of view. Your data is unchanged.
 ### Added
