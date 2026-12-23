@@ -48,6 +48,7 @@ And if you simply want to use my version every day: that would make me very happ
 - **Several profiles** on one device, e.g. for you and your partner.
 - **Backup** of all profiles as a file you keep wherever you want.
 - **Works offline**, minimal black-and-white design, dark mode.
+- **Kilograms or pounds**, your choice.
 - **English and German** in the app, picked automatically from your phone's language.
 
 ## Privacy
