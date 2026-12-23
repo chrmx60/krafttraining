@@ -6,6 +6,17 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.10] – 2026-12-23
+Bringing in an existing plan with AI is now a short conversation. Your data is unchanged.
+### Changed
+- The AI shows the plan as it read it, then asks at most three simple questions: is it right, do you switch between any exercises, and should it add backup exercises. At the end it sends you back to the app.
+- Every exercise in your plan stays its own exercise. Exercises are only combined as alternatives if the plan clearly says so (“A or B”) or you do.
+- The AI now knows what a block is: a slot where you pick one exercise per workout. This also applies to plans created by AI.
+- The paste screen is called “Is your plan ready?” and its button “Paste plan”, matching what the AI says.
+### Fixed
+- Pasting a whole chat finds the last complete plan in it. If the plan is missing or cut off, the app says what to do.
+- English: pasting our own instructions for a new plan is recognised.
+
 ## [1.0.0-alpha.9] – 2026-12-23
 Your data is unchanged.
 ### Changed

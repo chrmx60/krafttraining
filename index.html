@@ -2569,8 +2569,16 @@ const xNorm=v=>String(v??'').replace(/\s+/g,' ').trim();
 const xKey=v=>xNorm(v).toLocaleLowerCase('de-DE');
 const xInt=(v,lo,hi)=>{if(v==null||v==='')return undefined;const n=Math.round(+String(v).replace(',','.'));return isFinite(n)?Math.min(hi,Math.max(lo,n)):NaN};
 const xReps=v=>v==null||v===''?undefined:xNorm(v).replace(/\s*[-–—]\s*/g,'–').slice(0,20);
+/* a copied chat may hold our own template, an earlier draft and the final plan: take the last complete plan, never the template */
+const xTpl=d=>/^(Name des Trainingstags|Name of the training day), /.test(d?.plans?.[0]?.name||'');
+function xLast(t){const K=/^\{\s*["“„](format|version|program|plans)["”“]/;let hit=null,open=0,i=-1;
+  while((i=t.indexOf('{',i+1))>=0&&open<300){let n=0,q=false,k=i;for(;k<t.length;k++){const c=t[k];if(q){if(c==='\\')k++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{')n++;else if(c==='}'&&!--n)break}
+    const own=K.test(t.slice(i,i+60));if(k>=t.length){open++;if(own)hit={cut:true};continue}
+    const j=t.slice(i,k+1);let d=null;try{d=JSON.parse(j)}catch(e){try{d=JSON.parse(xLoose(j.includes('"')?j:j.replace(/[“”„]/g,'"')))}catch(_){}}
+    if(d?d.format===XF&&!xTpl(d):own)hit=d?{d}:{cut:true};i=k}
+  return hit}
 /* text from an AI may carry code fences or prose around the JSON */
-function xExtract(t){t=String(t||'').replace(/^﻿/,'');const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f&&f[1].includes('{'))t=f[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw new Error('Das sieht nicht nach der Antwort der KI aus. Kopiere ihre ganze Antwort und füge sie hier ein.');if(b<a)throw new Error('Der Text ist unvollständig, am Ende fehlt die schließende }. Wurde die Antwort der KI abgeschnitten?');
+function xExtract(t){const h=xLast(String(t||''));if(h&&h.d)return h.d;t=String(t||'').replace(/^﻿/,'');const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f&&f[1].includes('{'))t=f[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw new Error('Das sieht nicht nach der Antwort der KI aus. Kopiere ihre ganze Antwort und füge sie hier ein.');if(b<a)throw new Error('Der Text ist unvollständig, am Ende fehlt die schließende }. Wurde die Antwort der KI abgeschnitten?');
   const j=t.slice(a,b+1);try{return JSON.parse(j)}catch(e){/* common AI/phone slips: curly quotes (only if there are no plain ones), trailing commas outside strings */try{return JSON.parse(xLoose(j.includes('"')?j:j.replace(/[“”„]/g,'"')))}catch(_){throw e}}}
 function xLoose(j){let o='',q=false;for(let i=0;i<j.length;i++){const c=j[i];if(q){o+=c;if(c==='\\'){o+=j[++i]??'';}else if(c==='"')q=false;continue}if(c==='"'){q=true;o+=c;continue}if(c===','){let k=i+1;while(k<j.length&&/\s/.test(j[k]))k++;if(j[k]==='}'||j[k]===']')continue}o+=c}return o}
 /* validate and normalize; returns {prog,plans,blocks,exs,errors,warnings} without touching data */
@@ -2671,15 +2679,33 @@ function xBuild({prog,plans,blocks}){
   if(plans)d.plans=plans.filter(Boolean).map(p=>({name:p.name,blocks:p.groups.map(r=>B(r)).filter(g=>g&&g.kind==='blk').map(blkO)}));
   if(blocks)d.blocks=blocks.map(blkO);
   return d}
-function xPrompt(){const L=all('ex').filter(e=>!e.arch).sort((a,b)=>a.name.localeCompare(b.name,'de')).slice(0,400);if(!L.length)return XPROMPT;
-  return XPROMPT+`
+function xPrompt(P=XPROMPT){const L=all('ex').filter(e=>!e.arch).sort((a,b)=>a.name.localeCompare(b.name,'de')).slice(0,400);if(!L.length)return P;
+  return P+`
 
 MEINE VORHANDENEN ÜBUNGEN
-Diese Übungen gibt es schon in meiner App. Entspricht eine Übung aus meinem Plan einer davon, auch bei anderer Schreibweise oder Sprache (z. B. „Bench Press“ = „Bankdrücken“), verwende exakt diesen Namen und lass "type" weg. Zusätze in Klammern wie Gerät, Hersteller oder Studio sind echte Unterschiede: Passt keine davon eindeutig, nimm den Namen aus dem Plan.
+Diese Übungen gibt es schon in meiner App. Entspricht eine Übung aus meinem Plan einer davon, auch bei anderer Schreibweise oder Sprache (z. B. „Bench Press“ = „Bankdrücken“), verwende exakt diesen Namen und lass "type" weg. Zusätze in Klammern wie Gerät, Hersteller oder Studio sind echte Unterschiede: Passt keine davon eindeutig, nimm den Namen aus dem Plan. Auch für Alternativen und Ersatzübungen nimmst du am liebsten Übungen aus dieser Liste, sofern sie zur Bewegung und zu meiner Ausstattung passen.
 `+L.map(e=>'- '+e.name).join('\n')}
-const XPROMPT=`Du hilfst mir, meinen Trainingsplan in eine Krafttraining-App zu übertragen. Ich schicke dir Screenshots oder Text meines bisherigen Plans. Wandle ihn in genau EIN JSON-Objekt im folgenden Format um und antworte NUR mit diesem JSON, ohne Erklärungen davor oder danach.
+/* how the AI hands the plan back; the button name must match the paste screen (xwiz 5) */
+const XEND=`Schick den Plan als genau EIN JSON-Objekt im unten beschriebenen FORMAT, vollständig und in einem einzigen Codeblock. Darunter schreibst du nur noch: „Dein Plan ist fertig. Der Text oben sieht technisch aus, das ist richtig so. Tippe unter dieser Nachricht auf das Kopieren-Symbol, geh zurück zur Krafttraining-App und tippe dort auf ‚Plan einfügen‘.“`;
+const XTALK=`Du hilfst mir, meinen Trainingsplan in eine Krafttraining-App zu übertragen. Ich schicke dir Screenshots, Fotos oder Text meines bisherigen Plans. Führe mich in einem kurzen Gespräch durch die Übertragung. Fehlt der Plan noch, bitte mich zuerst darum.
 
-FORMAT
+SO LÄUFT DAS GESPRÄCH
+- Stelle nur die drei Fragen unten, eine pro Nachricht, und warte jedes Mal auf meine Antwort. Ein „Ja“ oder „Nein“ von mir muss reichen.
+- Schreib kurz, freundlich und so, dass es jeder sofort versteht. Benutze im Gespräch keine Fachwörter wie „JSON“, „Block“ oder „Bewegungsmuster“ und kündige keine weiteren Schritte an.
+- Schlage keine anderen Änderungen vor und bewerte den Plan nicht. Es ist mein Plan.
+- Sage ich „mach einfach“, „fertig“ oder etwas Ähnliches, überspring die restlichen Fragen und übernimm den Plan, wie er ist.
+
+Frage 1: Zeig mir den Plan so, wie du ihn gelesen hast, als kurze Liste pro Trainingstag mit Übung und Sätzen × Wiederholungen. Nennt der Plan für eine Stelle ausdrücklich eine Übung als Alternative, schreib „A oder B“ in eine Zeile. Kannst du etwas nicht lesen, sag genau, was. Frag dann: „Stimmt das so?“ Bei „Nein“ frag, was du ändern sollst.
+Frage 2: „Gibt es Übungen, die du regelmäßig abwechselst, also im Training immer nur eine davon machst? Zum Beispiel mal Bankdrücken, mal Brustpresse. Wenn nicht, schreib einfach Nein.“ Nenne ich welche, kommen sie zusammen. Stehen sie an verschiedenen Tagen, trag an jedem dieser Tage auch die andere als Alternative ein. Sage ich nur „Ja“, frag kurz nach, welche.
+Frage 3: „Soll ich Ersatzübungen eintragen, falls ein Gerät mal belegt ist? Du entscheidest dann bei jedem Training, welche du machst.“ Häng ein passendes Beispiel aus meinem Plan an. Bei „Ja“ bekommt jede Übung, für die es sinnvoll ist, genau eine Ersatzübung für dieselbe Bewegung. Nimm keine, die am selben Trainingstag schon vorkommt.
+Danach: ${XEND}
+
+WAS EIN BLOCK IST
+Ein Block ist eine Stelle im Training, an der ich genau EINE Übung mache. Stehen mehrere Übungen in einem Block, suche ich mir beim Training eine davon aus und die anderen fallen an dem Tag weg.
+- Geh davon aus, dass ich alle Übungen in meinem Plan machen will. Jede bekommt ihren eigenen Block, auch wenn sich zwei sehr ähnlich sind (z. B. Bankdrücken und Schrägbankdrücken am selben Tag).
+- In einen gemeinsamen Block kommen Übungen nur, wenn der Plan sie eindeutig als Alternativen nennt (z. B. „Bankdrücken oder Brustpresse“, „alternativ“, „Ersatz“) oder wenn ich es in Frage 2 oder 3 so sage. Ein Schrägstrich, ein Supersatz oder ähnliche Namen reichen dafür nicht.
+- Im Zweifel getrennt lassen.`;
+const XFORM=`FORMAT
 {
   "format": "${XF}",
   "version": ${XV},
@@ -2703,7 +2729,7 @@ FORMAT
 
 REGELN
 - Jeder Eintrag in "plans" ist ein Trainingstag. "program" ist der ganze Trainingsplan, also die Reihe dieser Trainingstage. "program" weglassen, wenn es nur einen einzelnen Trainingstag gibt.
-- Ein Block ist ein Bewegungsmuster. Stehen im Plan Alternativen für dieselbe Stelle (z. B. „Bankdrücken oder Brustpresse“), kommen sie als mehrere Einträge in denselben Block. Sonst hat ein Block genau eine Übung.
+- Alternativen stehen als mehrere Einträge in "exercises" desselben Blocks. Benenne den Block nach dem Bewegungsmuster oder der Muskelgruppe.
 - "exercises": Übungsnamen auf Deutsch, so wie sie im Plan stehen, ohne Satz- oder Gewichtsangaben im Namen.
 - "warmup" = Anzahl Aufwärmsätze (0, wenn nichts angegeben), "sets" = Anzahl Arbeitssätze, "reps" = Ziel-Wiederholungen als Text, z. B. "8–12" oder "5", "rest" = Pause in Sekunden (weglassen, wenn unbekannt, dann gilt die Standardpause der App).
 - Art der Übung: Standard ist Gewicht + Wiederholungen. Für andere Arten schreibe die Übung als Objekt mit "type":
@@ -2716,6 +2742,7 @@ REGELN
 - Spannen bei Sätzen (z. B. „3–4 Sätze“): nimm die höhere Zahl für "sets" und schreib die Spanne in "note".
 - Ist eine Übung nur allgemein beschrieben (z. B. „Wadenübung“), lass den Namen so und schreib "note": "Übung frei wählen".
 - Nichts erfinden. Was nicht erkennbar ist, weglassen. Gültiges JSON: doppelte Anführungszeichen, keine Kommentare, keine Kommas nach dem letzten Eintrag.`;
+const XPROMPT=XTALK+'\n\n'+XFORM;
 
 
 /* merge exercise A into B: history, plans and blocks move to B, A's name becomes an alias of B. Only on explicit user request. */
@@ -2987,11 +3014,15 @@ const XQ={goal:[['muskel','Muskelaufbau'],['kraft','Kraft'],['fit','Fit und gesu
 const XQL={goal:'Ziel',days:'Trainingstage pro Woche',place:'Ausstattung',lvl:'Erfahrung',split:'Aufteilung'};
 function xq(){let q=null;try{q=JSON.parse(lsGet(ROOT+'.xq.'+meta.cur)||'null')}catch(e){}q=q&&typeof q==='object'&&!Array.isArray(q)?q:{};const d={mode:'copy',src:'shot',goal:'muskel',days:'3',place:'gym',lvl:'neu',split:'ki'};for(const k in d)if(typeof q[k]!=='string'||(XQ[k]&&!XQ[k].some(o=>o[0]===q[k]))||(k==='mode'&&!['copy','new'].includes(q[k])))q[k]=d[k];return q}
 const xqSave=q=>lsSet(ROOT+'.xq.'+meta.cur,JSON.stringify(q));
-function xPromptFor(q){if(EN)return xPromptEN(q);let p=xPrompt();if(q.mode!=='new')return p;
+function xPromptFor(q){if(EN)return xPromptEN(q);if(q.mode!=='new')return xPrompt();
   const L=k=>{const o=XQ[k].find(o=>o[0]===q[k])||[];return o[2]||o[1]||''};
-  p=p.replace('Du hilfst mir, meinen Trainingsplan in eine Krafttraining-App zu übertragen. Ich schicke dir Screenshots oder Text meines bisherigen Plans. Wandle ihn in genau EIN JSON-Objekt',
-    `Erstelle mir einen Trainingsplan für eine Krafttraining-App. Meine Angaben: Ziel: ${L('goal')}. Trainingstage pro Woche: ${L('days')}. Ort: ${L('place')}${q.place==='ohne'?' (nur Körpergewicht)':''}. Erfahrung: ${L('lvl')}. Aufteilung: ${L('split')}. Lege einen Trainingsplan mit einem Eintrag in "plans" pro Trainingstag an, mit sinnvoller Übungsauswahl, Sätzen, Wiederholungen und Pausen. Gib pro Block, wo es passt, 1 bis 2 Alternativen an (z. B. wenn ein Gerät belegt ist). Gib das Ergebnis als genau EIN JSON-Objekt`).replace('im folgenden Format um und antworte','im folgenden Format und antworte');
-  return p.replace('- Nichts erfinden. Was nicht erkennbar ist, weglassen.','- Verwende gängige, eindeutige Übungsnamen.\n- Richte dich nach den Empfehlungen des American College of Sports Medicine (ACSM, 2026): jede große Muskelgruppe mindestens 2× pro Woche, für Muskelaufbau etwa 10 Arbeitssätze pro Muskelgruppe und Woche, für Kraft schwerere Lasten (etwa 80 % des Maximums) mit 2–3 Arbeitssätzen pro Übung. Einsteiger: wenige, einfache Übungen, eher Geräte.\n- Passt die gewünschte Aufteilung nicht gut zu den Trainingstagen, nimm die nächstpassende Variante und achte trotzdem darauf, dass jede Muskelgruppe möglichst 2× pro Woche drankommt.\n-')}
+  return xPrompt(`Erstelle mir einen Trainingsplan für eine Krafttraining-App. Meine Angaben: Ziel: ${L('goal')}. Trainingstage pro Woche: ${L('days')}. Ort: ${L('place')}${q.place==='ohne'?' (nur Körpergewicht)':''}. Erfahrung: ${L('lvl')}. Aufteilung: ${L('split')}. Lege einen Trainingsplan mit einem Eintrag in "plans" pro Trainingstag an, mit sinnvoller Übungsauswahl, Sätzen, Wiederholungen und Pausen. Stell keine Rückfragen.
+
+Ein Block ist eine Stelle im Training, an der ich genau EINE Übung mache. Stehen mehrere Übungen in einem Block, suche ich mir beim Training eine davon aus. Übungen, die ich am selben Tag beide machen soll, gehören deshalb in getrennte Blöcke. Gib pro Block, wo es passt, 1 bis 2 Alternativen für dieselbe Bewegung an (z. B. wenn ein Gerät belegt ist).
+
+${XEND}
+
+`+XFORM.replace('- Nichts erfinden. Was nicht erkennbar ist, weglassen.','- Verwende gängige, eindeutige Übungsnamen.\n- Richte dich nach den Empfehlungen des American College of Sports Medicine (ACSM, 2026): jede große Muskelgruppe mindestens 2× pro Woche, für Muskelaufbau etwa 10 Arbeitssätze pro Muskelgruppe und Woche, für Kraft schwerere Lasten (etwa 80 % des Maximums) mit 2–3 Arbeitssätzen pro Übung. Einsteiger: wenige, einfache Übungen, eher Geräte.\n- Passt die gewünschte Aufteilung nicht gut zu den Trainingstagen, nimm die nächstpassende Variante und achte trotzdem darauf, dass jede Muskelgruppe möglichst 2× pro Woche drankommt.\n-'))}
 /* UI v32 screens: 1 question, 6 "yes", 7 "no", 2 questionnaire (qi), 3 send to AI, 8 other AI, 5 paste */
 function xwiz(st,direct,qi){if(st===4)st=3;const q=xq(),nw=q.mode==='new',shot=q.src!=='paper',bk=(n,x='')=>`data-a="xw" data-s="${n}"${x}`,root=isFresh()&&ui.tab==='training'&&!ui.sub?'data-a="close"':bk(1);
   if(st===1)flow(TL('Hast du schon einen Trainingsplan?','Do you already have a training plan?'),`<p class="mut">${qSub()}</p>${firstQ()}`);
@@ -3001,13 +3032,13 @@ function xwiz(st,direct,qi){if(st===4)st=3;const q=xq(),nw=q.mode==='new',shot=q
   else if(st===2){const K=Object.keys(XQ),k=K[qi=Math.min(Math.max(qi||0,0),K.length-1)];
     flow(XQT()[k],`<div class="grp fq" role="radiogroup" aria-label="${XQL[k]}">${XQ[k].map(([v,l])=>`<button class="gr${q[k]===v?' on':''}" data-a="xqset" data-k="${k}" data-v="${v}" data-q="${qi}" role="radio" aria-checked="${q[k]===v}"><span class="grow"><b>${k==='days'?TL(l+' Tage',l+' days'):l}</b></span><span class="xck" aria-hidden="true">${q[k]===v?'✓':''}</span></button>`).join('')}</div>`,{back:qi?bk(2,` data-q="${qi-1}"`):bk(7),p:(qi+1)/K.length},{xw:2})}
   else if(st===3)flow(nw?TL('Plan mit KI erstellen','Create a plan with AI'):TL('Zeig ChatGPT deinen Plan','Show ChatGPT your plan'),`<p class="mut">${nw?TL('ChatGPT ist eine KI und stellt deinen Plan zusammen.','ChatGPT is an AI and puts your plan together.'):TL('ChatGPT ist eine KI, die Bilder lesen kann.','ChatGPT is an AI that can read images.')} ${TL('Beim ersten Mal meldest du dich dort kostenlos an.','The first time, you sign up there for free.')}</p>
-    <ol class="fsteps">${[[TL('Anweisung einfügen','Paste the instructions'),TL('Sie wird beim Öffnen kopiert. Halte dort das Textfeld gedrückt und wähle „Einfügen“. Der lange Text ist richtig so.','They’re copied when you open ChatGPT. Press and hold the text field there and choose “Paste”. The long text is meant to look like that.')],nw?[TL('Absenden','Send'),'']:[shot?TL('Screenshots anhängen und senden','Attach the screenshots and send'):TL('Fotos anhängen und senden','Attach the photos and send'),TL('Tippe dafür auf das Plus am Textfeld.','Tap the plus at the text field.')],[TL('Antwort kopieren','Copy the answer'),XIN?TL('Wenn sie fertig ist, tippe darunter auf <svg class="cpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Kopieren"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/></svg> und schließe ChatGPT oben links mit ✕.','When it’s done, tap <svg class="cpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Kopieren"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/></svg> below it and close ChatGPT with ✕ at the top left.'):TL('Wenn sie fertig ist, tippe darunter auf <svg class="cpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Kopieren"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/></svg> und komm hierher zurück.','When it’s done, tap <svg class="cpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Kopieren"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/></svg> below it and come back here.')]].map(([t,d])=>`<li><span>${t}${d?`<small>${d}</small>`:''}</span></li>`).join('')}</ol>`,
+    <ol class="fsteps">${[[TL('Anweisung einfügen','Paste the instructions'),TL('Sie wird beim Öffnen kopiert. Halte dort das Textfeld gedrückt und wähle „Einfügen“. Der lange Text ist richtig so.','They’re copied when you open ChatGPT. Press and hold the text field there and choose “Paste”. The long text is meant to look like that.')],nw?[TL('Absenden','Send'),'']:[shot?TL('Screenshots anhängen und senden','Attach the screenshots and send'):TL('Fotos anhängen und senden','Attach the photos and send'),TL('Tippe dafür auf das Plus am Textfeld.','Tap the plus at the text field.')],[nw?TL('Fertigen Plan kopieren','Copy the finished plan'):TL('Fragen beantworten, Plan kopieren','Answer, then copy your plan'),(nw?'':TL('Meist reicht „Ja“ oder „Nein“. ','Usually “yes” or “no” is enough. '))+(XIN?TL('Tippe unter der letzten Nachricht auf <svg class="cpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Kopieren"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/></svg> und schließe ChatGPT oben links mit ✕.','Tap <svg class="cpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Kopieren"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/></svg> below the last message and close ChatGPT with ✕ at the top left.'):TL('Tippe unter der letzten Nachricht auf <svg class="cpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Kopieren"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/></svg> und komm hierher zurück.','Tap <svg class="cpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Kopieren"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/></svg> below the last message and come back here.'))]].map(([t,d])=>`<li><span>${t}${d?`<small>${d}</small>`:''}</span></li>`).join('')}</ol>`,
     {back:nw?bk(2,` data-q="${Object.keys(XQ).length-1}"`):bk(9),foot:`<button class="btn big" data-a="xgo" data-v="chatgpt">ChatGPT öffnen</button><button class="link" ${bk(8)}>${TL('Andere Möglichkeiten','Other options')}</button>`},{xw:3});
   else if(st===8)flow(TL('Andere Möglichkeiten','Other options'),`<div class="grp fq">${XIN?flRow('data-a="xgo" data-v="chatgpt" data-app="1"',TL('ChatGPT-App','ChatGPT app'),TL('Wenn sie installiert ist','If it’s installed')):''}${flRow('data-a="xgo" data-v="claude"','Claude')}${flRow('data-a="xgo" data-v="gemini"','Gemini')}</div><div class="grp fq">${flRow(`data-a="selbst" data-s="${nw?7:6}"`,TL('Ohne KI, ich tippe ihn selbst ein','Without AI, I’ll type it in myself'))}</div>`,{back:bk(3)},{xw:8});
   else{const iosP=isIOS?TL(' Fragt dein iPhone nach, tippe auf „Einfügen“.',' If your iPhone asks, tap “Paste”.'):'',file=`<label class="btn2 big ffile">Datei wählen<input type="file" accept=".json,application/json,text/plain" data-f="ximpf" aria-label="Datei wählen"></label>`,man=ui.xman;
-    flow(direct?TL('Plan einfügen','Paste your plan'):TL('Antwort kopiert?','Answer copied?'),`<p class="mut">${direct?TL('Als kopierten Text oder als Datei.','As copied text or as a file.')+iosP:TL('Dann tippe unten auf „Antwort einfügen“.','Then tap “Paste answer” below.')+iosP}</p><div id="xerr"></div>
+    flow(direct?TL('Plan einfügen','Paste your plan'):TL('Ist dein Plan fertig?','Is your plan ready?'),`<p class="mut">${direct?TL('Als kopierten Text oder als Datei.','As copied text or as a file.')+iosP:TL('Kopiere die letzte Nachricht der KI und tippe unten auf „Plan einfügen“.','Copy the AI’s last message and tap “Paste plan” below.')+iosP}</p><div id="xerr"></div>
     <details class="xman"${man?' open':''}><summary>${TL('Klappt es nicht?','Not working?')}</summary><textarea class="in" id="ximp" rows="3" placeholder="Gedrückt halten und einfügen" aria-label="Antwort der KI oder geteilter Plan" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="btn big" data-a="xprev">Weiter</button></details>`,
-    {back:direct?bk(6):bk(3),foot:`<button class="btn big" data-a="xclip">${direct?TL('Text einfügen','Paste text'):TL('Antwort einfügen','Paste answer')}</button>${direct?file:''}`},{xw:5,direct})}
+    {back:direct?bk(6):bk(3),foot:`<button class="btn big" data-a="xclip">${direct?TL('Text einfügen','Paste text'):TL('Plan einfügen','Paste plan')}</button>${direct?file:''}`},{xw:5,direct})}
   ui.xman=false}
 const XQT=()=>({goal:TL('Was ist dein Ziel?','What’s your goal?'),days:TL('Wie oft pro Woche?','How often per week?'),place:TL('Wo trainierst du?','Where do you train?'),lvl:TL('Wie erfahren bist du?','How experienced are you?'),split:TL('Was willst du an einem Tag trainieren?','What do you want to train each day?')});
 const BX=(name,o)=>typeof o==='string'?name:{name,...o};
@@ -3070,9 +3101,26 @@ const BASIS=[
    {name:'Kniestreckung',exercises:['Beinstrecker'],warmup:0,sets:3,reps:'10–15',rest:90},
    {name:'Kniebeugung',exercises:['Beinbeuger'],warmup:0,sets:3,reps:'10–15',rest:90},
    {name:'Waden',exercises:['Wadenheben'],warmup:0,sets:3,reps:'10–15',rest:75}]}]}}];
-const XPROMPT_EN=`You are helping me move my training plan into a strength training app. I will send you screenshots or text of my current plan. Convert it into exactly ONE JSON object in the format below and reply ONLY with this JSON, with no explanations before or after.
+const XEND_EN=`Send the plan as exactly ONE JSON object in the FORMAT described below, complete and in a single code block. Below it, write only: “Your plan is ready. The text above looks technical, that’s how it should be. Tap the copy icon below this message, go back to the workout app and tap ‘Paste plan’ there.”`;
+const XTALK_EN=`You are helping me move my training plan into a strength training app. I will send you screenshots, photos or text of my current plan. Guide me through it in a short conversation. If the plan is still missing, ask me for it first.
 
-FORMAT
+HOW THE CONVERSATION GOES
+- Ask only the three questions below, one per message, and wait for my answer each time. A “yes” or “no” from me must be enough.
+- Keep it short, friendly and easy for anyone to understand. In the conversation, don't use technical words such as “JSON”, “block” or “movement pattern”, and don't announce further steps.
+- Don't suggest any other changes and don't judge the plan. It's my plan.
+- If I say “just do it”, “done” or something similar, skip the remaining questions and take the plan as it is.
+
+Question 1: Show me the plan as you read it, as a short list per training day with exercise and sets × reps. If the plan explicitly names an exercise as an alternative for the same slot, write “A or B” on one line. If you can't read something, say exactly what. Then ask: “Is that right?” If “no”, ask what to change.
+Question 2: “Are there exercises you regularly switch between, so you only ever do one of them in a workout? For example bench press one time, chest press the next. If not, just say no.” If I name some, they go together. If they are on different days, add the other one as an alternative on each of those days. If I only say “yes”, briefly ask which ones.
+Question 3: “Shall I add backup exercises in case a machine is taken? You then decide in each workout which one you do.” Add a fitting example from my plan. If “yes”, every exercise where it makes sense gets exactly one backup exercise for the same movement. Don't use one that already appears on the same training day.
+After that: ${XEND_EN}
+
+WHAT A BLOCK IS
+A block is a slot in the workout where I do exactly ONE exercise. If a block contains several exercises, I pick one of them during the workout and the others are dropped that day.
+- Assume I want to do every exercise in my plan. Each one gets its own block, even if two are very similar (e.g. bench press and incline bench press on the same day).
+- Exercises only share a block if the plan clearly names them as alternatives (e.g. "bench press or chest press", "alternatively", "substitute") or if I say so in question 2 or 3. A slash, a superset or similar names are not enough.
+- When in doubt, keep them separate.`;
+const XFORM_EN=`FORMAT
 {
   "format": "${XF}",
   "version": ${XV},
@@ -3096,7 +3144,7 @@ FORMAT
 
 RULES
 - Each entry in "plans" is one training day. "program" is the whole training plan, i.e. the series of these training days. Leave out "program" if there is only a single training day.
-- A block is a movement pattern. If the plan lists alternatives for the same slot (e.g. "bench press or chest press"), put them as several entries in the same block. Otherwise a block has exactly one exercise.
+- Alternatives are several entries in "exercises" of the same block. Name the block after the movement pattern or muscle group.
 - "exercises": exercise names as written in the plan, translated into English if needed, without sets or weights in the name.
 - "warmup" = number of warm-up sets (0 if not given), "sets" = number of work sets, "reps" = target reps as text, e.g. "8–12" or "5", "rest" = rest in seconds (leave out if unknown; the app's default rest applies).
 - Exercise type: the default is weight + reps. For other types, write the exercise as an object with "type":
@@ -3111,16 +3159,20 @@ RULES
 - Don't make anything up. Leave out what you can't recognise. Valid JSON: double quotes, no comments, no trailing commas.`;
 const XQ_EN={goal:{muskel:'build muscle',kraft:'strength',fit:'fit and healthy'},place:{gym:'at the gym',hanteln:'at home with dumbbells',ohne:'at home without equipment'},lvl:{neu:'beginner',erf:'experienced'},split:{ki:'whatever split suits my days',gk:'full body',ou:'upper/lower',ppl:'push/pull/legs',mg:'split by muscle group (e.g. chest/triceps, back/biceps, legs, shoulders)'}};
 function xPromptEN(q){const L=all('ex').filter(e=>!e.arch).sort((a,b)=>a.name.localeCompare(b.name,'en')).slice(0,400);
-  let p=XPROMPT_EN;
+  let p=XTALK_EN+'\n\n'+XFORM_EN;
   if(q&&q.mode==='new'){const g=k=>(XQ_EN[k]&&XQ_EN[k][q[k]])||q[k];
-    p=p.replace('You are helping me move my training plan into a strength training app. I will send you screenshots or text of my current plan. Convert it into exactly ONE JSON object in the format below',
-      `Create a training plan for me to use in a strength training app. My details: goal: ${g('goal')}. Training days per week: ${q.days}. Place: ${g('place')}${q.place==='ohne'?' (bodyweight only)':''}. Experience: ${g('lvl')}. Split: ${g('split')}. Create one training plan with one entry in "plans" per training day, with a sensible choice of exercises, sets, reps and rest times. Where it makes sense, give 1 to 2 alternatives per block (e.g. in case a machine is taken). Return the result as exactly ONE JSON object in the format below`)
-     .replace("- Don't make anything up. Leave out what you can't recognise.","- Use common, unambiguous exercise names.\n- Follow the recommendations of the American College of Sports Medicine (ACSM, 2026): every major muscle group at least twice a week, for muscle growth about 10 work sets per muscle group per week, for strength heavier loads (about 80% of the one-rep max) with 2–3 work sets per exercise. Beginners: few, simple exercises, preferably machines.\n- If the requested split doesn't fit the number of training days well, use the closest suitable variant and still make sure each muscle group is trained twice a week where possible.\n-")}
+    p=`Create a training plan for me to use in a strength training app. My details: goal: ${g('goal')}. Training days per week: ${q.days}. Place: ${g('place')}${q.place==='ohne'?' (bodyweight only)':''}. Experience: ${g('lvl')}. Split: ${g('split')}. Create one training plan with one entry in "plans" per training day, with a sensible choice of exercises, sets, reps and rest times. Don't ask any questions.
+
+A block is a slot in the workout where I do exactly ONE exercise. If a block contains several exercises, I pick one of them during the workout. Exercises I should both do on the same day therefore belong in separate blocks. Where it makes sense, give 1 to 2 alternatives for the same movement per block (e.g. in case a machine is taken).
+
+${XEND_EN}
+
+`+XFORM_EN.replace("- Don't make anything up. Leave out what you can't recognise.","- Use common, unambiguous exercise names.\n- Follow the recommendations of the American College of Sports Medicine (ACSM, 2026): every major muscle group at least twice a week, for muscle growth about 10 work sets per muscle group per week, for strength heavier loads (about 80% of the one-rep max) with 2–3 work sets per exercise. Beginners: few, simple exercises, preferably machines.\n- If the requested split doesn't fit the number of training days well, use the closest suitable variant and still make sure each muscle group is trained twice a week where possible.\n-")}
   if(!L.length)return p;
   return p+`
 
 MY EXISTING EXERCISES
-These exercises already exist in my app. If an exercise from my plan matches one of them, even with different spelling or in another language (e.g. "Bankdrücken" = "Bench press"), use exactly that name and leave out "type". Additions in brackets such as machine, brand or gym are real differences: if none matches clearly, use the name from the plan.
+These exercises already exist in my app. If an exercise from my plan matches one of them, even with different spelling or in another language (e.g. "Bankdrücken" = "Bench press"), use exactly that name and leave out "type". Additions in brackets such as machine, brand or gym are real differences: if none matches clearly, use the name from the plan. For alternatives and backup exercises, prefer exercises from this list too, as long as they fit the movement and my equipment.
 `+L.map(e=>'- '+e.name).join('\n')}
 const BX_EN=[
  {k:'gk',t:'Full body',d:'3 days a week, alternating A and B. Good for getting started.',x:{format:'krafttracker-plaene',version:1,program:{name:'Full body A/B'},plans:[
@@ -3204,8 +3256,12 @@ function xResume(){const t=+lsGet(XPEND())||0;if(!t)return;if(Date.now()-t>12*36
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(xResume,300)});
 /* one clear sentence per failure; details folded */
 function xCheck(t){t=String(t||'');if(!t.trim())return{msg:'Da ist noch nichts. Tippe in der KI unter ihrer Antwort auf das Kopieren-Symbol.'};
-  if(/Du hilfst mir, meinen Trainingsplan|Erstelle mir einen Trainingsplan für eine Krafttraining-App|You are helping me move my training plan|Create a training plan for me for a strength training app/.test(t)&&/FORMAT/.test(t))return{msg:TL('Das ist noch unsere Anweisung, nicht die Antwort. Kopiere die Antwort der KI und komm wieder hierher.','Those are still our instructions, not the answer. Copy the AI’s answer and come back here.')};
-  let d;try{d=xExtract(t)}catch(e){return{msg:t.indexOf('{')<0?'Das ist kein Trainingsplan. Kopiere die ganze Antwort und versuch es noch mal.':'Die Antwort ist unvollständig. Bitte die KI, sie noch mal ganz zu schicken.'}}
+  const h=xLast(t),own=/Du hilfst mir, meinen Trainingsplan|Erstelle mir einen Trainingsplan für eine Krafttraining-App|You are helping me move my training plan|Create a training plan for me to use in a strength training app/.test(t)&&/FORMAT/.test(t);
+  const ownMsg=TL('Das ist noch unsere Anweisung, nicht dein Plan. Kopiere die letzte Nachricht der KI und komm wieder hierher.','Those are still our instructions, not your plan. Copy the AI’s last message and come back here.');if(own&&!h)return{msg:ownMsg};
+  const cutMsg=TL('Der Plan ist unvollständig. Bitte die KI, ihn noch mal ganz zu schicken.','The plan is incomplete. Ask the AI to send it again in full.');if(h&&h.cut)return{msg:cutMsg};
+  if(!h&&t.indexOf('{')<0&&/Dein Plan ist fertig|Your plan is ready/.test(t))return{msg:TL('Da fehlt noch der Plan selbst. Tippe ganz unter der Nachricht auf das Kopieren-Symbol, dann wird alles kopiert.','The plan itself is missing. Tap the copy icon at the very bottom of the message, so everything gets copied.')};
+  let d;try{d=xExtract(t)}catch(e){return{msg:t.indexOf('{')<0?TL('Darin ist noch kein fertiger Plan. Warte, bis die KI „Dein Plan ist fertig“ schreibt, und kopiere dann diese Nachricht.','There’s no finished plan in this yet. Wait until the AI writes “Your plan is ready”, then copy that message.'):cutMsg}}
+  if(xTpl(d))return{msg:ownMsg};
   let r;try{r=xParse(d)}catch(e){return{msg:'Die Antwort lässt sich nicht lesen. Schreib der KI „Halte dich genau an das Format aus der Anweisung“.'}}
   if(r.errors.length===1&&/Backup/.test(r.errors[0]))return{msg:r.errors[0]};if(r.errors.length)return{msg:'Die KI hat sich nicht ganz an das Format gehalten. Schreib ihr „Halte dich genau an das Format aus der Anweisung“ und kopiere die neue Antwort.',det:r.errors};
   return r}

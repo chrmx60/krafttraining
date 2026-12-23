@@ -4,10 +4,10 @@ Mit diesem Format lassen sich Programme, Pläne und Blöcke in die App laden und
 
 ## So bekommen Freunde ihre Pläne in die App
 
-1. In der App: Pläne → „Pläne importieren“ → „KI-Vorlage kopieren“.
-2. Die Vorlage in eine KI (ChatGPT, Claude, Gemini …) einfügen und Screenshots oder Text des alten Plans anhängen.
-3. Die Antwort der KI komplett kopieren und in der App unter „Pläne importieren“ einfügen.
-4. „Prüfen“ zeigt eine Vorschau mit Fehlern und Hinweisen. „Übernehmen“ legt alles an. Das lässt sich direkt danach rückgängig machen.
+1. In der App: „Neuer Plan“ → „Ja, ich habe einen“ → „Auf meinem Handy“ oder „Auf Papier“ → „ChatGPT öffnen“. Die Vorlage wird dabei kopiert.
+2. Die Vorlage in die KI einfügen und Screenshots, Fotos oder Text des alten Plans anhängen.
+3. Die KI stellt höchstens drei kurze Fragen: Stimmt der Plan so? Welche Übungen wechselst du ab? Sollen Ersatzübungen dazu?
+4. Ihre letzte Nachricht kopieren und in der App auf „Plan einfügen“ tippen. Die Vorschau zeigt den Plan, erst „Plan übernehmen“ legt ihn an. Das lässt sich direkt danach rückgängig machen.
 
 Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder einen Text im selben Format.
 
@@ -67,7 +67,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 - Vor dem Übernehmen wird der komplette Stand gesichert (Zahnrad → „Stand vor dem letzten Plan-Import wiederherstellen“, getrennt von der Sicherung beim Backup-Laden). Direkt danach gibt es außerdem „Rückgängig“.
 - Vorhandene Übungen mit anderer Art und archivierte Übungen werden in der Vorschau als Hinweis genannt.
 - Alle Namen werden als Text behandelt, HTML wird nie ausgeführt.
-- Der Text darf Codeblöcke oder Erklärungen der KI enthalten. Ausgewertet wird das erste `{` bis zur letzten `}`.
+- Der Text darf Codeblöcke oder Erklärungen der KI enthalten. Stehen mehrere Pläne im Text, zählt der letzte vollständige.
 - Ein vollständiges App-Backup wird erkannt und abgelehnt, mit Verweis auf „Backup laden“.
 
 ## Versionierung
@@ -76,7 +76,7 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 
 ## KI-Vorlage
 
-Der Text steht in `KI-Vorlage.txt` und ist identisch mit dem, was die App über „KI-Vorlage kopieren“ in die Zwischenablage legt.
+Der Text steht in `KI-Vorlage.txt` und ist das, was die App für einen vorhandenen Plan in die Zwischenablage legt (ohne die Liste vorhandener Übungen).
 
 ## Muskelgruppen per KI (v11)
 In der App unter Übungen → „Muskelgruppen zuordnen“ → „Liste für eine KI kopieren“. Antwortformat: `{ "format": "krafttracker-muskelgruppen", "version": 1, "exercises": [ { "name": "Bankdrücken", "group": "brust" } ] }`. Die Antwort füllt nur die Auswahlfelder vor; gespeichert wird erst mit „Übernehmen“.

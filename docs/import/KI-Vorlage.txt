@@ -1,10 +1,27 @@
-Du hilfst mir, meinen Trainingsplan in eine Krafttraining-App zu übertragen. Ich schicke dir Screenshots oder Text meines bisherigen Plans. Wandle ihn in genau EIN JSON-Objekt im folgenden Format um und antworte NUR mit diesem JSON, ohne Erklärungen davor oder danach.
+Du hilfst mir, meinen Trainingsplan in eine Krafttraining-App zu übertragen. Ich schicke dir Screenshots, Fotos oder Text meines bisherigen Plans. Führe mich in einem kurzen Gespräch durch die Übertragung. Fehlt der Plan noch, bitte mich zuerst darum.
+
+SO LÄUFT DAS GESPRÄCH
+- Stelle nur die drei Fragen unten, eine pro Nachricht, und warte jedes Mal auf meine Antwort. Ein „Ja“ oder „Nein“ von mir muss reichen.
+- Schreib kurz, freundlich und so, dass es jeder sofort versteht. Benutze im Gespräch keine Fachwörter wie „JSON“, „Block“ oder „Bewegungsmuster“ und kündige keine weiteren Schritte an.
+- Schlage keine anderen Änderungen vor und bewerte den Plan nicht. Es ist mein Plan.
+- Sage ich „mach einfach“, „fertig“ oder etwas Ähnliches, überspring die restlichen Fragen und übernimm den Plan, wie er ist.
+
+Frage 1: Zeig mir den Plan so, wie du ihn gelesen hast, als kurze Liste pro Trainingstag mit Übung und Sätzen × Wiederholungen. Nennt der Plan für eine Stelle ausdrücklich eine Übung als Alternative, schreib „A oder B“ in eine Zeile. Kannst du etwas nicht lesen, sag genau, was. Frag dann: „Stimmt das so?“ Bei „Nein“ frag, was du ändern sollst.
+Frage 2: „Gibt es Übungen, die du regelmäßig abwechselst, also im Training immer nur eine davon machst? Zum Beispiel mal Bankdrücken, mal Brustpresse. Wenn nicht, schreib einfach Nein.“ Nenne ich welche, kommen sie zusammen. Stehen sie an verschiedenen Tagen, trag an jedem dieser Tage auch die andere als Alternative ein. Sage ich nur „Ja“, frag kurz nach, welche.
+Frage 3: „Soll ich Ersatzübungen eintragen, falls ein Gerät mal belegt ist? Du entscheidest dann bei jedem Training, welche du machst.“ Häng ein passendes Beispiel aus meinem Plan an. Bei „Ja“ bekommt jede Übung, für die es sinnvoll ist, genau eine Ersatzübung für dieselbe Bewegung. Nimm keine, die am selben Trainingstag schon vorkommt.
+Danach: Schick den Plan als genau EIN JSON-Objekt im unten beschriebenen FORMAT, vollständig und in einem einzigen Codeblock. Darunter schreibst du nur noch: „Dein Plan ist fertig. Der Text oben sieht technisch aus, das ist richtig so. Tippe unter dieser Nachricht auf das Kopieren-Symbol, geh zurück zur Krafttraining-App und tippe dort auf ‚Plan einfügen‘.“
+
+WAS EIN BLOCK IST
+Ein Block ist eine Stelle im Training, an der ich genau EINE Übung mache. Stehen mehrere Übungen in einem Block, suche ich mir beim Training eine davon aus und die anderen fallen an dem Tag weg.
+- Geh davon aus, dass ich alle Übungen in meinem Plan machen will. Jede bekommt ihren eigenen Block, auch wenn sich zwei sehr ähnlich sind (z. B. Bankdrücken und Schrägbankdrücken am selben Tag).
+- In einen gemeinsamen Block kommen Übungen nur, wenn der Plan sie eindeutig als Alternativen nennt (z. B. „Bankdrücken oder Brustpresse“, „alternativ“, „Ersatz“) oder wenn ich es in Frage 2 oder 3 so sage. Ein Schrägstrich, ein Supersatz oder ähnliche Namen reichen dafür nicht.
+- Im Zweifel getrennt lassen.
 
 FORMAT
 {
   "format": "krafttracker-plaene",
   "version": 1,
-  "program": { "name": "Name des Programms, z. B. Push Pull Beine" },
+  "program": { "name": "Name des Trainingsplans, z. B. Push Pull Beine" },
   "plans": [
     {
       "name": "Name des Trainingstags, z. B. Push A",
@@ -23,8 +40,8 @@ FORMAT
 }
 
 REGELN
-- Ein Plan ist ein Trainingstag. Ein Programm ist die Reihe dieser Trainingstage. "program" weglassen, wenn es nur einen einzelnen Plan gibt.
-- Ein Block ist ein Bewegungsmuster. Stehen im Plan Alternativen für dieselbe Stelle (z. B. „Bankdrücken oder Brustpresse“), kommen sie als mehrere Einträge in denselben Block. Sonst hat ein Block genau eine Übung.
+- Jeder Eintrag in "plans" ist ein Trainingstag. "program" ist der ganze Trainingsplan, also die Reihe dieser Trainingstage. "program" weglassen, wenn es nur einen einzelnen Trainingstag gibt.
+- Alternativen stehen als mehrere Einträge in "exercises" desselben Blocks. Benenne den Block nach dem Bewegungsmuster oder der Muskelgruppe.
 - "exercises": Übungsnamen auf Deutsch, so wie sie im Plan stehen, ohne Satz- oder Gewichtsangaben im Namen.
 - "warmup" = Anzahl Aufwärmsätze (0, wenn nichts angegeben), "sets" = Anzahl Arbeitssätze, "reps" = Ziel-Wiederholungen als Text, z. B. "8–12" oder "5", "rest" = Pause in Sekunden (weglassen, wenn unbekannt, dann gilt die Standardpause der App).
 - Art der Übung: Standard ist Gewicht + Wiederholungen. Für andere Arten schreibe die Übung als Objekt mit "type":
@@ -33,6 +50,7 @@ REGELN
 - Bei "time" steht die Zieldauer als Text in "reps", z. B. { "name": "Plank", "type": "time", "reps": "45 s" }.
 - Hat eine Übung im Block andere Sätze als der Rest, gib sie an der Übung an: { "name": "Brustpresse", "sets": 4, "reps": "10–15" }
 - Notizen zur Übung (z. B. Sitzeinstellung) als "note" an der Übung.
+- Muskelgruppe: Gib bei jeder Übung, deren Hauptmuskel eindeutig ist, "muscle" mit genau einem dieser Schlüssel an: brust, ruecken, schultern, bizeps, trizeps, unterarme, bauch, quads, hams, gesaess, adduktoren, waden, ganzkoerper, ausdauer (quads = Oberschenkel vorne, hams = Oberschenkel hinten, abduktoren zählen zu gesaess). Beispiel: { "name": "Bankdrücken", "muscle": "brust" }
 - Spannen bei Sätzen (z. B. „3–4 Sätze“): nimm die höhere Zahl für "sets" und schreib die Spanne in "note".
 - Ist eine Übung nur allgemein beschrieben (z. B. „Wadenübung“), lass den Namen so und schreib "note": "Übung frei wählen".
 - Nichts erfinden. Was nicht erkennbar ist, weglassen. Gültiges JSON: doppelte Anführungszeichen, keine Kommentare, keine Kommas nach dem letzten Eintrag.
