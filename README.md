@@ -60,7 +60,7 @@ And if you simply want to use my version every day: that would make me very happ
 ## Install on iPhone
 
 1. Open https://chrmx60.github.io/krafttraining/ in **Safari**.
-2. Tap the **Share** icon → **Add to Home Screen** → **Add**.
+2. Tap the menu next to the address (three lines or three dots) → **Share** → **View More** → **Add to Home Screen** → **Add**. If you can already see **Share**, tap that directly.
 3. Start the app from the new icon and use it from there. Safari and the Home Screen app store their data separately, so don't start training in the Safari tab.
 4. On first start, pick a standard plan or create your own.
 
@@ -101,7 +101,7 @@ Ich wollte kein Abo für ein Trainingstagebuch zahlen, das auch noch meine Daten
 
 Ich habe keine Zeile Code selbst geschrieben. Die App ist komplett mit KI (Claude) entstanden; meine Leistung sind die Idee, die Entscheidungen und das Testen im eigenen Training. Genau das möchte ich zeigen: Du kannst dir deine eigene App für deine Bedürfnisse bauen, ohne Programmierer zu sein und ohne Geld auszugeben.
 
-- **Loslegen:** https://chrmx60.github.io/krafttraining/ in Safari öffnen → Teilen → **Zum Home-Bildschirm**. Starte die App danach immer über das neue Icon: Safari und die Homescreen-App speichern ihre Daten getrennt. Beim ersten Start wählst du einen Standardplan oder legst deinen eigenen an.
+- **Loslegen:** https://chrmx60.github.io/krafttraining/ in Safari öffnen → Menü neben der Adresse → Teilen → Mehr anzeigen → **Zum Home-Bildschirm**. Starte die App danach immer über das neue Icon: Safari und die Homescreen-App speichern ihre Daten getrennt. Beim ersten Start wählst du einen Standardplan oder legst deinen eigenen an.
 - Die App ist auf Deutsch, wenn dein iPhone auf Deutsch eingestellt ist, sonst auf Englisch.
 - **Datenschutz:** Alles liegt nur lokal auf deinem Gerät. Mach regelmäßig ein Backup (Zahnrad → *Backup als Datei sichern*), denn ohne Cloud gibt es keine zweite Kopie.
 - **Anpassen:** Forke das Repository und passe die App so an, wie du sie haben möchtest (Anleitung oben unter *Make it your own*).

@@ -1044,6 +1044,7 @@ body:not(.intrain):not(.editing) .gr.dz .grow::before{display:none}
 @media(max-width:350px){.sh.fl .flm>h2:first-child,.first h1{font-size:28px}.fsteps{margin-top:18px}.fsteps li{min-height:52px;font-size:17px;padding:8px 0}}
 .first>p.mut:not(.fhi){margin:12px 0 0;font-size:17px;line-height:1.4}
 .fsteps li:has(small){align-items:baseline}
+.fsteps.ins li{align-items:center}.fsteps.ins span{flex:1;text-wrap:balance}
 .fsteps small{display:block;margin-top:3px;font-size:15px;line-height:1.35;color:var(--mut)}
 .fl .xman p.mut{margin:0;font-size:15px;line-height:1.4}
 .fsteps small svg.cpi{display:inline-block;width:17px;height:17px;vertical-align:-3px;color:var(--ink)}
@@ -1392,7 +1393,7 @@ if(EN)Object.assign(I18N,{
 '15 Sekunden mehr':'Add 15 seconds','15 Sekunden weniger':'Remove 15 seconds','Rekorde und Verläufe entstehen automatisch.':'Records and history build up automatically.','Backup als Datei sichern':'Save backup as a file',
 'Name, z. B. Push/Pull/Beine':'Name, e.g. Push/pull/legs',
 'Du bist im Safari-Tab.':'You’re in a Safari tab.','Mehr':'More',
-'Die Daten hier sind getrennt von der Homescreen-App, und Safari löscht sie nach 7 Tagen ohne Nutzung. Öffne die App über ihr Symbol auf dem Home-Bildschirm (Teilen → Zum Home-Bildschirm).':'The data here is separate from the home-screen app, and Safari deletes it after 7 days without use. Open the app from its icon on the home screen (Share → Add to Home Screen).',
+'Die Daten hier sind getrennt von der Homescreen-App, und Safari löscht sie nach 7 Tagen ohne Nutzung. Öffne die App über ihr Symbol auf dem Home-Bildschirm (Menü neben der Adresse → Teilen → Mehr anzeigen → Zum Home-Bildschirm).':'The data here is separate from the home-screen app, and Safari deletes it after 7 days without use. Open the app from its icon on the home screen (menu next to the address → Share → View More → Add to Home Screen).',
 'Dieser Browser speichert hier nichts dauerhaft. Mach vor dem Schließen ein Backup (Zahnrad).':'This browser doesn’t keep anything here permanently. Make a backup before closing (gear icon).',
 'Die App darf die Zwischenablage nicht lesen. Füge die Antwort unten selbst ein.':'The app isn’t allowed to read the clipboard. Paste the answer below yourself.',
 'Der Text ist unvollständig, am Ende fehlt die schließende }. Wurde die Antwort der KI abgeschnitten?':'The text is incomplete: the closing } is missing at the end. Was the AI’s answer cut off?',
@@ -1738,7 +1739,7 @@ const qSub=()=>TL('Zum Beispiel in einer anderen App, auf Papier oder als Notiz.
 const firstQ=()=>`<div class="grp fq">${flRow('data-a="xw" data-s="6"',TL('Ja, ich habe einen','Yes, I have one'))}${flRow('data-a="xw" data-s="7"',TL('Nein, ich brauche einen','No, I need one'))}</div>`;
 function vFirst(){const p=curProf(),auto=['Ich','Me'].includes(p.name);
   if(!p.on&&isIOS&&!standalone&&storageOk&&Date.now()-(+lsGet(ROOT+'.nsafari')||0)>7*864e5)return`<div class="first"><h1>${TL('Leg die App auf deinen Home-Bildschirm','Add the app to your home screen')}</h1>
-    <ol class="fsteps"><li>${TL('In Safari auf „Teilen“ tippen','Tap “Share” in Safari')}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5v10h13v-10H17"/></svg></li><li>${TL('„Zum Home-Bildschirm“ wählen','Choose “Add to Home Screen”')}</li><li>${TL('Die App dort öffnen','Open the app from there')}</li></ol>
+    <ol class="fsteps ins"><li><span>${TL('Menü neben der Adresse öffnen','Open the menu next to the address')}<small>${TL('Drei Striche oder drei Punkte. Siehst du „Teilen“ schon, tippe direkt darauf.','Three lines or three dots. If you can already see “Share”, tap that instead.')}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></li><li><span>${TL('„Teilen“ tippen','Tap “Share”')}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5v10h13v-10H17"/></svg></li><li><span>${TL('„Mehr anzeigen“, dann „Zum Home-Bildschirm“','“View More”, then “Add to Home Screen”')}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></li><li><span>${TL('„Hinzufügen“ tippen und die App dort öffnen','Tap “Add” and open the app from there')}</span></li></ol>
     <p class="mut small">${TL('So bleiben deine Trainings gespeichert.','This keeps your workouts saved.')}</p>
     <div class="ff"><button class="link" data-a="nhide">${TL('Im Browser fortfahren','Continue in the browser')}</button></div></div>`;
   if(!p.on&&auto)return`${notices(1)}<div class="first"><h1>${TL('Wie heißt du?','What’s your name?')}</h1>
@@ -1777,7 +1778,7 @@ function notices(first){
   let h='';
   if(loadLock)h+=`<div class="notice"><b>Daten konnten nicht aktualisiert werden.</b> Zum Schutz wird gerade nichts gespeichert. Sichere sie über das Zahnrad als Backup oder lade ein vorhandenes Backup und gib Bescheid.</div>`;
   if(!storageOk)h+=`<div class="notice"><b>Speichern nicht möglich.</b> Dieser Browser speichert hier nichts dauerhaft. Mach vor dem Schließen ein Backup (Zahnrad).</div>`;
-  else if(!first&&isIOS&&!standalone&&Date.now()-(+lsGet(ROOT+'.nsafari')||0)>7*864e5)h+=`<div class="notice one"><details><summary><b>Du bist im Safari-Tab.</b> <span class="mo">Mehr</span></summary>Die Daten hier sind getrennt von der Homescreen-App, und Safari löscht sie nach 7 Tagen ohne Nutzung. Öffne die App über ihr Symbol auf dem Home-Bildschirm (Teilen → Zum Home-Bildschirm).</details><button class="nx2" data-a="nhide" aria-label="Hinweis ausblenden">✕</button></div>`;
+  else if(!first&&isIOS&&!standalone&&Date.now()-(+lsGet(ROOT+'.nsafari')||0)>7*864e5)h+=`<div class="notice one"><details><summary><b>Du bist im Safari-Tab.</b> <span class="mo">Mehr</span></summary>Die Daten hier sind getrennt von der Homescreen-App, und Safari löscht sie nach 7 Tagen ohne Nutzung. Öffne die App über ihr Symbol auf dem Home-Bildschirm (Menü neben der Adresse → Teilen → Mehr anzeigen → Zum Home-Bildschirm).</details><button class="nx2" data-a="nhide" aria-label="Hinweis ausblenden">✕</button></div>`;
   return h;
 }
 function sessLi(s){const n=s.items.reduce((a,i)=>a+(i.sets[i.pick]||[]).filter(isW).length,0);const pr=sessPrs(s).length;

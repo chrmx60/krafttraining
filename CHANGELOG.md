@@ -6,6 +6,11 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.9] – 2026-12-23
+Your data is unchanged.
+### Changed
+- First start in the iPhone browser: the steps for adding the app to the home screen now match current iPhones (menu next to the address, “Share”, “View More”, “Add to Home Screen”). The hint in the Safari tab says the same.
+
 ## [1.0.0-alpha.8] – 2026-12-23
 A calmer first start and home screen. Your data is unchanged; the workout screen stays as it was.
 ### Added
