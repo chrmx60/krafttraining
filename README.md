@@ -5,15 +5,15 @@
 **Use it now:** https://chrmx60.github.io/krafttraining/ (open in Safari on iPhone, then *Add to Home Screen*)
 
 <p>
-<img src="docs/screenshots/en-0-home.png" width="200" alt="Home">
+<img src="docs/screenshots/en-0-home.png" width="200" alt="Home: next training day">
 <img src="docs/screenshots/en-1-blocks.png" width="200" alt="Pick the exercise that is free today">
 <img src="docs/screenshots/en-2-training.png" width="200" alt="Logging sets with last session's values">
-<img src="docs/screenshots/en-3-progress.png" width="200" alt="Records and history">
+<img src="docs/screenshots/en-3-progress.png" width="200" alt="Progress chart and history">
 </p>
 
 <sub>Screenshots show sample data.</sub>
 
-> Status: **1.0.0-alpha.1**. It works and I use it for my own training every week, but expect rough edges. Feedback is very welcome.
+> Status: **alpha** (current version in the [changelog](CHANGELOG.md)). It works and I use it for my own training every week, but expect rough edges. Feedback is very welcome.
 
 ## Why I built this
 
@@ -40,21 +40,21 @@ And if you simply want to use my version every day: that would make me very happ
 
 - **Blocks with alternative exercises.** Plan → training days → blocks → exercises. A block stands for a movement pattern (e.g. "horizontal push") and holds several exercises. In the gym you pick the one that is free right now; the others are hidden and you can switch back any time.
 - **Warm-up and work sets** with set types for reps, reps + weight, assisted or weighted bodyweight exercises (e.g. pull-ups), time and adaptive machine sets.
-- **Last session's values** stay visible in every field, so you always know what to beat.
+- **Last session's values** stay visible in every field, so you always know what to beat. A short hint tells you when it's time to go a little heavier.
 - **Notes** per set and per exercise.
 - **Rest timer**, screen stays on during training.
-- **History, progress charts and records** (estimated 1RM via the Epley formula, rep records, volume, muscle groups).
+- **History, progress charts and records** from single sets (heaviest weight, estimated 1RM via the Epley formula, most reps, rep records), plus work sets per muscle group per week.
 - **Import plans**: load one of three standard plans, paste a plan in a simple text format, or let an AI of your choice (e.g. ChatGPT) turn a photo or screenshot of your plan into an importable file. The app never talks to the AI itself, you copy and paste. The copied prompt includes the names of your existing exercises, so the AI can reuse them.
 - **Several profiles** on one device, e.g. for you and your partner.
 - **Backup** of all profiles as a file you keep wherever you want.
 - **Works offline**, minimal black-and-white design, dark mode.
-- **English and German**, picked automatically from your phone's language.
+- **English and German** in the app, picked automatically from your phone's language.
 
 ## Privacy
 
 - Everything is stored locally in your browser (localStorage) on your device.
 - There is no server, no account, no analytics and no tracking. GitHub Pages only delivers the app files.
-- Because nothing is in the cloud, **you are responsible for your backups**: gear icon (Settings) → *Save backup as a file*. Deleting the app or clearing Safari's website data deletes your training data.
+- Because nothing is in the cloud, **you are responsible for your backups**: Training tab → ⚙ (Settings) → *Save backup as a file*. Deleting the app or clearing Safari's website data deletes your training data.
 - Safari and the Home Screen app keep separate data. Use the Home Screen app for training.
 
 ## Install on iPhone
@@ -62,7 +62,7 @@ And if you simply want to use my version every day: that would make me very happ
 1. Open https://chrmx60.github.io/krafttraining/ in **Safari**.
 2. Tap the menu next to the address (three lines or three dots) → **Share** → **View More** → **Add to Home Screen** → **Add**. If you can already see **Share**, tap that directly.
 3. Start the app from the new icon and use it from there. Safari and the Home Screen app store their data separately, so don't start training in the Safari tab.
-4. On first start, pick a standard plan or create your own.
+4. On first start, enter your name (or restore a backup), then pick a standard plan or create your own.
 
 Updates arrive automatically; sometimes it takes one or two app starts.
 
@@ -75,7 +75,7 @@ The whole app is a single file, `index.html` (HTML, CSS and plain JavaScript, no
 1. **Fork** this repository on GitHub.
 2. In your fork: **Settings → Pages → Deploy from a branch → `main` / root**. After a minute your copy runs at `https://<your-username>.github.io/krafttraining/`.
 3. Edit `index.html` and commit. Then change the cache name in `sw.js` (`const C='kraft-…'`, any new value) so installed apps update. (`tools/build_pwa.py` is my own build helper: it expects a source `index.html` without the PWA tags next to the script and writes to `tools/pwa/`. You don't need it for small changes.)
-4. The plan exchange format and an AI prompt template are documented in [`docs/import`](docs/import) (German).
+4. The plan exchange format and an AI prompt template are documented in [`docs/import`](docs/import).
 
 Your data from my version does not move automatically to your fork (different web address). Use *Save backup as a file* in my version and *Load backup* in yours to move it.
 
@@ -91,18 +91,3 @@ In short: you may use, study, change and share the app, also in your own version
 
 By submitting a pull request you agree that your contribution is licensed under the AGPL-3.0 and that I may also offer it under a separate licence as part of this project.
 
----
-
-## Deutsch
-
-**Kostenloser, privater Krafttraining-Tracker fürs Handy. Kein Konto, keine Cloud, keine Werbung. Deine Daten bleiben auf deinem Gerät.**
-
-Ich wollte kein Abo für ein Trainingstagebuch zahlen, das auch noch meine Daten abgreift. Und weil ich zu Stoßzeiten trainiere, musste ich in anderen Apps fast bei jedem Training meinen Plan umbauen, da ständig ein Gerät besetzt war. Hier besteht jeder Trainingstag aus **Blöcken mit mehreren Übungen**: Ist ein Gerät besetzt, tippst du einfach eine andere Übung im Block an.
-
-Ich habe keine Zeile Code selbst geschrieben. Die App ist komplett mit KI (Claude) entstanden; meine Leistung sind die Idee, die Entscheidungen und das Testen im eigenen Training. Genau das möchte ich zeigen: Du kannst dir deine eigene App für deine Bedürfnisse bauen, ohne Programmierer zu sein und ohne Geld auszugeben.
-
-- **Loslegen:** https://chrmx60.github.io/krafttraining/ in Safari öffnen → Menü neben der Adresse → Teilen → Mehr anzeigen → **Zum Home-Bildschirm**. Starte die App danach immer über das neue Icon: Safari und die Homescreen-App speichern ihre Daten getrennt. Beim ersten Start wählst du einen Standardplan oder legst deinen eigenen an.
-- Die App ist auf Deutsch, wenn dein iPhone auf Deutsch eingestellt ist, sonst auf Englisch.
-- **Datenschutz:** Alles liegt nur lokal auf deinem Gerät. Mach regelmäßig ein Backup (Zahnrad → *Backup als Datei sichern*), denn ohne Cloud gibt es keine zweite Kopie.
-- **Anpassen:** Forke das Repository und passe die App so an, wie du sie haben möchtest (Anleitung oben unter *Make it your own*).
-- **Lizenz:** Open Source unter der AGPL-3.0. Veränderte Versionen, die du veröffentlichst, müssen ebenfalls offen sein. **Für kommerzielle Nutzung bitte vorher Kontakt aufnehmen, über ein [GitHub-Issue „Commercial use“](https://github.com/chrmx60/krafttraining/issues/new?title=Commercial%20use%3A%20)**. Für geschlossene Produkte ist eine eigene Lizenz möglich.

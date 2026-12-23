@@ -1,30 +1,32 @@
-# Austauschformat „krafttracker-plaene“, Version 1
+# Exchange format "krafttracker-plaene", version 1
 
-Mit diesem Format lassen sich Programme, Pläne und Blöcke in die App laden und teilen. Trainingsdaten, Rekorde und Notizen zu Sätzen sind nie enthalten.
+This format lets you load training plans, training days and blocks into the app and share them. It never contains workouts, records or set notes.
 
-## So bekommen Freunde ihre Pläne in die App
+The format keys and the muscle group keys are German (e.g. `krafttracker-plaene`, `brust`). They are fixed identifiers, so keep them as they are, even in an English plan.
 
-1. In der App: „Neuer Plan“ → „Ja, ich habe einen“ → „Auf meinem Handy“ oder „Auf Papier“ → „ChatGPT öffnen“. Die Vorlage wird dabei kopiert.
-2. Die Vorlage in die KI einfügen und Screenshots, Fotos oder Text des alten Plans anhängen.
-3. Die KI zeigt jeden Trainingstag so, wie sie ihn gelesen hat, und fragt, ob das stimmt.
-4. Ihre letzte Nachricht kopieren und in der App auf „Plan einfügen“ tippen. Nach der Vorschau zeigt die App Tag für Tag die vorgeschlagenen Ersatzübungen. Erst am Ende wird der Plan angelegt. Das lässt sich direkt danach rückgängig machen.
+## How friends get their plan into the app
 
-Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder einen Text im selben Format.
+1. In the app: **New plan** → **Yes, I have one** → choose where your plan is → **Open ChatGPT**. The AI template is copied at the same time.
+2. Paste the template into the AI and attach screenshots, photos or the text of your old plan.
+3. The AI shows each training day as it read it and asks whether it is right.
+4. Copy its last message and tap **Paste plan** in the app. After the preview, the app shows the suggested backup exercises day by day. The plan is only created at the end, and you can undo it right afterwards.
 
-## Aufbau
+Sharing works the other way round: **Share plan** creates a file or a text in the same format. Others paste it via **New plan** → **Yes, I have one** → **Shared from this app**.
+
+## Structure
 
 ```json
 {
   "format": "krafttracker-plaene",
   "version": 1,
-  "program": { "name": "Push Pull Beine" },
+  "program": { "name": "Push Pull Legs" },
   "plans": [
     {
       "name": "Push A",
       "blocks": [
         {
-          "name": "Brust",
-          "exercises": ["Bankdrücken", { "name": "Brustpresse", "sets": 4, "reps": "10–15" }],
+          "name": "Chest",
+          "exercises": ["Bench press", { "name": "Chest press", "sets": 4, "reps": "10–15" }],
           "warmup": 1, "sets": 3, "reps": "8–12", "rest": 120, "adaptive": false
         }
       ]
@@ -34,50 +36,53 @@ Teilen geht umgekehrt: Pläne → „Pläne teilen“ erzeugt eine Datei oder ei
 }
 ```
 
-| Feld | Pflicht | Bedeutung |
+In the format, `program` is the whole training plan and each entry in `plans` is one training day (older names from before the app's wording changed).
+
+| Field | Required | Meaning |
 |---|---|---|
-| `format` | ja | immer `"krafttracker-plaene"` |
-| `version` | ja | immer `1` |
-| `program.name` | nein | Wenn vorhanden, entsteht ein neues Programm, das aktiv wird. Ohne `program` landen die Pläne im aktiven Programm. |
-| `plans[]` | `plans` oder `blocks` | Trainingstage, max. 50. `name` (Pflicht), `blocks[]` (Pflicht, max. 40) |
-| `blocks[]` (oben) | `plans` oder `blocks` | einzelne Blöcke als Vorlagen, ohne Plan, max. 200 |
-| Block `name` | ja | Muskelgruppe in einfachen Worten, z. B. „Brust“, max. 80 Zeichen |
-| Block `exercises[]` | ja | 1–30 Übungen, als Text oder Objekt. Mehrere Übungen bedeuten Alternativen. |
-| Block `warmup` | nein | Aufwärmsätze 0–10, Standard 0 |
-| Block `sets` | nein | Arbeitssätze 0–20, Standard 3 |
-| Block `reps` | nein | Ziel-Wdh. als Text, z. B. `"8–12"` (Bindestrich wird zu Halbgeviertstrich) |
-| Block `rest` | nein | Pause in Sekunden 0–900, Standard aus den Einstellungen |
-| Block `adaptive` | nein | letzter Arbeitssatz adaptiv (eGym) |
-| Übung `name` | ja | max. 80 Zeichen. Gleiche Namen (ohne Groß-/Kleinschreibung) werden mit vorhandenen Übungen zusammengeführt. |
-| Übung `type` | nein | `weight` (Standard), `reps`, `assist`, `carry`, `time`. Unbekannte Arten werden zu `weight`, mit Hinweis. |
-| Übung `note` | nein | dauerhafte Übungsnotiz, max. 300 Zeichen. Überschreibt keine vorhandene Notiz. |
-| Übung `muscle` | nein | Muskelgruppe (Hauptmuskel): `brust`, `ruecken`, `schultern`, `bizeps`, `trizeps`, `unterarme`, `bauch`, `quads`, `hams`, `gesaess`, `adduktoren`, `waden`, `ganzkoerper`, `ausdauer`. Gilt nur für neu angelegte Übungen; unbekannte Werte werden mit Hinweis ignoriert. |
-| Übung `alternatives` | nein | Vorschläge für Ersatzübungen, als Text oder Objekt mit `name`, `type`, `muscle`. Es zählen höchstens drei. Sie werden erst nach der Auswahl in der App zu Übungen des Blocks. Fehlt `type`, gilt bei `time` und `reps` die Art der Übung. |
-| Übung `warmup`/`sets`/`reps`/`adaptive` | nein | eigene Sätze für diese Übung im Block |
+| `format` | yes | always `"krafttracker-plaene"` |
+| `version` | yes | always `1` |
+| `program.name` | no | If present, a new training plan is created and becomes active. Without `program`, the training days go into the active plan. |
+| `plans[]` | `plans` or `blocks` | Training days, max. 50. `name` (required), `blocks[]` (required, max. 40) |
+| `blocks[]` (top level) | `plans` or `blocks` | Single blocks as templates, without a training day, max. 200 |
+| Block `name` | yes | Muscle group in simple words, e.g. "Chest", max. 80 characters |
+| Block `exercises[]` | yes | 1–30 exercises, as text or object. Several exercises mean alternatives. |
+| Block `warmup` | no | Warm-up sets 0–10, default 0 |
+| Block `sets` | no | Work sets 0–20, default 3 |
+| Block `reps` | no | Target reps as text, e.g. `"8–12"` (a hyphen becomes an en dash) |
+| Block `rest` | no | Rest in seconds 0–900, default from Settings |
+| Block `adaptive` | no | Last work set is adaptive (machines that adjust the weight during the set) |
+| Exercise `name` | yes | Max. 80 characters. Identical names (ignoring case) are merged with existing exercises. |
+| Exercise `type` | no | `weight` (default), `reps`, `assist`, `carry`, `time`. Unknown types become `weight`, with a notice. |
+| Exercise `note` | no | Permanent exercise note, max. 300 characters. Never overwrites an existing note. |
+| Exercise `muscle` | no | Main muscle group: `brust` (chest), `ruecken` (back), `schultern` (shoulders), `bizeps` (biceps), `trizeps` (triceps), `unterarme` (forearms), `bauch` (abs/core), `quads` (front of thigh), `hams` (back of thigh), `gesaess` (glutes), `adduktoren` (adductors), `waden` (calves), `ganzkoerper` (full body), `ausdauer` (cardio/stretching). Only applies to newly created exercises; unknown values are ignored with a notice. |
+| Exercise `alternatives` | no | Suggested backup exercises, as text or object with `name`, `type`, `muscle`. At most three count. They only become exercises of the block after you select them in the app. If `type` is missing, `time` and `reps` exercises pass their type on. |
+| Exercise `warmup`/`sets`/`reps`/`adaptive` | no | Own sets for this exercise in the block |
 
-## Verhalten beim Import
+## What happens on import
 
-- Es wird nie etwas überschrieben oder gelöscht. Alles kommt neu dazu.
-- Vorhandene Übungen werden über den Namen wiederverwendet. Eine archivierte Übung wird dabei wiederhergestellt. Die Art einer vorhandenen Übung bleibt unverändert.
-- Unbekannte Namen landen im Schritt „Übungen zuordnen“. Die App schlägt passende vorhandene Übungen vor. Dafür vergleicht sie Namen tolerant: Groß- und Kleinschreibung, Umlaute, Satzzeichen, Plural sowie Synonyme Deutsch/Englisch (z. B. „Bench Press“ = „Bankdrücken“). Vorausgewählt ist nur ein eindeutiger Treffer derselben Art. Zusätze in Klammern (Gerät, Hersteller, Studio) gelten als echte Unterscheidung: „Dipmaschine“ wird nie automatisch „Dipmaschine (Gym80)“ zugeordnet. Bestehende Übungen werden nie von selbst zusammengelegt.
-- Jede Zuordnung wird als Alias an der Übung gespeichert, damit derselbe Name beim nächsten Import automatisch erkannt wird.
-- „KI-Vorlage kopieren“ hängt die Namen deiner vorhandenen Übungen an, damit die KI sie direkt verwendet.
-- Doppelte Übungen, die schon existieren, lassen sich auf der Übungsseite über „Zusammenführen“ vereinen. Verlauf, Rekorde und Pläne wandern mit, es gibt Rückgängig.
-- Ein Block, der inhaltlich genau einem vorhandenen Block entspricht, wird verknüpft statt doppelt angelegt.
-- Gleichnamige Pläne oder Programme bekommen „(2)“, „(3)“ … angehängt.
-- Vor dem Übernehmen wird der komplette Stand gesichert (Zahnrad → „Stand vor dem letzten Plan-Import wiederherstellen“, getrennt von der Sicherung beim Backup-Laden). Direkt danach gibt es außerdem „Rückgängig“.
-- Vorhandene Übungen mit anderer Art und archivierte Übungen werden in der Vorschau als Hinweis genannt.
-- Alle Namen werden als Text behandelt, HTML wird nie ausgeführt.
-- Der Text darf Codeblöcke oder Erklärungen der KI enthalten. Stehen mehrere Pläne im Text, zählt der letzte vollständige.
-- Ein vollständiges App-Backup wird erkannt und abgelehnt, mit Verweis auf „Backup laden“.
+- Nothing is ever overwritten or deleted. Everything is added.
+- Existing exercises are reused by name. An archived exercise is restored. The type of an existing exercise stays unchanged.
+- Unknown names go to the **Match exercises** step. The app suggests matching existing exercises. It compares names tolerantly: case, umlauts, punctuation, plurals and German/English synonyms (e.g. "Bench press" = "Bankdrücken"). Only a single clear match of the same type is preselected. Additions in brackets (machine, brand, gym) count as a real difference: "Dip machine" is never matched automatically to "Dip machine (Gym80)". Existing exercises are never merged on their own.
+- Every match is saved as an alias on the exercise, so the same name is recognised automatically next time.
+- The copied AI template includes the names of your existing exercises, so the AI uses them directly.
+- Duplicate exercises that already exist can be combined on the exercise page with **Merge**. History, records and plans move along, and there is Undo.
+- A block whose content exactly matches an existing block is linked instead of created twice.
+- Training plans or days with the same name get "(2)", "(3)" … appended.
+- Before anything is applied, the complete data is saved (⚙ → **Restore data from before the last plan import**, separate from the copy made when loading a backup). Right afterwards there is also **Undo**.
+- Existing exercises with a different type and archived exercises are mentioned in the preview.
+- All names are treated as text; HTML is never executed.
+- The text may contain code blocks or explanations from the AI. If it contains several plans, the last complete one counts.
+- A full app backup is recognised and rejected, with a pointer to **Load backup**.
 
-## Versionierung
+## Versioning
 
-`version` steigt nur bei inkompatiblen Änderungen. Neue optionale Felder kommen ohne Versionswechsel dazu und werden von älteren App-Ständen ignoriert.
+`version` only goes up for incompatible changes. New optional fields are added without a version change and are ignored by older app versions.
 
-## KI-Vorlage
+## AI template
 
-Der Text steht in `KI-Vorlage.txt` und ist das, was die App für einen vorhandenen Plan in die Zwischenablage legt (ohne die Liste vorhandener Übungen).
+[`ai-prompt-template.txt`](ai-prompt-template.txt) is the English text the app copies for an existing plan (without the list of your existing exercises). In German, the app uses a German version of the same template.
 
-## Muskelgruppen per KI (v11)
-In der App unter Übungen → „Muskelgruppen zuordnen“ → „Liste für eine KI kopieren“. Antwortformat: `{ "format": "krafttracker-muskelgruppen", "version": 1, "exercises": [ { "name": "Bankdrücken", "group": "brust" } ] }`. Die Antwort füllt nur die Auswahlfelder vor; gespeichert wird erst mit „Übernehmen“.
+## Muscle groups via AI
+
+In the app: **Exercises** → **Assign muscle groups** → copy the list for an AI. Answer format: `{ "format": "krafttracker-muskelgruppen", "version": 1, "exercises": [ { "name": "Bench press", "group": "brust" } ] }`. The answer only prefills the selection; nothing is saved until you tap **Apply**.
