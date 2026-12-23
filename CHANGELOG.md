@@ -6,6 +6,19 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.12] – 2026-12-23
+Changes after a review from a sports science point of view. Your data is unchanged.
+### Added
+- Progress: “Sets per muscle” shows your average work sets per week for each muscle group over the last 4 weeks.
+- After a break of 4 weeks or more from training, the workout suggests starting a little lighter.
+### Changed
+- Instead of a suggested weight there is a short hint to go a little heavier when you hit all your reps last time.
+- Records come from a single set only. More sets, more total reps or more total weight no longer count as a record, so some older records disappear from the lists. The totals are still shown on the exercise page.
+- Standard plan “Full body A/B”: chest is now trained on both days. Plans you already have stay as they are.
+### Fixed
+- The hint to go heavier now also appears when the last set is adaptive.
+- Large exercise names are no longer cut off at the bottom after a workout.
+
 ## [1.0.0-alpha.11] – 2026-12-23
 A calmer, self-explanatory app after a full review. Your data is unchanged.
 ### Changed

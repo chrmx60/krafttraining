@@ -1084,7 +1084,7 @@ body.sub .more.ract{padding:0;right:8px}
 .exnone{margin-top:18px}.exx{margin-top:22px}
 .finp{margin:-4px 0 16px}
 .prv{flex:none;font-weight:600;white-space:nowrap;font-size:16px}
-button.sug{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:-4px 0 6px;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--mut)}button.sug span{flex:1;min-width:0}button.sug b{flex:none;color:var(--ink);font-weight:600}button.sug:active{opacity:.45}
+.brk{margin:16px 0 18px}.musl{margin-top:14px}.link.mgo{text-align:left;padding-left:0;padding-right:0;font-size:15px;color:var(--mut)}.meta:has(.sug){margin-bottom:14px}.sug{display:block;text-wrap:balance}.sh .stx{padding-bottom:.12em}
 .kind .prx{font-size:9px;letter-spacing:-.3px;white-space:nowrap}
 .set.sv [data-f=kg]{color:var(--faint);-webkit-text-fill-color:var(--faint);font-weight:400}
 .gr.dz .grow{color:var(--mut);font-weight:400}.gr.dz .grow::before{display:none}
@@ -1315,7 +1315,6 @@ const I18NRX=EN?[
 [/^Dein jetziger Stand ist neuer: (\d+) statt (\d+) Trainings\.$/,'Your current data is newer: $1 instead of $2 workouts.'],
 [/^Nicht lesbar und übersprungen: (.+)\.$/,'Unreadable and skipped: $1.'],
 [/^Erste Werte gespeichert für (.+)\. Ab dem nächsten Mal zählen Rekorde\.$/,'First values saved for $1. Records count from next time.'],
-[/^Vorschlag: (.+)$/,(m,x)=>'Suggestion: '+x.replace('weniger Unterstützung','less assistance').replace('mehr Zusatzgewicht','more added weight').replace('zuletzt alle Sätze','last time all sets').replace(' für ',' for ').replace(/ Wdh\./g,' reps').replace('zuletzt','last time')],
 [/^(\d+) (Satz hat|Sätze haben) keine Wiederholungen und (geht|gehen) verloren\.$/,(m,n)=>n+(n==='1'?' set has no reps and will be lost.':' sets have no reps and will be lost.')],
 [/^(\d+) nicht abgehakter? (?:Satz|Sätze) (wird|werden) gespeichert: (.+)\.$/,(m,n,w,x)=>n+(n==='1'?' unticked set will be saved: ':' unticked sets will be saved: ')+x+'.'],
 [/^(\d+) (?:Satz|Sätze) ohne Wdh\., Speichern übernimmt die grauen Wdh\.: (.+)\.$/,(m,n,x)=>n+(n==='1'?' set without reps; saving uses the grey reps: ':' sets without reps; saving uses the grey reps: ')+x+'.'],
@@ -1687,7 +1686,8 @@ function prTest(exId,x,earlier){
   }else{if(x.r>mx(pool.map(y=>y.r)))return type==='time'?'Längste Zeit':'Meiste Wiederholungen'}
   return'';
 }
-/* records are computed from the whole history in date order, so edits, deletes and
+/* a record always comes from one single set; totals of a workout do not count.
+   records are computed from the whole history in date order, so edits, deletes and
    corrections always give the right result. Running session: only ticked sets count. */
 let prC=null,prRev=-1;
 function prAll(){
@@ -1697,12 +1697,11 @@ function prAll(){
     const live=!s.end,labels=[],seen={},key=new Set();
     const add=(ex,l)=>{if(!key.has(ex+'|'+l)){key.add(ex+'|'+l);labels.push({ex,l})}};
     for(const it of s.items||[])for(const [ex,arr] of Object.entries(it.sets||{})){
-      const P=pool[ex]||(pool[ex]={sets:[],n:0,vol:null,tot:null}),prior=seen[ex]||(seen[ex]=[]);
+      const P=pool[ex]||(pool[ex]={sets:[],n:0}),prior=seen[ex]||(seen[ex]=[]);
       for(const x of arr){if(!(x.r>0)||(live&&!x.d))continue;if(P.n){const l=prTest(ex,x,P.sets.concat(prior));if(l){set.set(x,l);add(ex,l)}}prior.push(x)}
     }
-    for(const ex in seen){const P=pool[ex],m=metr(seen[ex]);if(!seen[ex].length)continue;
-      if(!live&&m&&P.n){const ty=exType(ex);if((ty==='weight'||ty==='carry')&&P.vol!=null&&gt(m.vol,P.vol))add(ex,'Meistes bewegtes Gewicht');if(ty!=='weight'&&P.tot!=null&&m.tot>P.tot)add(ex,ty==='carry'?'Meiste Bahnen gesamt':ty==='time'?'Meiste Zeit gesamt':'Meiste Wdh. gesamt')}
-      if(!live){P.sets.push(...seen[ex]);P.n++;if(m){P.vol=Math.max(P.vol??-1,m.vol);P.tot=Math.max(P.tot??-1,m.tot)}}
+    for(const ex in seen){const P=pool[ex];if(!seen[ex].length)continue;
+      if(!live){P.sets.push(...seen[ex]);P.n++}
     }
     sess.set(s.id,labels);
   }
@@ -1763,6 +1762,7 @@ function view(){
   if(sub==='ex')return vExercise(ui.id);
   if(sub==='sess')return vSessDetail(items[ui.id]);
   if(sub==='all')return vAllSess();
+  if(sub==='mus')return vMuscles();
   if(sub==='blks')return vBlks();
   if(tab==='training'){
     if(ui.editing&&items[ui.editing])return vSession(items[ui.editing]);
@@ -1828,6 +1828,7 @@ function vSession(s){
   const editing=!!s.end;
   return`<div class="shd"><div class="grow"><div class="sn">${esc(s.name)}</div><div class="ss">${editing?'Training bearbeiten · '+dstr(s.start):`<span id="elapsed">${dur((Date.now()-s.start)/1000)}</span>`}</div></div>
   ${editing&&s.items.length<2?'':`<button class="more" data-a="smenu" aria-label="Optionen für das Training">${DOTS}</button>`}<button class="btn" data-a="${editing?'editdone':'finish'}">${editing||!EN?'Fertig':'Finish'}</button></div>
+  ${!editing&&breakWeeks(s)>=LONGBREAK?`<p class="small mut brk">${TL(`Dein letztes Training ist ${breakWeeks(s)} Wochen her. Starte heute ruhig etwas leichter.`,`Your last workout was ${breakWeeks(s)} weeks ago. Feel free to start a little lighter today.`)}</p>`:''}
   ${s.items.map((it,i)=>vItem(s,it,i)).join('')}
   <div class="list" style="margin-top:14px"><button class="btn2" data-a="additem">+ Übung hinzufügen</button></div>`;
 }
@@ -1862,7 +1863,7 @@ function vItem(s,it,i){
   const en=items[p]&&items[p].note,nb=en?`<button class="exnote on" data-a="exnote" data-id="${esc(p)}" aria-label="Notiz zur Übung bearbeiten: ${esc(en)}">${ICON.note}<span>${esc(en)}</span></button>`:`<button class="exnote" data-a="exnote" data-id="${esc(p)}">${ICON.note}<span>Notiz zur Übung</span></button>`;
   h+=recLine(p,s)+nb;
   const lw=last?last.sets.filter(x=>x.t!=='a'&&x.t!=='ad'):[],la=last?last.sets.filter(x=>x.t==='a'):[],lad=last?last.sets.filter(x=>x.t==='ad'):[];
-  const cf=cfgOf(it,p),todo=type!=='weight'||sets.some(x=>isWk(x)&&!x.d&&x.kg==null),sg=todo?suggest(Object.assign({},it,cf),type,last):'';h+=sg?`<div class="meta">${sg}</div>`:'<div class="meta0"></div>';
+  const cf=cfgOf(it,p),todo=!s.end&&last&&!breakSince(last.s.start,s)&&!sets.some(x=>x.t!=='a'&&x.d),sg=todo?suggest(Object.assign({},it,cf),type,last):'';h+=sg?`<div class="meta">${sg}</div>`:'<div class="meta0"></div>';
   let wn=0,an=0,dn=0;
   const kgv=v=>v!=null?esc(EN?String(Math.round(v*1000)/1000):String(Math.round(v*1000)/1000).replace('.',',')):'';
   const one=type==='reps'||type==='time';
@@ -1903,17 +1904,20 @@ function vItem(s,it,i){
 
 /* a plain work set, neither warm-up nor adaptive */
 const isWk=x=>x.t!=='a'&&x.t!=='ad';
-const sugBtn=(kg,t)=>`<button class="sug" data-a="sugtake" data-kg="${kg}"><span>${t}</span><b>Übernehmen</b></button>`;
-/* progression hint: last time every work set reached the top of the target range */
+/* whole weeks between this workout and the one before it, whatever was trained; 0 without an earlier one */
+function breakWeeks(s){const p=all('sess').filter(o=>o.end&&o.id!==s.id&&o.start<s.start).reduce((a,o)=>Math.max(a,o.start),0);return p?Math.floor((s.start-p)/6048e5):0}
+const LONGBREAK=4;
+/* a long break from training lies between the workout at time t and this one */
+function breakSince(t,s){const T=all('sess').filter(o=>o.end&&o.id!==s.id&&o.start>=t&&o.start<s.start).map(o=>o.start).concat(s.start).sort((a,b)=>a-b);return T.some((x,k)=>k&&x-T[k-1]>=LONGBREAK*6048e5)}
+/* progression hint: last time every work set reached the top of the target range. An adaptive set counts as done, but its reps are not compared */
 function suggest(it,type,last){
   if(!last||!it.reps||(type!=='weight'&&type!=='assist'))return'';
   const m=String(it.reps).match(/(\d+)\s*(?:[–-]\s*(\d+))?/);if(!m)return'';const top=+(m[2]||m[1]);
-  const w=last.sets.filter(x=>x.t!=='a'&&x.t!=='ad'&&x.r>0);if(!w.length||(it.work&&w.length<+it.work)||!w.every(x=>x.r>=top))return'';
-  if(type==='weight'){const kg=Math.max(...w.map(x=>x.kg||0));if(!kg)return'';
-    const best=w.filter(x=>(x.kg||0)>=kg-1e-6).reduce((a,x)=>Math.max(a,x.r),0);
-    if(best>=top+3){const e=Math.max(...w.filter(x=>x.kg>0).map(x=>x.kg*(1+Math.min(x.r,15)/30))),t=Math.floor(e/(1+top/30)/2.5)*2.5;if(t>kg+2.5)return sugBtn(t,TL(`Vorschlag: ≈ ${fmt(t)} kg für ${top} Wdh.`,`Suggestion: ≈ ${fmt(t)} kg for ${top} reps`))}
-    return sugBtn(kg+2.5,TL(`Vorschlag: ${fmt(kg+2.5)} kg`,`Suggestion: ${fmt(kg+2.5)} kg`))}
-  const L=Math.max(...w.map(ld));return`<span class="sug">${L<0?TL('Vorschlag: weniger Unterstützung','Suggestion: less assistance'):TL('Vorschlag: mehr Zusatzgewicht','Suggestion: more added weight')}</span>`;
+  const w=last.sets.filter(x=>isWk(x)&&x.r>0),ad=last.sets.filter(x=>x.t==='ad'&&x.r>0).length;
+  if(!w.length||(it.work&&w.length+ad<+it.work)||!w.every(x=>x.r>=top))return'';
+  if(type==='weight'&&!w.some(x=>x.kg>0))return'';
+  const t=type==='weight'?TL('Nimm heute etwas mehr Gewicht.','Go a little heavier today.'):Math.max(...w.map(ld))<0?TL('Nimm heute etwas weniger Unterstützung.','Use a little less assistance today.'):TL('Nimm heute etwas mehr Zusatzgewicht.','Add a little more weight today.');
+  return`<span class="sug">${TL('Letztes Mal alles geschafft.','You hit all your reps last time.')} ${t}</span>`;
 }
 function vSessDetail(s){
   if(!s)return head('Nicht gefunden',1);
@@ -2025,6 +2029,21 @@ function vExercise(id){
   ${!ET?`<p class="mut exnone">${TL('Nach dem ersten Training mit dieser Übung siehst du hier Rekorde und Verlauf.','After your first workout with this exercise you’ll see records and history here.')}</p>`:`<div class="seg vseg"><button class="${ET==='rek'?'on':''}" data-a="vtab" data-k="exTab" data-v="rek">Rekorde</button><button class="${ET==='ver'?'on':''}" data-a="vtab" data-k="exTab" data-v="ver">Verlauf</button></div>${ET==='ver'?`${new Set(R0.h.map(h=>new Date(h.s.start).toDateString())).size<2?'':`<div class="seg mseg">${ms.map(m=>`<button class="${m[0]===mk?'on':''}" data-a="metric" data-m="${m[0]}">${(t==='time'?{maxR:'Längste Zeit',tot:'Zeit gesamt'}[m[0]]:SHORT[m[0]])||m[1]}</button>`).join('')}</div>
   <svg id="chart" role="img" aria-label="Verlauf ${esc(md[1])}"></svg>`}<h2>Alle Trainings</h2>${R0.h.slice().reverse().map(h=>{const m=metr(h.sets);return`<div class="hist"><div class="row"><span class="d sp">${dstr(h.s.start)}</span></div>${setLines(t,h.sets)}</div>`}).join('')}`:`<div class="rlist">${tiles}</div>${rm}`}`}`;
 }
+/* work sets per main muscle and week: the last 4 weeks, or the weeks begun since the first workout if that is shorter */
+function muscleSets(){
+  const now=Date.now(),S=all('sess').filter(s=>s.end),from=now-28*864e5,first=S.reduce((a,s)=>Math.min(a,s.start),now),wk=Math.min(4,Math.floor((now-first)/6048e5)+1),n={},open=new Set();
+  for(const e of all('ex'))if(!e.arch&&mgOf(e))n[mgOf(e)]=0;
+  for(const s of S)if(s.start>=from)for(const it of s.items){const k=(it.sets[it.pick]||[]).filter(isW).length,g=mgOf(items[it.pick]);if(!k)continue;if(g)n[g]=(n[g]||0)+k;else if(items[it.pick]&&!items[it.pick].arch)open.add(it.pick)}
+  delete n.ausdauer;
+  return{rows:Object.entries(n).map(([g,k])=>[MGL[g],k?Math.max(1,Math.round(k/wk)):0,k]).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0],'de')),open:open.size};
+}
+function vMuscles(){
+  const {rows,open}=muscleSets();
+  return`${head(TL('Sätze pro Muskel','Sets per muscle'),1)}<p class="mut small">${TL('Deine Arbeitssätze pro Woche. Für Muskelaufbau sind etwa 10 ein guter Richtwert.','Your work sets per week. For building muscle, about 10 is a good guide.')}</p>
+  ${rows.length?`<div class="list">${rows.map(([l,k])=>`<div class="li mrow"><div class="grow"><div class="t">${l}</div></div><b class="prv">${k}</b></div>`).join('')}</div>`:''}
+  ${open?`<button class="link mgnone mgo" data-a="mgassign">${TL(`${open} ohne Muskelgruppe · Zuordnen`,`${open} without a muscle group · Assign`)}</button>`:''}
+  <p class="mut small">${TL('Durchschnitt der letzten 4 Wochen. Jede Übung zählt nur für ihren Hauptmuskel.','Average of the last 4 weeks. Each exercise only counts for its main muscle.')}</p>`;
+}
 function vProgress(){
   const sess=all('sess').filter(s=>s.end).sort((a,b)=>b.start-a.start);
   if(!sess.length)return`<h1>Fortschritt</h1><div class="empty"><p class="mut">Noch keine abgeschlossenen Trainings. Nach deinem ersten Training siehst du hier deine Wochen und Rekorde.</p></div>`;
@@ -2042,6 +2061,7 @@ function vProgress(){
   <div class="tile"><div class="v">${month}</div><div class="k">Letzte 30 Tage</div></div>
   <div class="tile"><div class="v">${sess.length}</div><div class="k">Trainings gesamt</div></div></div>
   <h2>Trainings pro Woche</h2><div class="spk" style="--n:${weeks.length}">${weeks.map((w,k)=>`<div class="sc" title="${w.n}× ${w.vol?fmt1(w.vol/1000)+' t':''}"><div class="sb"><div style="height:${w.n/mxn*100}%">${k===lw?`<span class="sn2">${w.n}</span>`:''}</div></div><span class="sd">${dshort(w.st)}</span></div>`).join('')}</div>
+  <div class="list musl"><button class="li" data-a="muscles"><div class="grow"><div class="t">${TL('Sätze pro Muskel','Sets per muscle')}</div></div><span class="chev">›</span></button></div>
   ${prs.length?`<h2>Neueste Rekorde</h2><div class="list">${prs.map(p=>`<button class="li" data-a="exinfo" data-id="${esc(p.ex)}"><div class="grow"><div class="t">${esc(exName(p.ex))}</div><div class="s">${dstr(p.at)}</div></div><b class="prv" translate="no">${(h=>h?esc(h.big+' '+trU(h.unit,h.big)):'')(((h,L)=>h&&/^(weight|carry)$/.test(exType(p.ex))&&L.length?(x=>({big:fmt(x.kg),unit:'kg × '+x.r}))(bestSet(exType(p.ex),L).x):h)(hilite(p.ex,p.s),p.s.items.flatMap(it=>((it.sets||{})[p.ex]||[]).filter(x=>x.r>0&&x.kg>0&&isN(x)).map(x=>({x})))))}</b><span class="chev">›</span></button>`).join('')}</div>`:''}`:''}${PT==='ex'?`<div class="list">${exs.map(({e,h})=>{const R=records(e.id);const s=e.type==='weight'?`1RM ≈ ${fmt1(R.e1?.v)} kg`:e.type==='carry'?`Max. ${fmt(R.top?.v)} kg · max. ${fmt(R.maxR?.v)} Bahnen`:e.type==='assist'?`Beste Belastung ${R.load?ldF(R.load.v):'–'} · max. ${fmt(R.maxR?.v)} Wdh.`:e.type==='time'?`Längste Zeit ${R.maxR?mmss(R.maxR.v):'–'}`:`Max. ${fmt(R.maxR?.v)} Wdh. im Satz`;return`<button class="li" data-a="exinfo" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${s}</div></div><span class="chev">›</span></button>`}).join('')}</div>`:''}`;
 }
 
@@ -2293,8 +2313,6 @@ function hilite(ex,s){
   add(1,'adTot','Adaptiv: meistes Gesamtgewicht',()=>({big:fmt1(m.adTot),unit:'kg gesamt'}),kg1);
   add(3,'adS','Adaptiv: höchstes Startgewicht',()=>({big:fmt(m.adS),unit:'kg'}),kg);
   add(3,'adE','Adaptiv: höchstes Endgewicht',()=>({big:fmt(m.adE),unit:'kg'}),kg);
-  if(type==='weight'||type==='carry')add(4,'vol','Meistes bewegtes Gewicht',()=>({big:fmt1(m.vol),unit:'kg bewegt'}),kg1);
-  if(type!=='weight')add(4,'tot',type==='carry'?'Meiste Bahnen gesamt':type==='time'?'Meiste Zeit gesamt':'Meiste Wdh. gesamt',()=>type==='time'?{big:mmss(m.tot),unit:'min gesamt'}:{big:String(m.tot),unit:type==='carry'?'Bahnen gesamt':'Wdh. gesamt'},type==='time'?mmss:reps);
   const ok=new Set(sessPrs(s).filter(r=>r.ex===ex).map(r=>r.l)),counts=c=>ok.has(c.label==='Zum ersten Mal ohne Unterstützung'?'Wenigste Unterstützung':c.label);
   C.sort((a,b)=>counts(b)-counts(a)||a.p-b.p||b.gain-a.gain);
   return C.length?Object.assign(C[0],{ex,e1:C[0].label==='Maximalkraft (geschätzt)'?kg1(m.e1):''}):null;
@@ -2370,7 +2388,7 @@ const act={
   note:b=>{const {s,it,i,j,sets}=ctx(b);const x=sets&&sets[j];if(x&&x.nh){delete x.nh;put(s)}ui.noteOpen[s.id+':'+(it.k||i)+':'+j]=true;render();const el=app.querySelector(`[data-i="${i}"] .setnote[data-s="${j}"] textarea`);el&&el.focus()},
   nclr:b=>{const {s,it,i,j,sets}=ctx(b);const x=sets&&sets[j];if(!x)return;const had=x.n;x.n='';delete x.n;x.nh=true;delete ui.noteOpen[s.id+':'+(it.k||i)+':'+j];put(s);render();if(had)toast('Notiz gelöscht',()=>{x.n=had;delete x.nh;put(s);render()});else if(b.closest('.setnote')&&b.closest('.setnote').querySelector('.nh'))toast('Notiz vom letzten Mal ausgeblendet',()=>{delete x.nh;put(s);render()})},
   pick:b=>{const {s,it}=ctx(b);const prev=clone(s);it.pick=b.dataset.id;makeSets(it,it.pick);put(s);render()},
-  sugtake:b=>{const {s,sets}=ctx(b),kg=+b.dataset.kg;if(!s||!(kg>0))return;for(const x of sets)if(isWk(x)&&!x.d&&x.kg==null){x.kg=kg;x.sv=1}put(s);render()},
+  muscles:()=>openSub('mus'),
   recinfo:b=>{ui.exTab='rek';openSub('ex',b.dataset.id)},
   addopt:b=>{const {s,it}=ctx(b);pickExercise('Übung für „'+esc(it.name)+'“',id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
     const pl=s.plan&&items[s.plan],g=B(pl&&it.gid&&pl.groups.find(x=>x.id===it.gid));
@@ -3084,6 +3102,7 @@ const BASIS=[
   {name:'Ganzkörper B',blocks:[
    {name:'Po und Beinrückseite',exercises:['Hip Thrust','Rumänisches Kreuzheben'],warmup:2,sets:3,reps:'8–12',rest:150},
    {name:'Schultern',exercises:['Schulterdrückmaschine','Kurzhantel-Schulterdrücken'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Brust',exercises:['Schrägbankdrücken','Kurzhantel-Schrägbankdrücken'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Rudern',exercises:['Kabelrudern','Rudermaschine'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Beine einzeln',exercises:['Bulgarische Split-Kniebeuge','Ausfallschritte'],warmup:0,sets:3,reps:'8–12',rest:120},
    {name:'Rumpf',exercises:[{name:'Plank',type:'time',reps:'30–45 s'}],warmup:0,sets:2,rest:60}]}]}},
@@ -3217,6 +3236,7 @@ const BX_EN=[
   {name:'Full body B',blocks:[
    {name:'Glutes and hamstrings',exercises:['Hip thrust','Romanian deadlift'],warmup:2,sets:3,reps:'8–12',rest:150},
    {name:'Shoulders',exercises:['Shoulder press machine','Dumbbell shoulder press'],warmup:1,sets:3,reps:'8–12',rest:120},
+   {name:'Chest',exercises:['Incline bench press','Incline dumbbell press'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Rows',exercises:['Seated cable row','Row machine'],warmup:1,sets:3,reps:'8–12',rest:120},
    {name:'Single leg',exercises:['Bulgarian split squat','Lunges'],warmup:0,sets:3,reps:'8–12',rest:120},
    {name:'Core',exercises:[{name:'Plank',type:'time',reps:'30–45 s'}],warmup:0,sets:2,rest:60}]}]}},
