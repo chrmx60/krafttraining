@@ -3,7 +3,9 @@
 Open ideas and known rough edges, roughly by priority. Decisions are made by the maintainer.
 
 ## Next
-- Show the app version (e.g. in Settings), so it is clear whether an update has arrived (the service worker cache delays updates until the second start).
+- Editing a past workout: a new set with only reps is still saved without the grey weight, and grey values can come from a later workout.
+- First workout ever, nothing entered: “Finish” offers “Discard” as the main button; going back should be the main button there too.
+- A new exercise created while swapping could take the muscle group of the exercise being replaced.
 - Time block: “1 warm-up + duration” cannot be set (default detection too broad).
 - Enter key in the remaining name fields (rename) should save.
 - Sharing a plan with 0 training days should be blocked or explained.
@@ -11,7 +13,6 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 ## Beginners
 - After a first workout with only a warm-up set the summary shows a large “0 work sets”; a friendlier first slide would help.
 - Workout view for newcomers: “A”, “Adaptive” and block names such as “Horizontal push” are jargon. Maintainer decides.
-- “Finish” with only grey values and nothing ticked: the main button saves sets that may not have been done, and the text mentions a “Save” button that is not there. Consider “Back to workout” as the main button.
 - Messages with “Undo” stay visible after changing pages, so it is unclear what they undo.
 - Since 1.0.0-alpha.3 the app no longer explains blocks in the plan editor; consider one line in an open block: “In a workout you pick one of these.”
 - “PR” and “1RM ≈” (Epley) are not explained anywhere since the notes paragraph in Settings was removed; add one sentence to Help.
@@ -32,9 +33,7 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 - Number input: harden against “1,380” typed as a thousands separator in English.
 - German wording polish from the copy review (e.g. “Ab zwei Trainingstagen”, “Es wird mit ersetzt”, “Hilfe” vs “Unterstützung”).
 - Beginner feedback: explain blocks better, “Workout saved” sheet blocks tab switching, jargon such as “hip hinge”.
-- Units: lbs as an option.
 - Sharing a plan loses “adaptive off” and “no target” of a single exercise that has its own sets.
-- Exercise picker: start with the muscle group of the exercise that is being replaced.
 - Some tap targets in the workout are lower than 44 px (record line, exercise note).
 - English exercise synonyms for import matching.
 - Decide: should a new exercise added during training also become an alternative in the plan block?

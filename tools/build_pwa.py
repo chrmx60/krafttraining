@@ -1,5 +1,5 @@
-"""Erzeugt die installierbare Web-App (PWA) in ./pwa aus index.html.
-Aufruf: python3 build_pwa.py   (benötigt Pillow für die Icons)"""
+"""Builds the installable web app (PWA) in ./pwa from a source index.html next to this script.
+Usage: python3 build_pwa.py   (needs Pillow for the icons)"""
 import re, os, hashlib, json
 from PIL import Image, ImageDraw
 here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'pwa'); os.makedirs(out,exist_ok=True)
