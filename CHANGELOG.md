@@ -6,7 +6,7 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
-## [1.0.0-alpha.14] – 2026-12-23
+## [1.0.0-alpha.14] – 2026-12-24
 Pounds as a weight unit and small improvements for testing and training. Your data is unchanged.
 ### Added
 - Weight unit: choose kg or lbs in Settings. Weights you already entered are converted for display only, so you can switch back at any time. New users in the US start with lbs.
