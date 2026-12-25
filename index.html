@@ -1921,18 +1921,18 @@ function vItem(s,it,i){
     if(ad){
       h+=`<div class="set ad ${x.d?'done':''}" data-s="${j}"${src?' data-ls="1"':''}>${kind}
       <label class="f">${lb('Start '+u)}<input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}"${dp(ph.kg)} aria-label="Startgewicht in ${u}"></label>
-      <label class="f">${lb('Wdh.')}<input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${x.r??''}" placeholder="${ph.r??''}" aria-label="Wiederholungen"></label>
+      <label class="f">${lb('Wdh.')}<input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${esc(x.r??'')}" placeholder="${esc(ph.r??'')}" aria-label="Wiederholungen"></label>
       <button class="ntb${x.n?' on':''}" data-a="note" aria-label="${x.n?'Notiz: '+esc(x.n):'Notiz hinzufügen'}">${ICON.note}</button>${chk}
       <span class="adl" aria-hidden="true">adaptiv</span>
       <label class="f">${lb('Ende '+u)}<input data-f="ke" inputmode="decimal" value="${kgv(x.ke)}" placeholder="${kgv(ph.ke)}"${dp(ph.ke)} aria-label="Endgewicht in ${u}"></label>
       <label class="f">${lb('Gesamt '+u)}<input data-f="tot" inputmode="decimal" value="${kgv(x.tot,uRough(x.tot))}" placeholder="${src?kgv(adTot(src),1):''}"${src&&src.tot!=null?' data-lt="1"'+dp(src.tot):''} aria-label="Gesamtgewicht bewegt in ${u}"></label></div>`;
       if(nshow)h+=`<div class="setnote" data-s="${j}">${note}</div>`;
     }else{
-      const sg=x.sg??src?.sg??'-';
+      const sg=(x.sg??src?.sg)==='+'?'+':'-';
       h+=`<div class="set ${one?'reps':''} ${warm?'warm':''} ${x.d?'done':x.sv?'sv':''}" data-s="${j}"${src?' data-ls="1"':''}>${kind}
       ${type==='weight'||type==='carry'?`<label class="f"><input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}"${dp(ph.kg)} aria-label="Gewicht in ${u}${items[p]&&items[p].side?' je Seite':''}${src?', letztes Mal '+kgv(src.kg||0):''}"></label>`:''}
       ${type==='assist'?`<div class="f sgn"><button class="sg" data-a="sign" data-sg="${sg}" aria-label="${sg==='+'?'Zusatzgewicht, tippen für Unterstützung':'Unterstützung, tippen für Zusatzgewicht'}">${sg==='+'?'+':'−'}</button><input data-f="kg" inputmode="decimal" value="${kgv(x.kg)}" placeholder="${kgv(ph.kg)}"${dp(ph.kg)} aria-label="${sg==='+'?'Zusatzgewicht':'Unterstützung'} in ${u}"></div>`:''}
-      ${type==='time'?`<label class="f"><input data-f="sec" inputmode="numeric" pattern="[0-9]*" value="${tStr(x.r)}" placeholder="${ph.r?tStr(ph.r):'m:ss'}" aria-label="Zeit, Minuten und Sekunden${src?', letztes Mal '+tStr(src.r):''}"></label>`:`<label class="f"><input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${x.r??''}" placeholder="${ph.r??''}" aria-label="${type==='carry'?'Bahnen':'Wiederholungen'}${src?', letztes Mal '+src.r:''}"></label>`}
+      ${type==='time'?`<label class="f"><input data-f="sec" inputmode="numeric" pattern="[0-9]*" value="${tStr(x.r)}" placeholder="${ph.r?tStr(ph.r):'m:ss'}" aria-label="Zeit, Minuten und Sekunden${src?', letztes Mal '+tStr(src.r):''}"></label>`:`<label class="f"><input data-f="r" inputmode="numeric" pattern="[0-9]*" value="${esc(x.r??'')}" placeholder="${esc(ph.r??'')}" aria-label="${type==='carry'?'Bahnen':'Wiederholungen'}${src?', letztes Mal '+esc(src.r):''}"></label>`}
       <button class="ntb${x.n?' on':''}" data-a="note" aria-label="${x.n?'Notiz: '+esc(x.n):'Notiz hinzufügen'}">${ICON.note}</button>${chk}</div>`;
       if(nshow)h+=`<div class="setnote" data-s="${j}">${note}</div>`;
     }
@@ -3141,7 +3141,19 @@ Object.assign(act,{
 
 /* ---------- v14: backup preview & restore ---------- */
 function bkStats(it){const run=Object.values(it||{}).some(o=>o&&o.kind==='sess'&&!o.end),S=Object.values(it||{}).filter(o=>o&&o.kind==='sess'&&o.end),last=S.reduce((a,o)=>Math.max(a,+o.start||0),0);return{n:S.length,exs:Object.values(it||{}).filter(o=>o&&o.kind==='ex').length,plans:Object.values(it||{}).filter(o=>o&&o.kind==='plan').length,last,run}}
-function bkParse(t){let d;try{d=JSON.parse(String(t).trim())}catch(e){return null}if(!d||d.app!=='krafttracker')return null;const ok=o=>o&&typeof o==='object'&&!Array.isArray(o);
+/* a backup can come from anywhere: number fields hold numbers only, the sign is + or -, the set type a known one */
+const BKN=new Set(['r','kg','ke','tot','start','end','warm','work','rest','restWarm','created','order','upd','v']);
+function bkClean(o){
+  if(!o||typeof o!=='object')return o;
+  for(const k of Object.keys(o)){const v=o[k];
+    if(BKN.has(k)){if(v!=null&&v!==''&&typeof v!=='number'&&typeof v!=='boolean'){const n=typeof v==='string'?Number(v.replace(',','.')):NaN;if(isFinite(n))o[k]=n;else delete o[k]}}
+    else if(k==='sg'){if(v!=null&&v!=='+')o[k]='-'}
+    else if(k==='t'){if(v!=null&&!['a','w','ad'].includes(v))o[k]='w'}
+    else bkClean(v)}
+  return o;
+}
+function bkParse(t){const b=bkParse0(t);if(b)b.list.forEach(e=>bkClean(e.items));return b}
+function bkParse0(t){let d;try{d=JSON.parse(String(t).trim())}catch(e){return null}if(!d||d.app!=='krafttracker')return null;const ok=o=>o&&typeof o==='object'&&!Array.isArray(o);
   if(d.all&&Array.isArray(d.profiles)){const list=d.profiles.filter(p=>p&&typeof p==='object').map(p=>({name:String(p.name||'Profil').slice(0,200),items:ok(p.items)?p.items:null}));return list.some(e=>e.items)?{all:true,at:+d.at||0,list}:null}
   if(ok(d.items))return{all:false,at:+d.at||0,list:[{name:String(d.profile||'Unbekanntes Profil').slice(0,200),items:d.items}]};return null}
 const dlong=t=>new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
