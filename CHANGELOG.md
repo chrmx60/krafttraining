@@ -6,6 +6,13 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.15] – 2026-12-25
+Your highlights in more places. Your data is unchanged.
+### Added
+- Monthly review: in the first week of a new month the home screen offers “Your December” if you did at least three workouts. It shows your training days, the weight you moved, your biggest step up and your records. Later you find it next to the month under “Past workouts”.
+- Milestones: the story after a workout has an extra slide for your 10th, 25th, 50th and 100th workout, then every 50.
+- “View highlights” in a past workout plays its story again, including the milestone.
+
 ## [1.0.0-alpha.14] – 2026-12-24
 Pounds as a weight unit and small improvements for testing and training. Your data is unchanged.
 ### Added
