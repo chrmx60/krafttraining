@@ -9,6 +9,8 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 - Time block: “1 warm-up + duration” cannot be set (default detection too broad).
 - Enter key in the remaining name fields (rename) should save.
 - Sharing a plan with 0 training days should be blocked or explained.
+- Browser back while a story is open from a past workout also leaves that workout.
+- With “Past workouts” hidden on the home screen, monthly reviews can only be opened in the first week of the month.
 
 ## Beginners
 - After a first workout with only a warm-up set the summary shows a large “0 work sets”; a friendlier first slide would help.
