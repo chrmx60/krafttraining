@@ -1674,7 +1674,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.18';
+const VER='1.0.0-alpha.19';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -2267,7 +2267,7 @@ function exForm(e,o){o=o||{};const dv=!!e&&devs(e.id).length>0,nm=o.name!=null?o
   ${used?`<p class="small mut">${TL('Ob du hier Gewicht, Wiederholungen oder Zeit einträgst, steht fest, weil du mit dieser Übung schon trainiert hast.','You can’t switch between weight, reps and time any more because you’ve already trained with this exercise.')}</p>`:''}<label class="lb" for="exnf">Notiz</label><textarea class="in" id="exnf" data-f="exnf" rows="2" placeholder="z. B. Sitzeinstellung">${esc(e?.note||'')}</textarea>${fold?'</details>':''}
   
   ${e&&(e.aliases||[]).length?`<label class="lb">Gemerkte Namen beim Import</label><div class="alist">${e.aliases.map(a=>`<div class="al"><span class="grow">${esc(a)}</span><button class="link" data-a="alrm" data-v="${esc(a)}" aria-label="${esc(a)} vergessen">Vergessen</button></div>`).join('')}</div><p class="small mut">Diese Namen ordnet die App beim Import automatisch dieser Übung zu.</p>`:''}
-  ${e&&!o.inline?`<div class="grp exx">${e.arch?mRow('exunarch2','Wiederherstellen'):''}${e.arch?'':`<button class="gr" data-a="${dv?'famedit':'famnew'}" data-id="${esc(dv?e.fam:e.id)}"><span class="grow">${dv?TL('Alle Geräte bearbeiten','Edit all machines'):TL('Gleiche Übung, anderes Gerät','Same exercise, other machine')}</span><span class="chev">›</span></button>`}${mRow('exmerge','Mit anderer Übung zusammenführen')}${e.arch?'':mRow('exdel',dv?used?TL('Gerät archivieren','Archive machine'):TL('Gerät löschen','Delete machine'):used?'Übung archivieren':'Übung löschen','dz')}</div>`:''}<div class="list"><button class="btn big" data-a="exsave">${fold?TL('Hinzufügen','Add'):o.pick?'Anlegen und auswählen':'Speichern'}</button><button class="btn2" data-a="${o.pick?'pkback':'close'}">Abbrechen</button></div>`,{ex:e?.id,pick:o.pick,ptitle:o.ptitle,pmg:o.pmg});const nt=$('#exnf');if(nt&&nt.value)noteH(nt)}
+  ${e&&!o.inline?`<div class="grp exx">${e.arch?mRow('exunarch2','Wiederherstellen'):''}${e.arch?'':`<button class="gr" data-a="${dv?'famedit':'famnew'}" data-id="${esc(dv?e.fam:e.id)}"><span class="grow">${dv?TL('Alle Geräte bearbeiten','Edit all machines'):TL('Gleiche Übung, anderes Gerät','Same exercise, other machine')}</span><span class="chev">›</span></button>`}${dv?`<button class="gr" data-a="famtake" data-id="${esc(e.id)}"><span class="grow">${TL('Aus','Take out of')} <span translate="no">${TL('„','“')}${esc(e.fn)}${TL('“','”')}</span>${TL(' herausnehmen','')}</span></button>`:''}${mRow('exmerge','Mit anderer Übung zusammenführen')}${e.arch?'':mRow('exdel',dv?used?TL('Gerät archivieren','Archive machine'):TL('Gerät löschen','Delete machine'):used?'Übung archivieren':'Übung löschen','dz')}</div>`:''}<div class="list"><button class="btn big" data-a="exsave">${fold?TL('Hinzufügen','Add'):o.pick?'Anlegen und auswählen':'Speichern'}</button><button class="btn2" data-a="${o.pick?'pkback':'close'}">Abbrechen</button></div>`,{ex:e?.id,pick:o.pick,ptitle:o.ptitle,pmg:o.pmg});const nt=$('#exnf');if(nt&&nt.value)noteH(nt)}
 
 
 /* 1.0.0-alpha.2: Gewicht je Seite. Beim Umschalten einer Übung mit Einträgen werden kg auf Wunsch umgerechnet (Undo über Toast) */
@@ -2749,6 +2749,7 @@ const act={
     const v={name:nm,dev:D.length?n:'',type,note:$('#exnf')?.value.trim()||'',mg:$('#exmg')?.value||'',side:type==='weight'&&!!$('#exside')?.checked};
     const o=id&&items[id];if(o&&!!o.side!==v.side&&type==='weight'){const ss=sideSessions(id),nn=ss.reduce((a,s)=>a+s.items.reduce((b,it)=>b+(it.sets[id]||[]).filter(x=>x.kg!=null||x.ke!=null||x.tot!=null).length,0),0);
       if(nn){const c=sheetCtx,f=v.side?.5:2,k0=ss.flatMap(s=>s.items.flatMap(it=>(it.sets[id]||[]).map(x=>x.kg))).find(k=>k>0);sheet(`<h2>${v.side?'Bisherige Gewichte auf eine Seite umrechnen?':'Bisherige Gewichte auf Gesamtgewicht umrechnen?'}</h2><p class="small mut" style="margin:-4px 0 12px">${nn} ${nn===1?'Satz':'Sätze'} in allen Trainings${k0?`, z. B. ${wf(k0)} → ${wf(k0*f)} ${U()}`:''}.</p><div class="list"><button class="btn big" data-a="exsconv" data-x="${f}">${v.side?'Halbieren':'Verdoppeln'}</button><button class="btn2 big" data-a="exsconv" data-x="1">Nicht umrechnen</button><button class="btn2 plain" data-a="exsback">Zurück</button></div>`,{ex:id,exv:v,exc:c});return}}
+    if(!id){const m=famMatch(n,type);if(m){famAsk(v,m,sheetCtx||{});return}}
     exApply(id,v,1)},
   exsconv:b=>{const c=sheetCtx||{};if(!c.exv)return;exApply(c.ex,c.exv,+b.dataset.x||1)},
   exsback:()=>{const c=sheetCtx||{},o=items[c.ex];if(!o)return closeSheet();exForm(Object.assign({},o,{name:c.exv.name,...(c.exv.dev?{dev:c.exv.dev}:{}),note:c.exv.note,mg:c.exv.mg,side:c.exv.side}),{inline:ui.sub!=='ex'})},
@@ -3130,10 +3131,12 @@ const famSplit=n=>{const m=String(n).match(/^(.*\S)\s*[(\[]([^()\[\]]+)[)\]]\s*$
 function famGuess(names){const P=names.map(famSplit),W=t=>t.split(/\s+/).filter(Boolean),low=t=>W(t).map(w=>xKey(w)),com=W(P[0].core).filter(w=>P.every(p=>low(p.core).includes(xKey(w)))),fn=com.join(' ').replace(/^[\s\-–,/]+|[\s\-–,/]+$/g,'')||P[0].core,F=new Set(low(fn));
   return{fn,dev:P.map(p=>p.dev||(com.length?W(p.core).filter(w=>!F.has(xKey(w))).join(' ').replace(/^[\s\-–,/]+|[\s\-–,/]+$/g,''):p.core===fn?'':p.core))}}
 /* step 1: which entries are the same exercise? C={fam: existing group, base: id, on: chosen ids} */
-function famPick(C){const A=items[C.base];if(!A)return;const mem=famLive(C.fam),pool=all('ex').filter(e=>e.id!==A.id&&!e.arch&&e.type===A.type&&(e.fam===C.fam&&C.fam||!devs(e.id).length)),nm=C.fam?String(A.fn):A.name,sg=exSuggest(nm,A.type,pool.filter(e=>!mem.includes(e))).list,top=[A,...mem.filter(e=>e!==A),...sg],rest=pool.filter(e=>!top.includes(e)).sort((x,y)=>x.name.localeCompare(y.name,'de'));
+/* exercises that already have machines, as their main machine */
+const famGroups=A=>all('ex').filter(e=>e!==A&&e.type===A.type&&devs(e.id)[0]===e).sort((a,b)=>String(a.fn).localeCompare(String(b.fn),'de'));
+function famPick(C){const A=items[C.base];if(!A)return;const mem=famLive(C.fam),pool=all('ex').filter(e=>e.id!==A.id&&!e.arch&&e.type===A.type&&(e.fam===C.fam&&C.fam||!devs(e.id).length)),nm=C.fam?String(A.fn):A.name,sg=exSuggest(nm,A.type,pool.filter(e=>!mem.includes(e))).list,top=[A,...mem.filter(e=>e!==A),...sg],rest=pool.filter(e=>!top.includes(e)).sort((x,y)=>x.name.localeCompare(y.name,'de')),grps=C.fam?[]:famGroups(A),near=famMatch(A.name,A.type)?.fam,gr=e=>`<button class="gr" data-a="famjoin" data-id="${esc(e.fam)}"><span class="grow"><span translate="no">${esc(e.fn)}</span><span class="gs">${nDev(devs(e.id).length)}</span></span><span class="chev">›</span></button>`,g1=grps.filter(e=>e.fam===near),g2=grps.filter(e=>e.fam!==near);
   const row=e=>{const l=lastOf(e.id),on=C.on.includes(e.id);return`<button class="gr${on?' on':''}" data-a="fampk" data-id="${esc(e.id)}" role="checkbox" aria-checked="${on}"${e===A&&!C.fam?' disabled':''}><span class="grow"><span translate="no">${esc(e.name)}</span>${l?`<span class="gs">${TL('zuletzt','last:')} ${dshort(l.s.start)}</span>`:''}</span><span class="ck">✓</span></button>`};
   sheet(`<h2>${TL('Welche Einträge sind dieselbe Übung?','Which entries are the same exercise?')}</h2><p class="small mut" style="margin:-4px 0 14px">${TL('Jedes Gerät behält seine Gewichte, seinen Verlauf und seine Rekorde.','Each machine keeps its own weights, history and records.')}</p>
-  <div class="grp">${top.map(row).join('')}</div>${rest.length?`<details class="xman"><summary>${TL('Andere Übungen','Other exercises')}</summary><div class="grp">${rest.map(row).join('')}</div></details>`:''}
+  ${g1.length?`<label class="lb">${TL('Zu einer Übung mit Geräten','Add to an exercise with machines')}</label><div class="grp">${g1.map(gr).join('')}</div>`:''}<div class="grp">${top.map(row).join('')}</div>${rest.length||g2.length?`<details class="xman"><summary>${TL('Andere Übungen','Other exercises')}</summary><div class="grp">${g2.map(gr).join('')}${rest.map(row).join('')}</div></details>`:''}
   <div class="list" style="margin-top:14px"><button class="btn big" data-a="famnext">${TL('Weiter','Next')}</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{fp:C})}
 /* step 2: names and main machine. S={fam, base, name, rows:[{id|null, dev}], main: index, was: ids that belonged to it} */
 function famNames(S,foc){const ed=!!S.fam&&!S.pk,old=S.rows.filter(r=>r.id).length,neu=!S.fam&&old<2;
@@ -3141,9 +3144,33 @@ function famNames(S,foc){const ed=!!S.fam&&!S.pk,old=S.rows.filter(r=>r.id).leng
   <label class="lb">${TL('Geräte','Machines')}</label>${S.rows.map((r,k)=>`${S.hint?`<p class="small mut fmo">${r.id?TL('Bisher ','Previously ')+`<span translate="no">${TL('„','“')}${esc(exName(r.id))}${TL('“','”')}</span>`+(l=>l?TL(', zuletzt ',', last: ')+dshort(l.s.start):'')(lastOf(r.id)):TL('Neu','New')}</p>`:''}<div class="fmr"><input class="in" data-f="famd" data-k="${k}" maxlength="60" value="${esc(r.dev)}" placeholder="${TL('Hersteller oder Studio','Maker or gym')}" aria-label="${TL('Gerät','Machine')} ${k+1}" autocomplete="off">${r.id?'':`<button class="nx" data-a="famrm" data-k="${k}" aria-label="${TL('Gerät entfernen','Remove machine')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}</div>`).join('')}
   <button class="link fmadd" data-a="famplus">${TL('+ Neues Gerät','+ New machine')}</button>${ed?`<button class="link fmadd" data-a="famlink">${TL('Vorhandene Übung wählen','Choose an existing exercise')}</button>`:''}
   ${S.rows.length>1?`<div class="grp" translate="no">${selRow(TL('Hauptgerät','Main machine'),'data-f="famm"',S.rows.map((r,k)=>[k,r.dev||TL('Gerät ','Machine ')+(k+1)]),S.main)}</div><p class="small mut fmh">${TL('Im Training wählt ein Tipp auf die Übung dieses Gerät.','In a workout, one tap on the exercise picks this machine.')}</p>`:''}
-  <div class="list" style="margin-top:14px"><button class="btn big" data-a="famsave">${ed||S.fam||neu?'Speichern':TL('Zusammenfassen','Combine')}</button><button class="btn2" data-a="${ed||S.pk?.solo?'close':'famback'}">${ed||S.pk?.solo?'Abbrechen':TL('Zurück','Back')}</button></div>${ed?`<div class="grp exx" style="margin-top:18px">${mRow('famsplit',TL('Geräte wieder trennen','Separate the machines'),'dz')}</div>`:''}`,{fs:S});
+  <div class="list" style="margin-top:14px"><button class="btn big" data-a="famsave">${ed||S.fam||neu?'Speichern':TL('Zusammenfassen','Combine')}</button><button class="btn2" data-a="${ed||S.pk?.solo?'close':'famback'}">${ed||S.pk?.solo?'Abbrechen':TL('Zurück','Back')}</button></div>${ed?`<div class="grp exx" style="margin-top:18px">${S.was.length>2?`<button class="gr" data-a="famone"><span class="grow">${TL('Ein Gerät herausnehmen','Take out one machine')}</span><span class="chev">›</span></button>`:''}${mRow('famsplit',TL('Alle Geräte trennen','Separate all machines'),'dz')}</div>`:''}`,{fs:S});
   if(foc!=null)sheetEl.querySelector(`[data-f=famd][data-k="${foc}"]`)?.focus()}
 function famRead(){const S=sheetCtx&&sheetCtx.fs;if(!S)return null;S.name=$('#fmn').value.trim();sheetEl.querySelectorAll('[data-f=famd]').forEach(i=>{S.rows[+i.dataset.k].dev=i.value.trim()});return S}
+function famCheck(S){const inp=k=>sheetEl.querySelector(`[data-f=famd][data-k="${k}"]`);
+    if(!S.name){needName($('#fmn'));return false}
+    const e=S.rows.findIndex(r=>!r.dev);if(e>=0){inp(e).focus();toast(TL('Gib jedem Gerät einen Namen.','Give every machine a name.'));return false}
+    const d=S.rows.findIndex((r,k)=>S.rows.findIndex(q=>xKey(q.dev)===xKey(r.dev))<k);if(d>=0){inp(d).focus();toast(TL('Zwei Geräte heißen gleich.','Two machines have the same name.'));return false}
+    const ar=famAll(S.fam).filter(e=>e.arch).map(e=>xKey(e.dev)),q=S.rows.findIndex(r=>ar.includes(xKey(r.dev)));if(q>=0){inp(q).focus();toast(TL('So heißt schon ein archiviertes Gerät.','An archived machine already has this name.'));return false}
+    if(S.rows.length<2){toast(TL('Dafür braucht es mindestens zwei Geräte.','This needs at least two machines.'));return false}
+    const c=S.rows.findIndex(r=>{const n=xKey(`${S.name} (${r.dev})`);return xKey(items[r.id]?.name||'')!==n&&all('ex').some(e=>!S.rows.some(q=>q.id===e.id)&&xKey(e.name)===n)});if(c>=0){inp(c).focus();toast(TL('Das gibt es schon als eigene Übung.','This already exists as a separate exercise.'));return false}
+    return true}
+/* Does a new name belong to an exercise that exists? "Butterfly (Matrix)", plain "Butterfly", "Butterfly 2", or with a maker: "Matrix Butterfly".
+   Words in brackets that describe a grip, a position or a weight make another exercise, not another machine. */
+const FMK='Technogym|Gym80|Life Fitness|Hammer Strength|Panatta|Precor|Cybex|Nautilus|Hoist|Matrix|Star Trac|Atlantis|Arsenal Strength|Prime Fitness|Prime|Eleiko|Rogue|Watson|Gymleco|Booty Builder|Ergofit|Milon|eGym|Keiser|Newtech|Impulse|BH Fitness|True Fitness|Body Solid|Realleader|DHZ|Freemotion|MedX'.split('|'),
+  FVAR=new Set('eng enge enger breit breite breiter weit sitzend stehend liegend kniend vorgebeugt einarmig einbeinig beidarmig beidbeinig untergriff obergriff hammergriff parallelgriff griff kh lh sz kurzhantel kurzhanteln langhantel kettlebell kabel kabelzug multipresse band seil ringe schräg flach negativ zusatzgewicht unterstützt links rechts zeit close wide narrow grip seated standing lying kneeling single one arm leg dumbbell dumbbells barbell db bb cable smith rope rings incline decline flat underhand overhand neutral reverse weighted assisted left right time'.split(' '));
+const famVar=d=>xKey(d).split(/[\s,\-]+/).some(w=>FVAR.has(w));
+function famParse(name,D){const n=xNorm(name),s=famSplit(n);if(s.dev)return famVar(s.dev)?[]:[s];const out=[s],W=n.split(' '),sq=t=>xKey(t).replace(/[\s\-–_.]/g,''),cl=t=>t.replace(/^[\s\-–,/:·]+|[\s\-–,/:·]+$/g,'');
+  for(let m=1;m<=3&&m<W.length;m++)for(const [d,c] of [[W.slice(0,m),W.slice(m)],[W.slice(-m),W.slice(0,-m)]]){const x=cl(d.join(' ')),core=cl(c.join(' '));if(x&&core&&D.has(sq(x)))out.unshift({core,dev:x})}
+  const z=n.match(/^(.*\D)\s(\d)$/);if(z)out.push({core:cl(z[1]),dev:''});return out}
+function famMatch(name,type){const sq=t=>xKey(t).replace(/[\s\-–_.]/g,''),key=t=>{const k=exKey(t);return k.core?k.core+'|'+k.qual:''},
+    D=new Set([...FMK,...all('ex').map(e=>e.fam&&e.dev?String(e.dev):famSplit(e.name).dev).filter(d=>d&&!famVar(d))].map(sq).filter(d=>d.length>1)),E=all('ex').filter(e=>!e.arch&&e.type===type);
+  for(const p of famParse(name,D)){const k=key(p.core);if(!k)continue;const g=E.find(e=>devs(e.id)[0]===e&&key(e.fn)===k);if(g)return{fam:g.fam,fn:String(g.fn),dev:p.dev,L:devs(g.id).map(e=>e.id)};
+    const S=E.map(e=>devs(e.id).length?null:{e,q:famParse(e.name,D).find(q=>key(q.core)===k)}).filter(x=>x&&x.q);if(S.length)return{fam:null,fn:S[0].q.core,dev:p.dev,L:S.map(x=>x.e.id),D:Object.fromEntries(S.map(x=>[x.e.id,x.q.dev]))}}
+  return null}
+function famAsk(v,m,c){const q=`<span translate="no">${TL('„','“')}${esc(m.fn)}${TL('“','”')}</span>`,same=xKey(v.name)===xKey(m.fn),old=m.fam?[]:m.L.filter(id=>!m.D[id]),
+    f=(k,l,d)=>`<label class="lb" for="fad${esc(k)}">${l}</label><input class="in" id="fad${esc(k)}" data-f="fad" data-k="${esc(k)}" maxlength="60" value="${esc(d)}" placeholder="${TL('Hersteller oder Studio','Maker or gym')}" autocomplete="off">`;
+  sheet(`<h2>${same?`${q} ${TL('gibt es schon','already exists')}`:`${TL('Gehört das zu','Does this belong to')} ${q}?`}</h2><p class="small mut" style="margin:-4px 0 14px">${same?TL('Ist es ein anderes Gerät? Dann bekommt es eigene Gewichte und Rekorde.','Is it another machine? Then it gets its own weights and records.'):TL('Dann ist es ein weiteres Gerät dieser Übung, mit eigenen Gewichten und Rekorden.','Then it’s another machine of this exercise, with its own weights and records.')}</p>${old.map(id=>f(id,TL('Bisheriges Gerät','Current machine')+(old.length>1?` · <span translate="no">${esc(items[id].name)}</span>`:''),'')).join('')}${f('new',TL('Neues Gerät','New machine'),m.dev)}<div class="list" style="margin-top:14px"><button class="btn big" data-a="famyes">${same?TL('Ja, anderes Gerät','Yes, another machine'):TL('Ja, gehört dazu','Yes, it does')}</button><button class="btn2 big" data-a="famno">${TL('Nein, eigene Übung','No, separate exercise')}</button></div>`,{pick:c.pick,ptitle:c.ptitle,pmg:c.pmg,fa:{...m,v,t:Date.now()}})}
 function famApply(S){
   const old=S.rows.filter(r=>r.id&&items[r.id]),gone=(S.was||[]).filter(id=>items[id]&&!S.rows.some(r=>r.id===id)),mk=old.find(r=>r===S.rows[S.main])||old[0],M=items[mk.id],
     neu=S.rows.filter(r=>!r.id);neu.forEach(r=>{r.nid=uid('ex')});
@@ -3162,7 +3189,7 @@ function famApply(S){
   for(const b of blks){if(names.has(xKey(b.name||'')))b.name=S.name;if(b.cfg&&b.cfg[M.id])for(const r of neu)b.cfg[r.nid]=clone(b.cfg[M.id]);put(b)}
   return fam}
 Object.assign(act,{
-  famnew:b=>{const e=items[b.dataset.id];if(!e)return;const C={fam:null,base:e.id,on:[e.id]};if(all('ex').some(x=>x!==e&&!x.arch&&x.type===e.type&&!devs(x.id).length))famPick(C);else act.famnext(null,null,{...C,solo:1})},
+  famnew:b=>{const e=items[b.dataset.id];if(!e)return;const C={fam:null,base:e.id,on:[e.id]};if(all('ex').some(x=>x!==e&&!x.arch&&x.type===e.type))famPick(C);else act.famnext(null,null,{...C,solo:1})},
   /* a new machine straight away; existing exercises are one tap further */
   famadd:b=>{act.famedit(b);if(sheetCtx?.fs)act.famplus()},
   famlink:()=>{const S=famRead(),L=S&&famLive(S.fam);if(!L||!L.length)return;famPick({fam:S.fam,base:L[0].id,on:L.map(e=>e.id),nm:S.name,dv:Object.fromEntries(S.rows.filter(r=>r.id).map(r=>[r.id,r.dev])),add:S.rows.filter(r=>!r.id&&r.dev).map(r=>r.dev),mn:S.rows[S.main]?.id})},
@@ -3175,13 +3202,33 @@ Object.assign(act,{
   famback:()=>{const S=sheetCtx?.fs;if(S?.pk)famPick(S.pk)},
   famplus:()=>{const S=famRead();if(!S)return;S.rows.push({id:null,dev:''});famNames(S,S.rows.length-1)},
   famrm:b=>{const S=famRead(),k=+b.dataset.k;if(!S)return;S.rows.splice(k,1);if(S.main===k)S.main=0;else if(S.main>k)S.main--;famNames(S)},
-  famsave:()=>{const S=famRead();if(!S)return;const inp=k=>sheetEl.querySelector(`[data-f=famd][data-k="${k}"]`);
-    if(!S.name){needName($('#fmn'));return}
-    const e=S.rows.findIndex(r=>!r.dev);if(e>=0){inp(e).focus();toast(TL('Gib jedem Gerät einen Namen.','Give every machine a name.'));return}
-    const d=S.rows.findIndex((r,k)=>S.rows.findIndex(q=>xKey(q.dev)===xKey(r.dev))<k);if(d>=0){inp(d).focus();toast(TL('Zwei Geräte heißen gleich.','Two machines have the same name.'));return}
-    const ar=famAll(S.fam).filter(e=>e.arch).map(e=>xKey(e.dev)),q=S.rows.findIndex(r=>ar.includes(xKey(r.dev)));if(q>=0){inp(q).focus();toast(TL('So heißt schon ein archiviertes Gerät.','An archived machine already has this name.'));return}
-    if(S.rows.length<2){toast(TL('Dafür braucht es mindestens zwei Geräte.','This needs at least two machines.'));return}
+  famsave:()=>{const S=famRead();if(!S||!famCheck(S))return;
     closeSheet();const f=famApply(S);if(!S.fam&&ui.sub==='ex')openSub('fam',f);else render()},
+  famone:()=>{const S=famRead();if(!S||!famCheck(S))return;sheet(`<h2>${TL('Welches Gerät herausnehmen?','Which machine to take out?')}</h2><p class="small mut" style="margin:-4px 0 14px">${TL('Es wird wieder eine eigene Übung und behält Verlauf und Rekorde.','It becomes a separate exercise again and keeps its history and records.')}</p><div class="grp">${S.rows.filter(r=>r.id&&items[r.id]).map(r=>`<button class="gr" data-a="famtake" data-id="${esc(r.id)}"><span class="grow" translate="no">${esc(r.dev)}</span></button>`).join('')}</div><button class="btn2 big" data-a="famoneback">${TL('Zurück','Back')}</button>`,{fo:S})},
+  famoneback:()=>{const S=sheetCtx?.fo;if(S)famNames(S)},
+  /* one machine becomes a separate exercise again. The most used of the others takes over as main machine; a single one left is no group any more.
+     Names typed before that are saved along with it, one undo covers both */
+  famtake:b=>{const e=items[b.dataset.id],S=sheetCtx?.fo;if(!e||!famAll(e.fam).length)return;closeSheet();let u0=null;
+    if(S&&(S.rows.some((r,k)=>!r.id||items[r.id]&&(items[r.id].dev!==r.dev||items[r.id].fn!==S.name)||(k===S.main)!==(famLive(S.fam)[0]?.id===r.id)))){famApply(S);u0=undoFn}
+    const A=famAll(e.fam),fill=famFill(A.map(x=>x.id)),live=famLive(e.fam),L=live.filter(x=>x!==e),dev=String(e.dev);
+    snapshotUndo([...A.map(x=>x.id),...fill.ids],L.length<2?TL('Geräte sind wieder eigene Übungen','The machines are separate exercises again'):TL(`${dev} ist wieder eine eigene Übung`,`${dev} is a separate exercise again`));
+    if(u0){const u1=undoFn;undoFn=()=>{u1();u0()}}fill.go();
+    if(L.length<2)for(const x of A){famOut(x);put(x)}
+    else{const n=L.map(x=>hist(x.id).length),m=live[0]===e?L[n.indexOf(Math.max(...n))]:live[0];for(const x of A)if(x!==e&&!!x.fm!==(x===m)){if(x===m)x.fm=true;else delete x.fm;put(x)}
+      /* the shared name belongs to the group */
+      if(e.aliases){e.aliases=e.aliases.filter(a=>a!==xKey(e.fn));if(!e.aliases.length)delete e.aliases}famOut(e);put(e)}
+    render()},
+  /* a new exercise is named like an existing one: ask, never decide */
+  famyes:()=>{const c=sheetCtx,q=c?.fa;if(!q||Date.now()-q.t<350)return;const L=q.L.filter(id=>items[id]&&(!q.fam||items[id].fam===q.fam));if(!L.length){exApply(null,q.v,1);return}
+    const val=k=>{const i=sheetEl.querySelector(`[data-f=fad][data-k="${k}"]`);return i?xNorm(i.value):null},name=q.fam?String(items[L[0]].fn):q.fn,rows=L.map(id=>({id,dev:q.fam?String(items[id].dev):val(id)??q.D[id]})),dev=val('new');rows.push({id:null,dev});
+    const bad=(k,t)=>{const i=sheetEl.querySelector(`[data-f=fad][data-k="${k}"]`)||sheetEl.querySelector('[data-f=fad][data-k=new]');i.focus();toast(t)},no=rows.find(r=>!r.dev);
+    if(no){bad(no.id||'new',TL('Gib jedem Gerät einen Namen.','Give every machine a name.'));return}
+    if(rows.some((r,k)=>rows.findIndex(x=>xKey(x.dev)===xKey(r.dev))<k)||famAll(q.fam).some(x=>xKey(x.dev)===xKey(dev))){bad('new',TL('Dieses Gerät gibt es schon.','This machine already exists.'));return}
+    const tw=rows.find(r=>all('ex').some(x=>x.id!==r.id&&(r.id==null||!L.includes(x.id))&&xKey(x.name)===xKey(`${name} (${r.dev})`)));if(tw&&!(q.fam&&tw.id)){bad(tw.id||'new',TL('Das gibt es schon als eigene Übung.','This already exists as a separate exercise.'));return}
+    const ids=new Set(all('ex').map(x=>x.id)),n=L.map(id=>hist(id).length);exApply(null,{...q.v,name:`${name} (${dev})`},1);const N=all('ex').find(x=>!ids.has(x.id));if(!N)return;rows[rows.length-1].id=N.id;
+    famApply({fam:q.fam,name,rows,main:q.fam?0:n.indexOf(Math.max(...n)),was:q.fam?L:[]});render()},
+  famno:()=>{const q=sheetCtx?.fa;if(q&&Date.now()-q.t>=350)exApply(null,q.v,1)},
+  famjoin:b=>{const C=sheetCtx?.fp,L=famLive(b.dataset.id);if(!C||!L.length)return;act.famnext(null,null,{fam:b.dataset.id,base:L[0].id,on:[...L.map(e=>e.id),C.base],solo:1})},
   famsplit:()=>{const f=sheetCtx?.fs?.fam,L=famAll(f);if(!L.length)return;closeSheet();const fill=famFill(L.map(e=>e.id));snapshotUndo([...L.map(e=>e.id),...fill.ids],TL('Geräte sind wieder eigene Übungen','The machines are separate exercises again'));fill.go();for(const e of L){famOut(e);put(e)}render()}
 });
 const mergeOk=(a,b)=>(a.type===b.type&&!!a.side===!!b.side)||(a.type==='reps'&&b.type==='assist');
