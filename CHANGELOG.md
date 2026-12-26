@@ -6,6 +6,15 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.19] – 2026-12-26
+Machines of one exercise are easier to sort out. Your workouts are unchanged.
+### Added
+- Take a single machine out of an exercise: open the machine → Edit → “Take out of ‘Leg press’”, or open the exercise → Edit → “Take out one machine”. It becomes a separate exercise again and keeps its history and records. If it was the main machine, the most used of the others takes over. You can undo it.
+- When you create an exercise that is named like an existing one, for example “Butterfly (Matrix)” or “Technogym Butterfly”, the app asks whether it belongs to it. You always decide; nothing is grouped automatically.
+- An exercise can join one that already has several machines: Exercises → exercise → Edit → “Same exercise, other machine”.
+### Changed
+- A machine can no longer get the same full name as a separate exercise.
+
 ## [1.0.0-alpha.18] – 2026-12-26
 The weight you moved comes to life. Your data is unchanged.
 ### Added

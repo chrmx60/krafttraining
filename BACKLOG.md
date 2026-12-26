@@ -12,6 +12,7 @@ Open ideas and known rough edges, roughly by priority. Decisions are made by the
 - Browser back while a story is open from a past workout also leaves that workout.
 - With “Past workouts” hidden on the home screen, monthly reviews can only be opened in the first week of the month.
 - Sharing a plan includes only the machines that are listed in it, each as its own exercise with the maker in brackets. Decide whether to share the main machine under the plain name instead.
+- An imported plan does not ask whether a new exercise is another machine of an existing one; only creating an exercise by hand does.
 
 ## Beginners
 - After a first workout with only a warm-up set the summary shows a large “0 work sets”; a friendlier first slide would help.
