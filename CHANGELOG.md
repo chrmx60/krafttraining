@@ -6,6 +6,13 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.18] – 2026-12-26
+The weight you moved comes to life. Your data is unchanged.
+### Added
+- Story after a workout and monthly review: a small figure lifts what your total weight compares to, for example 3 rhinos or 5 giraffes. The animation stands still if you prefer reduced motion.
+### Changed
+- 22 comparisons instead of 5, from a panda to a locomotive. The steps are much smaller, usually within 5 % of your total, and the app rotates between the ones that fit.
+
 ## [1.0.0-alpha.17] – 2026-12-26
 Add a whole block during a workout. Your data is unchanged.
 ### Added
