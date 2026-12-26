@@ -1126,10 +1126,19 @@ body:has(#sheet:not([hidden])) #toast.under{display:none}
 .dvn{font-size:15px;color:var(--mut);margin:-2px 0 8px;overflow-wrap:anywhere}
 .famg{margin-top:18px}.fmr{position:relative;margin-bottom:8px}.fmr .nx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;padding:0}.fmr .nx svg{width:16px;height:16px}.fmr:has(.nx) .in{padding-right:48px}
 .fmo{margin:10px 4px 4px}.fmadd{display:block;margin:0 0 6px;padding-left:4px;color:var(--mut)}.fmadd+.grp{margin-top:8px}.fmh{margin:-4px 4px 0}.gr:disabled{opacity:1;color:var(--ink)}
+
+/* ---------- 1.0.0-alpha.17 ---------- */
+/* iOS 26 blurs the top edge of installed web apps, header included, unless a full-width fixed or sticky element with a solid background sits there. So: no translucency at the top */
+.top,.shd{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* tabs without buttons at the top: the empty bar scrolls away instead of cutting off the list */
+body:not([data-tab=training]):not(.sub) .top{position:static}
+#sbar{position:fixed;top:0;left:0;right:0;z-index:4;height:env(safe-area-inset-top);background:var(--bg)}
+@media (display-mode:standalone){#sbar{min-height:12px}}
+.add2{display:flex;gap:8px;margin-top:24px}.add2 .btn2{flex:1 1 0;min-width:0}
 </style>
 </head>
 <body>
-<div id="scr"><header class="top"><button id="prof" data-a="profiles" hidden>Profil</button><button data-a="help" aria-label="Anleitung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button><button data-a="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<div id="scr"><div id="sbar" aria-hidden="true"></div><header class="top"><button id="prof" data-a="profiles" hidden>Profil</button><button data-a="help" aria-label="Anleitung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button><button data-a="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main id="app"><p class="mut">Lädt …</p></main></div>
 <div id="timer" hidden></div>
 <div id="toast" hidden></div>
@@ -1661,7 +1670,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.16';
+const VER='1.0.0-alpha.17';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -1888,8 +1897,13 @@ function vSession(s){
   ${editing&&s.items.length<2?'':`<button class="more" data-a="smenu" aria-label="${editing?'Reihenfolge ändern':'Optionen für das Training'}">${DOTS}</button>`}<button class="btn" data-a="${editing?'editdone':'finish'}">${editing||!EN?'Fertig':'Finish'}</button></div>
   ${!editing&&breakWeeks(s)>=LONGBREAK?`<p class="small mut brk">${TL(`Dein letztes Training ist ${breakWeeks(s)} Wochen her. Starte heute ruhig etwas leichter.`,`Your last workout was ${breakWeeks(s)} weeks ago. Feel free to start a little lighter today.`)}</p>`:''}
   ${s.items.map((it,i)=>vItem(s,it,i)).join('')}
-  <div class="list" style="margin-top:14px"><button class="btn2" data-a="additem">+ Übung hinzufügen</button></div>`;
+  ${freeBlks(s).length?`<div class="add2"><button class="btn2" data-a="additem">${TL('+ Übung','+ Exercise')}</button><button class="btn2" data-a="addblk">+ Block</button></div>`:'<div class="list" style="margin-top:14px"><button class="btn2" data-a="additem">+ Übung hinzufügen</button></div>'}`;
 }
+/* the block behind a slot of a workout. gid is the slot in a training day (any day, the workout's own first), or the block itself if no day uses it */
+function blkOf(s,gid){if(!gid)return null;const P=all('plan'),own=s.plan&&items[s.plan];if(own&&own.kind==='plan')P.unshift(own);
+  for(const p of P){const r=(p.groups||[]).find(x=>x.id===gid);if(r)return B(r)}const b=items[gid];return b&&b.kind==='blk'?b:null}
+/* blocks that can still be added: with an exercise that is not archived, and not in this workout yet */
+function freeBlks(s){const on=new Set(s.items.map(it=>blkOf(s,it.gid)?.id));return all('blk').filter(b=>!on.has(b.id)&&b.ex.some(id=>items[id]&&!items[id].arch))}
 /* zuletzt gewählte Übung je Block, für den Hinweis „Zuletzt“ in der Auswahl */
 function lastPickOf(s,it){if(!it.gid)return null;const o=all('sess').filter(x=>x.end&&x.id!==s.id&&x.items.some(y=>y.gid===it.gid&&y.pick)).sort((a,b)=>b.start-a.start)[0];if(!o)return null;
   /* swapped during that workout: the one done last counts */
@@ -2301,11 +2315,14 @@ function cfgOf(it,id){const c=(it.cfg&&it.cfg[id])||{},d=exType(id)==='time'&&c.
 const begun=x=>Object.values(x.sets||{}).some(a=>a.some(y=>y.d));
 function nextPos(s,it){let to=0;s.items.forEach((x,n)=>{if(x!==it&&begun(x))to=n+1});const from=s.items.indexOf(it);return to<from?to:-1}
 function makeSets(it,id){if(it.sets[id]&&it.sets[id].length)return;const c=cfgOf(it,id);const w=[...Array(c.work==null?3:+c.work)].map(()=>({t:'w'}));if(c.adapt&&w.length&&exType(id)==='weight')w[w.length-1].t='ad';it.sets[id]=[...Array(+c.warm||0)].map(()=>({t:'a'})).concat(w)}
+/* the offered undo restores the whole workout, so it must not outlive an addition */
+const dropUndo=()=>{if(undoFn){undoFn=null;toastEl.hidden=true}};
+function mkItem(g,gid){const opts=withDevs(g.ex.filter(id=>items[id]&&!items[id].arch)),it={k:uid('i'),gid,name:g.name,opts,pick:null,rest:g.rest||settings().rest,warm:g.warm,work:g.work,reps:g.reps,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined,sets:{}};
+  if(opts.length===1){it.pick=opts[0];makeSets(it,opts[0])}return it}
 function newSession(name,planId,groups){
   const prevS=all('sess').filter(x=>x.end).sort((a,b)=>b.start-a.start);
   const lastPick=g=>{for(const x of prevS){const it=x.items.find(i=>i.gid&&i.gid===g.id);if(it&&it.pick)return it.pick}return null};
-  toastEl.hidden=true;undoFn=null;const s={id:uid('se'),kind:'sess',plan:planId||null,name,start:Date.now(),end:null,items:groups.map(g=>{const opts=withDevs(g.ex.filter(id=>items[id]&&!items[id].arch));const it={k:uid('i'),gid:g.id,name:g.name,opts,pick:null,rest:g.rest||settings().rest,warm:g.warm,work:g.work,reps:g.reps,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined,sets:{}};
-    const lp=opts.length===1?opts[0]:null;if(lp&&opts.includes(lp)){it.pick=lp;makeSets(it,lp)}return it})};
+  toastEl.hidden=true;undoFn=null;const s={id:uid('se'),kind:'sess',plan:planId||null,name,start:Date.now(),end:null,items:groups.map(g=>mkItem(g,g.id))};
   put(s);ui.tab='training';ui.sub=null;history.replaceState(null,'','#training');render();
 }
 function planOf(b){const o=items[ui.id];if(o&&o.kind==='blk')return{p:null,gi:0,r:null,g:o};const p=o;const ge=b.closest('[data-g]');const r=ge?p.groups[+ge.dataset.g]:null;return{p,gi:ge?+ge.dataset.g:null,r,g:B(r)}}
@@ -2554,10 +2571,19 @@ const act={
   mrev:b=>{try{monthStory(+b.dataset.t)}catch(e){console.error(e);toast(TL('Der Rückblick lässt sich gerade nicht anzeigen.','The review can’t be shown right now.'))}},
   recinfo:b=>{ui.exTab='rek';openSub('ex',b.dataset.id)},
   addopt:b=>{const {s,it}=ctx(b);pickExercise(TL('Andere Übung','Another exercise'),id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
-    const pl=s.plan&&items[s.plan],g=B(pl&&it.gid&&pl.groups.find(x=>x.id===it.gid));
-    if(g&&!hasEx(g.ex,id)){g.ex.push(id);put(g);toast(TL(uName(id)+' steht jetzt auch im Plan zur Auswahl',uName(id)+' can now also be chosen in your plan'))}
+    const g=blkOf(s,it.gid);
+    if(g&&!hasEx(g.ex,id)){g.ex.push(id);put(g);if(plansUsing(g.id).length)toast(TL(uName(id)+' steht jetzt auch im Plan zur Auswahl',uName(id)+' can now also be chosen in your plan'))}
     render()},mgOf(items[it.pick||it.opts.find(id=>items[id])]))},
-  additem:()=>{const s=cur();pickExercise('Übung hinzufügen',id=>{const it={k:uid('i'),gid:null,name:'Zusätzlich',opts:[id],pick:id,rest:settings().rest,warm:0,work:3,reps:'',sets:{}};makeSets(it,id);s.items.push(it);put(s);render()})},
+  additem:()=>{const s=cur();pickExercise('Übung hinzufügen',id=>{const it={k:uid('i'),gid:null,name:'Zusätzlich',opts:[id],pick:id,rest:settings().rest,warm:0,work:3,reps:'',sets:{}};makeSets(it,id);s.items.push(it);dropUndo();put(s);render()})},
+  addblk:()=>{const s=cur();if(!s)return;const blks=freeBlks(s).map(b=>({b,g:{ex:b.ex.filter(id=>items[id]&&!items[id].arch),name:b.name}})).sort((x,y)=>gName(x.g).localeCompare(gName(y.g),'de')),G=new Map(blks.map(x=>[x.b.id,x.g]));
+    if(!blks.length)return;
+    sheet(`<h2>Block hinzufügen</h2><p class="small mut" style="margin:-4px 0 12px">Gilt nur für dieses Training.</p>${blkSections(blks.map(x=>x.b),(b,u)=>{const g=G.get(b.id),sub=[gOr(g),(u||plansUsing(b.id)).map(p=>p.name).join(', ')].filter(Boolean).join(' · ');return`<button class="gr" data-a="addblkgo" data-id="${esc(b.id)}" translate="no"><span class="grow">${esc(gName(g))}${sub?`<span class="gs">${esc(sub)}</span>`:''}</span></button>`},'grp')}<button class="btn2 big" data-a="close">Abbrechen</button>`);
+    if(!sheetEl.querySelector('.sh>.grp'))sheetEl.querySelector('.orph')?.setAttribute('open','')},
+  addblkgo:b=>{const s=cur(),o=items[b.dataset.id];if(!s||!o||!freeBlks(s).includes(o))return;closeSheet();
+    /* used on several days: take the slot trained last, so the last choice is highlighted */
+    const ids=plansUsing(o.id).flatMap(p=>p.groups.filter(r=>r.bid===o.id).map(r=>r.id)),T=id=>all('sess').reduce((a,x)=>x.end&&x.items.some(y=>y.gid===id&&y.pick)?Math.max(a,x.start):a,0);
+    s.items.push(mkItem(o,ids.reduce((a,id)=>a==null||T(id)>T(a)?id:a,null)||o.id));dropUndo();put(s);render();
+    app.querySelector(`[data-i="${s.items.length-1}"]`)?.scrollIntoView({block:'start'})},
   rmitem:b=>{const {s,i}=ctx(b);const nm=s.items[i].pick?exName(s.items[i].pick):gName(itG(s.items[i]));snapshotUndo([s.id],TL(nm+' entfernt',nm+' removed'));s.items.splice(i,1);put(s);render()},
   kind:b=>{const {s,it,sets,i,j}=ctx(b);const x=sets[j];const opts=[['a','Aufwärmsatz'],['w','Arbeitssatz']].concat(exType(it.pick)==='weight'?[['ad','Adaptiver Satz']]:[]);const lab=x.t==='a'?'Aufwärmsatz '+sets.slice(0,j+1).filter(y=>y.t==='a').length:'Satz '+sets.slice(0,j+1).filter(y=>y.t!=='a').length;sheet(`<h2>${lab}</h2><div class="grp">${opts.map(([k,l])=>`<button class="gr${(x.t||'w')===k?' on':''}" data-a="settype" data-t="${k}" aria-pressed="${(x.t||'w')===k}"><span class="grow">${l}</span><span class="ck">✓</span></button>`).join('')}</div><div class="grp"><button class="gr dz" data-a="delset"><span class="grow">Satz löschen</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{sid:s.id,i,j})},
   settype:b=>{const c=sheetCtx,s=items[c.sid],it=s.items[c.i],x=it.sets[it.pick][c.j];x.t=b.dataset.t;delete x.pr;if(x.sv&&!isWk(x)){x.kg=null;delete x.sv}put(s);closeSheet();render()},

@@ -6,6 +6,16 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.17] – 2026-12-26
+Add a whole block during a workout. Your data is unchanged.
+### Added
+- “+ Block” at the bottom of a workout, next to “+ Exercise”: pick a block from another training day with all its exercises to choose from, its sets and its rest time. It only applies to this workout; your plan stays the same.
+### Changed
+- A block added this way highlights the exercise you chose last time. If you use “Another exercise” in it, the exercise also becomes available in that block in your plan, as with any other block.
+### Fixed
+- iPhone with iOS 26: the name of the workout and the “Finish” button were blurred at the top edge of the installed app. The bar at the top is now solid. (Not confirmed on a real iPhone yet.)
+- “Undo” after removing an exercise no longer discards an exercise or block you added afterwards.
+
 ## [1.0.0-alpha.16] – 2026-12-26
 One exercise, several machines, for everyone who trains in more than one gym. Your workouts are unchanged.
 ### Added
