@@ -6,6 +6,34 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.21] – 2026-12-26
+The levels are named the same everywhere: plan › training day › block › exercise › machine. Your data is unchanged.
+### Changed
+- A training day lists its blocks again, not “exercises”. A block is called by its movement in plain words, for example “Push forward” or “Pull down”; its exercises are shown below in grey. The app reads the movement from the exercises. Names you gave yourself stay, and the pencil renames any block.
+- Every tap goes one level deeper: training day, block, exercise, machine. The back button names the level above.
+- A block shows its exercises first, then sets and rest.
+- “+ Add block” replaces “+ Exercise” and “+ Block”, in the plan and in a workout: pick the first exercise, or use an existing block.
+- “+ Machine” is on the page of an exercise and asks for the new machine straight away. It replaces “Connect another maker”.
+- Workout: a block without a choice yet shows its movement as title. Once you have picked an exercise, only its name is shown, with the machine in grey behind it.
+- Standard plans, the plan preview and the AI prompt name blocks by movement too. Shared plans keep your own block names.
+- Help explains blocks and machines.
+### Fixed
+- Long names break between their parts, no longer before the last letter.
+- “Main machine” no longer breaks in the middle of the word on narrow screens.
+
+## [1.0.0-alpha.20] – 2026-12-26
+A calmer exercise page, and no more duplicates because of a different spelling. Your data is unchanged.
+### Added
+- When you create an exercise you already have in another spelling, for example “Hammercurl” for “Hammer Curls”, the app asks whether you mean it. You can use the existing one, add another machine or create a new exercise. Spaces, hyphens, singular and plural, small typos and archived exercises are recognised.
+- The search when choosing an exercise finds other spellings too.
+### Changed
+- A tap on an exercise opens a calm page to edit it: note, muscle group and weight per side. Changes are saved at once. Records and history are one tap further.
+- An exercise with several machines lists its machines; the muscle group is set once for all of them.
+- Rename, main machine, take out, merge and archive are behind the dots at the top right. The crowded edit sheet is gone.
+- From a workout or the Progress tab, a tap still leads straight to the records.
+- Clearer names: “Connect another maker” (was “Same exercise, other machine”) and “Merge duplicates” (was “Merge with another exercise”).
+- Adding an exercise to a block that already has it now says “Already added”.
+
 ## [1.0.0-alpha.19] – 2026-12-26
 Machines of one exercise are easier to sort out. Your workouts are unchanged.
 ### Added

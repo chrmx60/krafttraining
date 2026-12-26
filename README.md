@@ -38,7 +38,7 @@ And if you simply want to use my version every day: that would make me very happ
 
 ## Features
 
-- **Blocks with alternative exercises.** Plan → training days → blocks → exercises. A block stands for a movement pattern (e.g. "horizontal push") and holds several exercises. In the gym you pick the one that is free right now; the others are hidden and you can switch back any time.
+- **Blocks with alternative exercises.** Plan → training days → blocks → exercises. A block stands for a movement pattern (e.g. "push forward") and holds several exercises. In the gym you pick the one that is free right now; the others are hidden and you can switch back any time.
 - **Warm-up and work sets** with set types for reps, reps + weight, assisted or weighted bodyweight exercises (e.g. pull-ups), time and adaptive machine sets.
 - **Last session's values** stay visible in every field, so you always know what to beat. A short hint tells you when it's time to go a little heavier.
 - **Notes** per set and per exercise.
