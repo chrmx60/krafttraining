@@ -6,6 +6,21 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.21] – 2026-12-26
+The levels are named the same everywhere: plan › training day › block › exercise › machine. Your data is unchanged.
+### Changed
+- A training day lists its blocks again, not “exercises”. A block is called by its movement in plain words, for example “Push forward” or “Pull down”; its exercises are shown below in grey. The app reads the movement from the exercises. Names you gave yourself stay, and the pencil renames any block.
+- Every tap goes one level deeper: training day, block, exercise, machine. The back button names the level above.
+- A block shows its exercises first, then sets and rest.
+- “+ Add block” replaces “+ Exercise” and “+ Block”, in the plan and in a workout: pick the first exercise, or use an existing block.
+- “+ Machine” is on the page of an exercise and asks for the new machine straight away. It replaces “Connect another maker”.
+- Workout: a block without a choice yet shows its movement as title. Once you have picked an exercise, only its name is shown, with the machine in grey behind it.
+- Standard plans, the plan preview and the AI prompt name blocks by movement too. Shared plans keep your own block names.
+- Help explains blocks and machines.
+### Fixed
+- Long names break between their parts, no longer before the last letter.
+- “Main machine” no longer breaks in the middle of the word on narrow screens.
+
 ## [1.0.0-alpha.20] – 2026-12-26
 A calmer exercise page, and no more duplicates because of a different spelling. Your data is unchanged.
 ### Added

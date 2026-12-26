@@ -26,7 +26,7 @@ FORMAT
       "name": "Name of the training day, e.g. Push A",
       "blocks": [
         {
-          "name": "Muscle group, e.g. Chest",
+          "name": "Movement, e.g. Push forward",
           "exercises": [{ "name": "Bench press", "muscle": "brust", "alternatives": [{ "name": "Chest press", "type": "weight" }] }],
           "warmup": 1,
           "sets": 3,
@@ -42,7 +42,7 @@ RULES
 - Each entry in "plans" is one training day. "program" is the whole training plan, i.e. the series of these training days. Leave out "program" if there is only a single training day.
 - If the plan itself offers several exercises to choose from, they are several entries in "exercises" of the same block. Otherwise a block has exactly one exercise.
 - "alternatives": Give every exercise that is alone in its block 2 to 3 common backup exercises for the same movement, in case a machine is taken. This is the only place where you add something yourself. They must really differ (not “dumbbell lateral raise” for “lateral raise”) and must not appear anywhere else on the same training day. Fewer is better than unsuitable ones. Always give "type" for every backup exercise, also "weight" for weight + reps, e.g. "alternatives": [{ "name": "Lat pulldown", "type": "weight" }, { "name": "Push-ups", "type": "reps" }].
-- Name the block after the muscle group in simple words, e.g. Chest, Back or Legs.
+- Name the block after the movement in simple words, e.g. Push forward, Pull down or Bend legs.
 - "exercises": exercise names as written in the plan, translated into English if needed, without sets or weights in the name.
 - "warmup" = number of warm-up sets (0 if not given), "sets" = number of work sets, "reps" = target reps as text, e.g. "8–12" or "5", "rest" = rest in seconds (leave out if unknown; the app's default rest applies).
 - Exercise type: the default is weight + reps. For other types, write the exercise as an object with "type":

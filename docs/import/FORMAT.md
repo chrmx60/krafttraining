@@ -52,6 +52,7 @@ In the format, `program` is the whole training plan and each entry in `plans` is
 | Block `reps` | no | Target reps as text, e.g. `"8–12"` (a hyphen becomes an en dash) |
 | Block `rest` | no | Rest in seconds 0–900, default from Settings |
 | Block `adaptive` | no | Last work set is adaptive (machines that adjust the weight during the set) |
+| Block `own` | no | `true` if the user chose the block name themselves; otherwise a name equal to the first exercise is replaced by its movement |
 | Exercise `name` | yes | Max. 80 characters. Identical names (ignoring case) are merged with existing exercises. |
 | Exercise `type` | no | `weight` (default), `reps`, `assist`, `carry`, `time`. Unknown types become `weight`, with a notice. |
 | Exercise `note` | no | Permanent exercise note, max. 300 characters. Never overwrites an existing note. |
