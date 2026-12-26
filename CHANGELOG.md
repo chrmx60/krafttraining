@@ -6,6 +6,17 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.22] – 2026-12-26
+Clearer button texts and the same corners everywhere. Your data is unchanged.
+### Changed
+- Button texts say what happens: “Remove from this workout” (was “Remove block”), “Separate from ‘Leg press’” (was “Take out of …”), “Separate one machine”, “Split into 3 exercises” (was “Separate all machines”), “Yes, but on another machine” (was “Another maker”) and “Use a block from another day” (was “Use an existing block”).
+- Menu rows no longer have a second, explaining line.
+- All boxes and text fields share one corner radius; buttons and switches are fully round.
+### Fixed
+- After removing an exercise from a workout, the message names the exercise you saw in the menu.
+- The question about another machine no longer appears for exercises that are logged by time or reps only.
+- An exercise with only one active machine no longer offers to be split.
+
 ## [1.0.0-alpha.21] – 2026-12-26
 The levels are named the same everywhere: plan › training day › block › exercise › machine. Your data is unchanged.
 ### Changed
