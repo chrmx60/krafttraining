@@ -12,7 +12,7 @@ No more duplicates because of a different spelling. Your data is unchanged.
 - When you create an exercise you already have in another spelling, for example “Hammercurl” for “Hammer Curls”, the app asks whether you mean it. You can use the existing one, add another machine or create a new exercise. Spaces, hyphens, singular and plural, small typos and archived exercises are recognised.
 - The search when choosing an exercise finds other spellings too.
 ### Changed
-- Clearer names in the edit sheet: “Add another machine” (was “Same exercise, other machine”) and “Combine a duplicate” (was “Merge with another exercise”).
+- Clearer names in the edit sheet: “Connect another maker” (was “Same exercise, other machine”) and “Merge duplicates” (was “Merge with another exercise”).
 - Adding an exercise to a block that already has it now says “Already added”.
 
 ## [1.0.0-alpha.19] – 2026-12-26
