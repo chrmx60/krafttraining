@@ -650,7 +650,6 @@ input,select,textarea,.steps textarea.in{font-size:max(16px,1em)}
 .sh input[type=file]{font-size:16px}
 .top button[data-a=help]{margin-left:auto;width:44px;padding:0;display:grid;place-items:center}
 .top button[data-a=help] svg{width:24px;height:24px}
-.help h3{font-size:17px;margin:16px 0 4px}.help p{margin:0;color:var(--mut)}
 
 /* ---------- UI v13: flacher, kompakter ---------- */
 /* Programm-Wähler: Textzeile mit ⌄ statt grauem Kasten */
@@ -672,14 +671,6 @@ input,select,textarea,.steps textarea.in{font-size:max(16px,1em)}
 .top button[data-a=help] svg{width:24px;height:24px}
 .top button[data-a=help]:active{background:var(--fill)}
 /* Anleitung */
-.help h2{margin-bottom:12px}
-.help .hl{list-style:none;counter-reset:h;margin:0 0 14px;padding:0;background:var(--fill);border-radius:14px;overflow:hidden}
-.help .hl li{counter-increment:h;position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 16px 12px 52px}
-.help .hl li+li::after{content:'';position:absolute;left:52px;right:0;top:0;border-top:.5px solid var(--line)}
-.help .hl li::before{content:counter(h);position:absolute;left:16px;top:13px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:grid;place-items:center}
-.help b{font-size:16px;font-weight:600}
-.help span{font-size:15px;line-height:1.35;color:var(--mut)}
-.help .hn{display:flex;flex-direction:column;gap:2px;padding:4px 2px 10px}
 
 /* ---------- UI v14: B9 Programmwechsel, Backup, Blockgruppen ---------- */
 /* B9: Programm als antippbare Kapsel, mit Label „Programm“ davor */
@@ -981,8 +972,6 @@ body.sub .ract{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 6px)
 body:not(.intrain):not(.editing) .gr.dz .grow{color:var(--mut);font-weight:400}
 body:not(.intrain):not(.editing) .gr.dz .grow::before{display:none}
 /* Hilfe: schlichte Ziffern */
-.help .hl li::before{background:none;color:var(--mut);font-size:16px;font-weight:600;border-radius:0}
-.help .hl li{padding-left:46px}.help .hl li+li::after{left:46px}
 .sh textarea.in{resize:none}
 /* ---------- UI v32 (1.0.0-alpha.8): eine Frage pro Bildschirm, ruhige Startseite ---------- */
 .sh.fl{display:flex;flex-direction:column;height:100%;max-height:none;max-width:680px;border-radius:0;padding:env(safe-area-inset-top) 0 0;overflow:hidden}
@@ -1142,11 +1131,26 @@ body:not([data-tab=training]):not(.sub) .top{position:static}
 .stm>.stlift{animation:none}
 /* v49: one radius for all boxes, a smaller one for what sits inside them */
 :root{--rb:18px;--ri:12px}
-.grp,.hcfg,.plist,.blist,.pkg,.fq,.exl,.help .hl,.notice,#xerr.xmsg,.xmsg,.xph,.sh .card,#timer,#toast,.srow:has(select:focus-visible){border-radius:var(--rb)}
+.grp,.hcfg,.plist,.blist,.pkg,.fq,.exl,.notice,#xerr.xmsg,.xmsg,.xph,.sh .card,#timer,#toast,.srow:has(select:focus-visible){border-radius:var(--rb)}
 input.in,select.in,textarea.in,.first .in,.flm>.in{border-radius:var(--rb)}
 input.in,textarea.in{padding-left:16px;padding-right:16px}
 .f input{border-radius:var(--ri)}
 .seg:not(.mseg),.seg:not(.mseg) button{border-radius:999px}
+.still .stx{margin-top:64px;font-size:30px;line-height:1.15;-webkit-line-clamp:5}
+.still .stm{padding:28px 0;min-height:0;justify-content:flex-start;overflow:auto;touch-action:pan-y}
+@media(max-height:700px){.still .stx{margin-top:44px;font-size:27px}.still .stm{padding:18px 0}}
+.hpic{font-size:17px}.hpic i{font-style:normal}
+.hlv{display:grid;gap:1px}.hlv small{font-size:13px;color:var(--mut)}.hlv b{font-size:17px;font-weight:600}
+.hpl{border:1px solid var(--line);border-radius:28px;padding:16px 10px 10px}.hpl>.hlv{padding:0 14px 4px}
+.hdy{background:var(--fill);border-radius:var(--rb);padding:12px 14px;margin-top:10px}
+.hbl{border-top:.5px solid var(--line);padding:9px 0 0 16px;margin-top:9px}
+.hh{margin:0 0 12px 14px}.hdv{display:flex;justify-content:space-between;gap:12px}.hdv>:last-child{text-align:right}.hpic>.hdy:first-child{margin-top:0}.still .set.head{margin-top:0}
+.hpic .rd.on{border-color:var(--ink);background:radial-gradient(var(--ink) 0 45%,transparent 50%)}
+.hv{height:48px;border-radius:var(--ri);background:var(--fill);display:grid;place-items:center;font-size:19px;font-weight:600;color:var(--ink)}.hv i{color:var(--mut);font-weight:400}
+.hpic .kind{display:grid;place-items:center}
+.hls{margin-top:24px;display:grid;grid-template-columns:auto 1fr;gap:12px 16px;font-size:16px;line-height:1.35}.hlg{display:contents}.hlg>:first-child{font-weight:600}.hlg i{color:var(--mut);font-weight:400}
+.hp{margin:0 0 24px!important;font-size:17px;line-height:1.4;color:var(--mut)}
+.hgr>svg{display:block;width:32px;height:32px;margin:0 8px 12px auto}
 </style>
 </head>
 <body>
@@ -1682,7 +1686,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.22';
+const VER='1.0.0-alpha.23';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -2598,7 +2602,7 @@ function story0(s,prs,before){
 function storyShow(S,label,c){
   if(c.before||!undoFn){toastEl.hidden=true;undoFn=null}
   sheet(`<div class="stp"${S.length<2?' hidden':''} aria-hidden="true">${S.map(()=>'<i><b></b></i>').join('')}</div><button class="stc" data-a="close" aria-label="${TL('Schließen','Close')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${S.map(h=>`<section class="sl" hidden>${h}</section>`).join('')}<div class="stnav"><button data-a="stgo" data-d="-1">${TL('Zurück','Back')}</button><button data-a="stgo" data-d="1">${TL('Weiter','Next')}</button></div>`,c);
-  const sh=sheetEl.querySelector('.sh');sh.classList.add('story');sh.setAttribute('translate','no');sh.setAttribute('aria-label',label);sh.tabIndex=-1;
+  const sh=sheetEl.querySelector('.sh');sh.classList.add('story');if(c.still)sh.classList.add('still');sh.setAttribute('translate','no');sh.setAttribute('aria-label',label);sh.tabIndex=-1;
   storyRun(sh);
 }
 /* ---------- monthly review: offered on the home screen in the first week of the next month, later under past workouts ---------- */
@@ -2646,7 +2650,7 @@ function monthStory(t){
 }
 let storyGo=null;
 function storyRun(sh){
-  const sl=[...sh.querySelectorAll('.sl')],bars=[...sh.querySelectorAll('.stp i')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let at=-1,p=null,skip=false,moved=0;
+  const sl=[...sh.querySelectorAll('.sl')],bars=[...sh.querySelectorAll('.stp i')],calm=sh.classList.contains('still')||matchMedia('(prefers-reduced-motion:reduce)').matches;let at=-1,p=null,skip=false,moved=0;
   /* the lifting figure: runs only while its slide is shown, pauses while the finger is held down */
   let liftN=0;const lift=k=>{const my=++liftN,el=sl[k].querySelector('.stlift');if(!el)return;if(calm){liftAt(el,null);return}let t=0,last=null;const f=n=>{if(!el.isConnected||my!==liftN)return;if(last!=null&&!sh.classList.contains('hold'))t+=Math.min(.1,(n-last)/1000);last=n;liftAt(el,t);requestAnimationFrame(f)};liftAt(el,0);requestAnimationFrame(f)};
   const count=k=>{const el=sl[k].querySelector('.stn[data-count]'),vol=el?+el.dataset.count:0;if(calm||!vol)return;const t0=performance.now(),f=t=>{if(!el.isConnected||at!==k){el.textContent=fmt(vol);return}const q=Math.min(1,Math.max(0,(t-t0-250)/1100));el.textContent=fmt(Math.round(vol*(1-(1-q)**3)));if(q<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)};
@@ -2654,7 +2658,7 @@ function storyRun(sh){
   storyGo=d=>go(at+d);
   const inBtn=t=>t.closest('button');
   /* a fast second tap must not hit a button that has just appeared */
-  sh.addEventListener('click',e=>{if(e.target.closest('.list')&&Date.now()-moved<500){e.stopPropagation();e.preventDefault()}},true);
+  sh.addEventListener('click',e=>{if(e.target.closest('.list')&&!e.target.closest('[data-a=stgo]')&&Date.now()-moved<500){e.stopPropagation();e.preventDefault()}},true);
   sh.addEventListener('animationend',e=>{if(e.animationName==='stfill'&&e.target.parentNode===bars[at])go(at+1)});
   sh.addEventListener('pointerdown',e=>{skip=false;p=inBtn(e.target)?null:{x:e.clientX,y:e.clientY,t:Date.now()};if(p)sh.classList.add('hold')});
   const up=e=>{sh.classList.remove('hold');if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(e.type==='pointerup'&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){skip=true;go(at+(dx<0?1:-1))}else if(e.type!=='pointerup'||Date.now()-p.t>400||Math.hypot(dx,dy)>12)skip=true;p=null};
@@ -2662,7 +2666,7 @@ function storyRun(sh){
   sh.addEventListener('click',e=>{if(skip||inBtn(e.target)){skip=false;return}const r=sh.getBoundingClientRect();if(e.clientX-r.left<r.width*.33)go(at-1);else go(at+1)});
   sh.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(at+1);else if(e.key==='ArrowLeft')go(at-1);else if(e.key==='Escape')closeSheet()});
   /* inside a scrolled list, dragging down scrolls back instead of closing */
-  sh.querySelector('.stl').addEventListener('touchstart',e=>{if(e.currentTarget.scrollTop>0)e.stopPropagation()},{passive:true});
+  sh.querySelectorAll('.stl,.hpic').forEach(l=>l.addEventListener('touchstart',e=>{if(e.currentTarget.scrollTop>0)e.stopPropagation()},{passive:true}));
   go(0);
 }
 /* a session that was never ended: offer to end it at the last activity */
@@ -3471,11 +3475,28 @@ Object.assign(act,{
     ask(un.length===1?'Nicht verwendeten Block löschen?':`${un.length} nicht verwendete Blöcke löschen?`,'Löschen',()=>{snapshotUndo(un,`${un.length} ${un.length===1?'Block':'Blöcke'} gelöscht`);un.forEach(del);closeSheet();render()},KEEP())}
 });
 
+const HELP=()=>{
+  const lv=(l,n)=>`<span class="hlv"><small>${l}</small><b>${n}</b></span>`,blk=n=>`<div class="hbl">${lv(TL('Block','Block'),n)}</div>`,
+    ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    set=(k,kg,r,d)=>`<div class="set ${k==='1'||k==='2'?'':'warm'} ${d?'done':''}"><span class="kind">${k}</span><span class="hv">${kg}</span><span class="hv">${r}</span><span></span><span class="chk">${ck}</span></div>`,
+    ex=(n,on)=>`<div class="pko"><i class="rd${on?' on':''}"></i><span class="grow">${n}</span></div>`,
+    dv=(n,w)=>`<div class="hbl hdv">${lv(TL('Gerät','Machine'),n)}${lv(TL('Rekord','Record'),w+' '+U()+' × 10')}</div>`,
+    lg=(k,t)=>`<div class="hlg"><span>${k}</span><span>${t}</span></div>`;
+  return[
+    [TL('Dein Plan hat Trainingstage. Jeder Tag hat Blöcke.','Your plan has training days. Each day has blocks.'),
+      `<div class="hpl">${lv('Plan',TL('Ober-/Unterkörper','Upper/lower body'))}<div class="hdy">${lv(TL('Trainingstag','Training day'),TL('Oberkörper','Upper body'))}${blk(TL('Nach vorne drücken','Push forward'))}${blk(TL('Zum Körper ziehen','Pull to the body'))}</div><div class="hdy">${lv(TL('Trainingstag','Training day'),TL('Unterkörper','Lower body'))}</div></div>`],
+    [TL('Ein Block ist eine Bewegung. Du wählst die Übung.','A block is one movement. You pick the exercise.'),
+      `<div class="hh">${lv(TL('Block','Block'),TL('Nach vorne drücken','Push forward'))}</div><div class="pkg">${ex(TL('Brustpresse','Chest press'),1)}${ex(TL('Bankdrücken','Bench press'))}${ex(TL('Liegestütze','Push-ups'))}</div>`],
+    [TL('Jedes Gerät hat eigene Gewichte und Rekorde.','Each machine has its own weights and records.'),
+      `<div class="hdy">${lv(TL('Übung','Exercise'),TL('Brustpresse','Chest press'))}${dv('Technogym',60)}${dv('Gym80',45)}</div>`],
+    [TL('Trag deinen Satz ein und hake ihn ab.','Enter your set and tick it off.'),
+      `<div class="set head"><span>${TL('Satz','Set')}</span><span>${U()}</span><span>${TL('Wdh.','Reps')}</span><span></span><span></span></div>${set(TL('A','W'),30,10,1)}${set('1',60,10,1)}${set('2','<i>60</i>','<i>9</i>')}<div class="hls">${lg(TL('A','W'),TL('Aufwärmsatz, zählt nicht für Rekorde','Warm-up set, doesn’t count for records'))}${lg('<i>60</i>',TL('Wert vom letzten Mal, ein Haken übernimmt ihn','Value from last time, a tick keeps it'))}${lg(TL('+ Adaptiv','+ Adaptive'),TL('Nur für Geräte, die das Gewicht im Satz selbst ändern','Only for machines that change the weight by themselves during a set'))}</div>`],
+    [TL('Deine Daten bleiben auf deinem Handy.','Your data stays on your phone.'),
+      `<p class="hp">${TL('Mach ab und zu ein Backup. Tippe dafür auf der Startseite auf das Zahnrad.','Make a backup now and then. To do so, tap the gear icon on the home screen.')}</p><div class="hgr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><div class="grp"><div class="gr"><span class="grow">${TL('Backup als Datei sichern','Save backup as a file')}</span></div></div></div>`]
+  ]};
 /* v13: short guide behind the "?" in the top bar */
 Object.assign(act,{
-  help:()=>sheet(`<div class="help"><h2>So funktioniert’s</h2>
-  <ol class="hl">${[['Plan',TL('Ein Plan hat Trainingstage, ein Trainingstag hat Blöcke.','A plan has training days, a training day has blocks.')],[TL('Block','Block'),BLKHINT()],[TL('Gerät','Machine'),TL('Gibt es eine Übung an Geräten mehrerer Hersteller, hat jedes Gerät eigene Gewichte und Rekorde.','If you do an exercise on machines of several makers, each machine has its own weights and records.')],['Training',TL('Übung antippen, Sätze eintragen, mit ✓ abhaken. In Grau siehst du die Werte vom letzten Mal.','Tap an exercise, enter your sets, tick them off with ✓. The grey numbers are from last time.')],['Sätze',TL('„A“ ist ein Aufwärmsatz und zählt nicht für Rekorde. „Adaptiv“ ist nur für Geräte, die das Gewicht während des Satzes selbst ändern.','“W” is a warm-up set and doesn’t count for records. “Adaptive” is only for machines that change the weight by themselves during a set.')],['Deine Daten',TL('Bleiben auf diesem Gerät. Ein Backup machst du über das Zahnrad.','Stay on this device. Make a backup via the gear icon.')]].map(([b,t])=>`<li><b>${b}</b><span>${t}</span></li>`).join('')}</ol></div>
-  <button class="btn2 big" style="margin-top:16px" data-a="close">Fertig</button>`)
+  help:()=>{storyShow(HELP().map(([h,x],i,A)=>`<h2 class="stx">${h}</h2><div class="stm hpic">${x}</div><div class="list">${i<A.length-1?`<button class="btn big" data-a="stgo" data-d="1">${TL('Weiter','Next')}</button>`:`<button class="btn big" data-a="close">${TL('Fertig','Done')}</button>`}</div>`),TL('So funktioniert’s','How it works'),{still:true})}
 });
 
 /* ---------- v14: backup preview & restore ---------- */

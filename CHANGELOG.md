@@ -6,6 +6,12 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.23] – 2026-12-27
+The help behind the question mark shows how the app works instead of describing it. Your data is unchanged.
+### Changed
+- “How it works” is now five slides, one idea each, with an example from the app: plan and training days, picking an exercise in a block, machines, logging a set, your data. Tap or swipe; the slides wait for you.
+- Help now also says that ticking off a set keeps the grey value from last time.
+
 ## [1.0.0-alpha.22] – 2026-12-26
 Clearer button texts and the same corners everywhere. Your data is unchanged.
 ### Changed
