@@ -1119,6 +1119,13 @@ body:has(#sheet:not([hidden])) #toast.under{display:none}
 .md{transform-box:fill-box;transform-origin:center;animation:stdot .4s var(--ease) calc(.15s + var(--k)*.03s) both}
 @keyframes stdot{from{transform:scale(0)}}
 }
+.pkr{position:relative;display:flex}.pkr .pko{flex:1;min-width:0;width:auto}.pkr+.pko::before,.pko+.pkr::before,.pkr+.pkr::before{content:'';position:absolute;left:50px;right:0;top:0;border-top:.5px solid var(--line);z-index:1}
+.pko .gs{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:1px}.pko .grow{overflow-wrap:anywhere}
+.pkd{flex:none;width:52px;display:grid;place-items:center;border:0;border-left:.5px solid var(--line);background:none;color:var(--ink);padding:0}.pkd svg{width:18px;height:18px}.pkd.op svg{transform:rotate(180deg)}.pkd:active{background:var(--fill2)}
+.pko.dv{padding-left:50px}.pko.dv::before{left:84px!important}
+.dvn{font-size:15px;color:var(--mut);margin:-2px 0 8px;overflow-wrap:anywhere}
+.famg{margin-top:18px}.fmr{position:relative;margin-bottom:8px}.fmr .nx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;padding:0}.fmr .nx svg{width:16px;height:16px}.fmr:has(.nx) .in{padding-right:48px}
+.fmo{margin:10px 4px 4px}.fmadd{display:block;margin:0 0 6px;padding-left:4px;color:var(--mut)}.fmadd+.grp{margin-top:8px}.fmh{margin:-4px 4px 0}.gr:disabled{opacity:1;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1522,7 +1529,7 @@ if(EN)I18NRX.unshift(
 );
 if(EN)Object.assign(I18N,{'Maximalkraft (geschätzt)':'Max strength (estimated)','Maximalkraft':'Max strength','Bewegt':'Moved','Bewegtes Gewicht':'Weight moved','Bewegtes Gewicht (kg × Bahnen)':'Weight moved (kg × lengths)','Meistes bewegtes Gewicht':'Most weight moved','kg bewegt':'kg moved','Alle Trainings':'All workouts','Eingetragene Sätze bleiben gespeichert.':'Logged sets are kept.','Name':'Name',
 'Noch keine abgeschlossenen Trainings. Nach deinem ersten Training siehst du hier deine Wochen und Rekorde.':'No finished workouts yet. After your first workout you’ll see your weeks and records here.'});
-let UNc=null,UNt=0,UNo=null,UNn=-1;function UN(){const now=Date.now();let it=null,n=-1;try{it=items;n=rev}catch(e){}if(UNc&&now-UNt<400&&it===UNo&&n===UNn)return UNc;UNt=now;UNo=it;UNn=n;const S=new Set();try{for(const id in items){const o=items[id];if(o&&typeof o.name==='string'&&o.kind!=='sess')S.add(o.name.trim())}}catch(e){}return UNc=S}
+let UNc=null,UNt=0,UNo=null,UNn=-1;function UN(){const now=Date.now();let it=null,n=-1;try{it=items;n=rev}catch(e){}if(UNc&&now-UNt<400&&it===UNo&&n===UNn)return UNc;UNt=now;UNo=it;UNn=n;const S=new Set();try{for(const id in items){const o=items[id];if(o&&typeof o.name==='string'&&o.kind!=='sess')S.add(o.name.trim());if(o&&o.kind==='ex'&&o.fam){S.add(String(o.fn).trim());S.add(String(o.dev).trim())}}}catch(e){}return UNc=S}
 function tr(s){if(EN&&s!=null&&/\blbs\b/.test(s)&&!/\bkg\b/.test(s)&&isLb()){const a=String(s).replace(/\blbs\b/g,'kg'),b=tr0(a);return b===a?s:uTxt(b)}return tr0(s)}
 function tr0(s){if(!EN||s==null)return s;const k=String(s),t=k.trim();if(!t||!/[A-Za-zÄÖÜäöüß]/.test(t)||UN().has(t))return k;let v=I18N[t];if(v==null){for(const [r,f] of I18NRX){if(r.test(t)){const o=t.replace(r,f);if(o!==t){v=o.replace(/„([^“]*)“/g,'“$1”');break}}}}return v==null?k:k.replace(t,v)}
 const I18NA=['placeholder','aria-label','title'];
@@ -1654,12 +1661,28 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.15';
+const VER='1.0.0-alpha.16';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
 const exType=id=>items[id]?.type||'weight';
 const clone=o=>JSON.parse(JSON.stringify(o));
+/* machines: the same exercise on machines of different makers. Each machine is an exercise with its own sets and records;
+   fam ties them together, fn is the shared name, dev the machine, fm marks the main one. name stays "fn (dev)" */
+const famAll=f=>f?all('ex').filter(e=>e.fam===f&&e.fn&&e.dev).sort((a,b)=>(b.fm?1:0)-(a.fm?1:0)||a.name.localeCompare(b.name,'de')):[];
+const famLive=f=>famAll(f).filter(e=>!e.arch);
+/* the machines of an exercise, main one first; empty unless there are at least two */
+const devs=id=>{const e=items[id];if(!e||!e.fam||e.arch)return[];const L=famLive(e.fam);return L.length>1?L:[]};
+const uName=id=>devs(id).length?String(items[id].fn):exName(id);
+/* exercises as they are offered: [{id: main machine or the exercise, L: ids of its machines}] */
+function units(ids){const out=[],seen=new Set();for(const id of ids){if(seen.has(id))continue;const L=devs(id).map(e=>e.id);if(L.length)L.forEach(x=>seen.add(x));else seen.add(id);out.push({id:L[0]||id,L})}return out}
+const withDevs=ids=>units(ids).flatMap(u=>u.L.length?u.L:[u.id]);
+/* is this exercise, or another machine of it, already in the list? */
+const hasEx=(ids,id)=>ids.includes(id)||withDevs(ids).includes(id);
+const solo=g=>g.ex.length===1&&!devs(g.ex[0]).length;
+/* before a machine leaves: slots that list only some of the machines get all of them, so the others stay */
+const famFill=ids=>{const X=all('blk').filter(b=>b.ex.some(id=>ids.includes(id)));return{ids:X.map(b=>b.id),go:()=>X.forEach(b=>{b=items[b.id];b.ex=withDevs(b.ex);put(b)})}};
+const nDev=n=>TL(n+' Geräte',n+' machines');
 /* v14: one backup holds every profile on this device; unreadable data of another profile is kept as raw text */
 function backupTxt(){persistNow();const profiles=meta.profiles.map(p=>{if(p.id===meta.cur&&!loadLock)return{id:p.id,name:p.name,items};const raw=lsGet(ROOT+'.data.'+p.id);if(raw==null)return{id:p.id,name:p.name,items:{}};try{const it=JSON.parse(raw);if(it&&typeof it==='object'&&!Array.isArray(it))return{id:p.id,name:p.name,items:it}}catch(e){}return{id:p.id,name:p.name,raw}});
   return JSON.stringify({app:'krafttracker',v:DV,all:true,cur:meta.cur,at:Date.now(),profiles})}
@@ -1772,16 +1795,16 @@ function seed(){
 }
 
 /* ---------- views ---------- */
-const backLabel=()=>{const b=ui.back;if(!b)return'Zurück';if(b.sub==='plan')return items[b.id]?.name||'Trainingstag';if(b.sub==='blk')return items[b.id]?.name||'Block';if(b.sub==='ex')return items[b.id]?.name||'Übung';if(b.sub==='sess')return items[b.id]?.name||'Training';if(b.sub==='all')return'Bisherige Trainings';if(b.sub==='blks')return'Blöcke';return{training:'Training',plaene:'Plan',uebungen:'Übungen',fortschritt:'Fortschritt'}[b.tab]||'Zurück'};
+const backLabel=()=>{const b=ui.back;if(!b)return'Zurück';if(b.sub==='plan')return items[b.id]?.name||'Trainingstag';if(b.sub==='blk')return items[b.id]?.name||'Block';if(b.sub==='ex')return items[b.id]?.name||'Übung';if(b.sub==='fam')return String(famAll(b.id)[0]?.fn||'Übung');if(b.sub==='sess')return items[b.id]?.name||'Training';if(b.sub==='all')return'Bisherige Trainings';if(b.sub==='blks')return'Blöcke';return{training:'Training',plaene:'Plan',uebungen:'Übungen',fortschritt:'Fortschritt'}[b.tab]||'Zurück'};
 /* UI v31: iOS-style select row; the native select lies invisibly over the whole row */
 const selRow=(lb,attr,opts,val,al)=>{const c=opts.find(o=>String(o[0])===String(val))||opts[0]||['',''];return`<label class="gr srow"><span class="grow">${lb}</span><span class="gv">${esc(c[1])}</span><span class="chev">›</span><select ${attr} aria-label="${al||lb}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===c[0]?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`};
 const restOpts=(l,v)=>(l.includes(+v)||!v?l:[...l,+v].sort((a,b)=>a-b)).map(r=>[r,mmss(r)]);
 document.addEventListener('change',e=>{const t=e.target,v=t.closest&&t.closest('.srow')?.querySelector('.gv');if(v&&t.selectedOptions[0])v.textContent=t.selectedOptions[0].text});
 /* one line that identifies a block: exercises and work sets; warm-ups and rest are shown inside the block */
-function blkSets(g){const c=g.ex.length===1?cfgOf(g,g.ex[0]):g,d=tmBlk(g)&&tmDef(g)&&c===g,w=c.work??3;return c.reps&&!d?`${w} × ${esc(c.reps)}`:`${w} ${w===1?TL('Satz','set'):TL('Sätze','sets')}`}
+function blkSets(g){const c=solo(g)?cfgOf(g,g.ex[0]):g,d=tmBlk(g)&&tmDef(g)&&c===g,w=c.work??3;return c.reps&&!d?`${w} × ${esc(c.reps)}`:`${w} ${w===1?TL('Satz','set'):TL('Sätze','sets')}`}
 /* a slot in the plan is called by its first exercise; the others follow as "oder …" */
-const gName=g=>g.ex.length?exName(g.ex[0]):(g.name||'').trim()||TL('Noch keine Übung','No exercise yet');
-const gOr=g=>g.ex.length<2?'':g.ex.length===2?TL('oder ','or ')+exName(g.ex[1]):TL(`oder ${g.ex.length-1} andere`,`or ${g.ex.length-1} others`);
+const gName=g=>g.ex.length?uName(g.ex[0]):(g.name||'').trim()||TL('Noch keine Übung','No exercise yet');
+const gOr=g=>{const u=units(g.ex),n=u.length-1;return n<1?'':n===1?TL('oder ','or ')+uName(u[1].id):TL(`oder ${n} andere`,`or ${n} others`)};
 const gSub=g=>!g.ex.length?TL('Noch keine Übung','No exercise yet'):(gOr(g)?esc(gOr(g))+' · ':'')+'<span class="nw">'+blkSets(g)+'</span>';
 const DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 const mRow=(a,l,x='')=>`<button class="gr${x.includes('dz')?' dz':''}" data-a="${a}"><span class="grow">${l}</span></button>`;
@@ -1794,6 +1817,7 @@ function view(){
   if(sub==='plan')return vPlanEdit(items[ui.id]);
   if(sub==='blk')return vBlkEdit(items[ui.id]);
   if(sub==='ex')return vExercise(ui.id);
+  if(sub==='fam')return vFam(ui.id);
   if(sub==='sess')return vSessDetail(items[ui.id]);
   if(sub==='all')return vAllSess();
   if(sub==='mus')return vMuscles();
@@ -1892,15 +1916,17 @@ function greyOf(sets,last){const by={},n={},ty=x=>x.t==='a'||x.t==='ad'?x.t:'w';
   return sets.map(x=>{const t=ty(x),l=by[t]||[];n[t]=(n[t]||0)+1;return l[n[t]-1]||l[l.length-1]})}
 function vItem(s,it,i){
   const p=it.pick;
-  let h=`<section class="card" data-i="${i}"><div class="ih"><div><h3>${p?`<a href="#" data-a="exinfo" data-id="${esc(p)}">${esc(exName(p))}</a>`:`<span${itT(it)}>${esc(gName(itG(it)))}${itOr(it)}</span>`}</h3></div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="${TL('Optionen für diese Übung','Options for this exercise')}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
+  let h=`<section class="card" data-i="${i}"><div class="ih"><div><h3>${p?`<a href="#" data-a="exinfo" data-id="${esc(p)}"${devs(p).length?' translate="no"':''}>${esc(uName(p))}</a>`:`<span${itT(it)}>${esc(gName(itG(it)))}${itOr(it)}</span>`}</h3></div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="${TL('Optionen für diese Übung','Options for this exercise')}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
   if(!p){
     const lastPick=lastPickOf(s,it),fst=!all('sess').some(x=>x.end)&&s.items.findIndex(x=>!x.pick)===i;
-    h+=`${fst?'<p class="small mut pkhint">Tippe die Übung an, die du heute machst.</p>':''}<div class="pkg">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="pko${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${esc(exName(id))}</span><span class="pks"${id===lastPick&&l?` role="img" aria-label="${TL('zuletzt gewählt','last used')}, ${dshort(l.s.start)}"`:''}>${l?dshort(l.s.start):''}</span></button>`}).join('')}<button class="pko add" data-a="addopt"><i class="rd pl">+</i><span class="grow">Andere Übung</span></button></div></section>`;
+    h+=`${fst?'<p class="small mut pkhint">Tippe die Übung an, die du heute machst.</p>':''}<div class="pkg">${units(it.opts).map(({id,L})=>{const row=(id,cl,t)=>{const l=lastOf(id,s.id);return`<button class="pko${cl}${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${t}</span><span class="pks"${id===lastPick&&l?` role="img" aria-label="${TL('zuletzt gewählt','last used')}, ${dshort(l.s.start)}"`:''}>${l?dshort(l.s.start):''}</span></button>`};
+      if(!L.length)return row(id,'',esc(exName(id)));const op=!!ui.open[s.id+':'+(it.k||i)+':'+id],nt=v=>`<span translate="no">${esc(v)}</span>`;
+      return`<div class="pkr">${row(id,'',nt(uName(id))+`<span class="gs" translate="no">${esc(items[id].dev)}</span>`)}<button class="pkd${op?' op':''}" data-a="fopen" data-id="${esc(id)}" aria-expanded="${op}" aria-label="${TL('Andere Geräte','Other machines')}: ${esc(uName(id))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>${op?L.slice(1).map(x=>row(x,' dv',nt(items[x].dev))).join(''):''}`}).join('')}<button class="pko add" data-a="addopt"><i class="rd pl">+</i><span class="grow">Andere Übung</span></button></div></section>`;
     return h;
   }
   const type=exType(p),sets=it.sets[p]||[],last=lastOf(p,s.id);
   const en=items[p]&&items[p].note,nb=en?`<button class="exnote on" data-a="exnote" data-id="${esc(p)}" aria-label="Notiz zur Übung bearbeiten: ${esc(en)}">${ICON.note}<span>${esc(en)}</span></button>`:`<button class="exnote" data-a="exnote" data-id="${esc(p)}">${ICON.note}<span>Notiz zur Übung</span></button>`;
-  h+=recLine(p,s)+nb;
+  h+=(devs(p).length?`<p class="dvn" translate="no">${esc(items[p].dev)}</p>`:'')+recLine(p,s)+nb;
   const lw=last?last.sets.filter(x=>x.t!=='a'&&x.t!=='ad'):[],la=last?last.sets.filter(x=>x.t==='a'):[],lad=last?last.sets.filter(x=>x.t==='ad'):[];
   const cf=cfgOf(it,p),todo=!s.end&&last&&!breakSince(last.s.start,s)&&!sets.some(x=>x.t!=='a'&&x.d),sg=todo?suggest(Object.assign({},it,cf),type,last):'';h+=sg?`<div class="meta">${sg}</div>`:'<div class="meta0"></div>';
   let wn=0,an=0,dn=0;const greys=greyOf(sets,last);
@@ -1985,7 +2011,7 @@ function vPlans(){
 /* all blocks, reached from the plan menu */
 function vBlks(){const blks=all('blk').sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
   return`${head('Blöcke',1)}<p class="small mut bused">${TL('Ein Block ist eine Stelle im Trainingstag, mit einer oder mehreren Übungen zur Auswahl. Änderungen gelten an jedem Tag, der ihn nutzt.','A block is one slot in a training day, with one or more exercises to choose from. Changes apply to every day that uses it.')}</p>
-  ${blks.length?blkSections(blks,b=>`<div class="bl"><button class="blh" data-a="editblk" data-id="${esc(b.id)}"><div class="grow"><div class="t" translate="no">${esc((b.name||'').trim())||esc(gName(b))}</div><div class="s" translate="no">${b.ex.map(id=>esc(exName(id))).join(' · ')||TL('Noch keine Übung','No exercise yet')}</div></div><span class="chev">›</span></button></div>`,'blist'):`<p class="mut">Noch keine Blöcke.</p>`}
+  ${blks.length?blkSections(blks,b=>`<div class="bl"><button class="blh" data-a="editblk" data-id="${esc(b.id)}"><div class="grow"><div class="t" translate="no">${esc((b.name||'').trim())||esc(gName(b))}</div><div class="s" translate="no">${units(b.ex).map(u=>esc(uName(u.id))).join(' · ')||TL('Noch keine Übung','No exercise yet')}</div></div><span class="chev">›</span></button></div>`,'blist'):`<p class="mut">Noch keine Blöcke.</p>`}
   <div class="grp padd"><button class="gr" data-a="newblk"><span class="grow">+ Neuer Block</span></button></div>${blks.some(b=>!plansUsing(b.id).length)?`<button class="gdl" data-a="blkclean">Nicht verwendete Blöcke löschen</button>`:''}`}
 /* v14: blocks per program (active first); a block used in several programs shows in each; unused ones folded at the end */
 function blkSections(blks,row,cls){const pr=progs().slice().sort((a,b)=>(b.id===actProg()?.id)-(a.id===actProg()?.id)),one=pr.length<2;let h='';
@@ -2000,12 +2026,12 @@ const repOpts=(v,tm)=>{const L=(tm?TIMES:REPS).slice();v=String(v||'').trim();if
 /* rows for warm-ups, work sets, reps. p = prefix of the data-f names: g = the slot, c = one exercise of it */
 const setRows=(c,p,tm)=>selRow('Aufwärmsätze',`data-f="${p}warm"`,nOpts(0,5,c.warm),Math.max(0,+c.warm||0))+selRow('Arbeitssätze',`data-f="${p}work"`,nOpts(1,8,c.work??3),Math.max(0,+(c.work??3)||0))+selRow(tm?'Zeit':'Wiederholungen',`data-f="${p}reps"`,repOpts(c.reps,tm),String(c.reps||'').trim());
 /* what the slot shows: the only exercise may carry its own sets, untouched defaults don't apply to time exercises */
-const gCfg=g=>g.ex.length===1?cfgOf(g,g.ex[0]):tmBlk(g)&&tmDef(g)?{warm:0,work:g.work,reps:'',adapt:g.adapt}:g;
+const gCfg=g=>solo(g)?cfgOf(g,g.ex[0]):tmBlk(g)&&tmDef(g)?{warm:0,work:g.work,reps:'',adapt:g.adapt}:g;
 /* own sets of the only exercise become the sets of the slot, so there is just one place for them */
-function gFold(g){if(g.ex.length!==1||!g.cfg||!g.cfg[g.ex[0]])return;const c=cfgOf(g,g.ex[0]);Object.assign(g,{warm:c.warm,work:c.work,reps:tmBlk(g)&&tmDef(c)?secs(c.reps):c.reps,adapt:!!c.adapt});delete g.cfg[g.ex[0]];if(!Object.keys(g.cfg).length)delete g.cfg}
-function blockFields(g){const c=gCfg(g),one=g.ex.length<2,rs=g.rest||settings().rest;
+function gFold(g){if(!solo(g)||!g.cfg||!g.cfg[g.ex[0]])return;const c=cfgOf(g,g.ex[0]);Object.assign(g,{warm:c.warm,work:c.work,reps:tmBlk(g)&&tmDef(c)?secs(c.reps):c.reps,adapt:!!c.adapt});delete g.cfg[g.ex[0]];if(!Object.keys(g.cfg).length)delete g.cfg}
+function blockFields(g){const c=gCfg(g),U1=units(g.ex),one=U1.length<2,rs=g.rest||settings().rest;
   return`<div class="grp gset">${setRows(c,'g',tmBlk(g))}${selRow('Pause','data-f="grest"',restOpts(RESTS,rs),rs)}${g.ex.some(id=>exType(id)==='weight')?`<label class="cb"><input type="checkbox" data-f="gad" ${c.adapt?'checked':''}> ${TL('Letzter Satz adaptiv','Last set adaptive')}</label>`:''}</div>
-  <h2 class="gh2">${one?TL('Übung','Exercise'):TL('Zur Auswahl im Training','Choices in the workout')}</h2><div class="grp">${g.ex.map(id=>`<button class="gr" data-a="gexcfg" data-id="${esc(id)}"><span class="grow" translate="no">${esc(exName(id))}${!one&&g.cfg&&g.cfg[id]?`<span class="gs">${TL('Eigene Sätze: ','Own sets: ')}${cfgSum(g,id)}</span>`:''}</span><span class="chev">›</span></button>`).join('')}<button class="gr" data-a="gaddex"><span class="grow">${g.ex.length?TL('+ Ersatzübung','+ Backup exercise'):TL('+ Übung hinzufügen','+ Add exercise')}</span></button></div>`}
+  <h2 class="gh2">${one?TL('Übung','Exercise'):TL('Zur Auswahl im Training','Choices in the workout')}</h2><div class="grp">${U1.map(({id,L})=>`<button class="gr" data-a="gexcfg" data-id="${esc(id)}"><span class="grow" translate="no">${esc(uName(id))}${L.length?`<span class="gs">${nDev(L.length)}${famCfg(g,L)}</span>`:!one&&g.cfg&&g.cfg[id]?`<span class="gs">${TL('Eigene Sätze: ','Own sets: ')}${cfgSum(g,id)}</span>`:''}</span><span class="chev">›</span></button>`).join('')}<button class="gr" data-a="gaddex"><span class="grow">${g.ex.length?TL('+ Ersatzübung','+ Backup exercise'):TL('+ Übung hinzufügen','+ Add exercise')}</span></button></div>`}
 function vBlkEdit(g){
   if(!g||g.kind!=='blk')return head('Nicht gefunden',1);
   const u=plansUsing(g.id);
@@ -2014,6 +2040,8 @@ function vBlkEdit(g){
   <button class="gdl" data-a="blkdel2">Block löschen</button>`;
 }
 function cfgSum(g,id){const c=cfgOf(g,id);return`${c.work??3}${c.reps?' × '+esc(c.reps):''}${c.adapt&&exType(id)==='weight'?TL(' · adaptiv',' · adaptive'):''}`}
+/* own sets of the machines: one line if all have the same */
+function famCfg(g,L){const own=L.filter(id=>g.cfg&&g.cfg[id]);if(!own.length)return'';const t=new Set(L.map(id=>cfgSum(g,id)));return' · '+(own.length===L.length&&t.size===1?TL('Eigene Sätze: ','Own sets: ')+[...t][0]:TL('Eigene Sätze je Gerät','Own sets per machine'))}
 const bkBtn=t=>`<button class="link bk" data-a="back" aria-label="${TL('Zurück zu','Back to')} ${esc(t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span translate="no">${esc(t)}</span></button>`;
 function vPlanEdit(p){
   if(!p)return head('Nicht gefunden',1);
@@ -2023,13 +2051,15 @@ function vPlanEdit(p){
   return`${head(`<span translate="no">${esc(day)}</span>`,1).replace('<h1>','<div class="hrow hx"><h1>')}<button class="more" data-a="daymenu" aria-label="${TL('Optionen für den Trainingstag','Training day options')}">${DOTS}</button></div><div class="hlb hlbs"${G.length?'':' hidden'}><span>Übungen</span>${G.length>1?`<button class="link" data-a="gsort">${ui.gSort?'Fertig':'Sortieren'}</button>`:''}</div>${G.length?`<div class="blist${ui.gSort?' srt':''}">${G.map((r,gi)=>{const g=B(r);return`<div class="bl" data-g="${gi}"><button class="blh" data-a="${ui.gSort?'gnoop':'gopen'}"><div class="grow"><div class="t" translate="no">${esc(gName(g))}</div>${g.ex.length?`<div class="s" translate="no">${gSub(g)}</div>`:''}</div><span class="chev">›</span></button>${ui.gSort?`<span class="mv"><button class="link" data-a="gup" aria-label="Nach oben" ${gi?'':'disabled'}>↑</button><button class="link" data-a="gdown" aria-label="Nach unten" ${gi<G.length-1?'':'disabled'}>↓</button></span>`:''}</div>`}).join('')}</div>`:''}
   ${G.length&&!all('sess').length&&!G.some(r=>B(r).ex.length>1)?`<p class="small mut">${TL('Tippe eine Übung an, um Sätze oder Ersatzübungen einzutragen.','Tap an exercise to set its sets or add backup exercises.')}</p>`:''}<div class="list" style="margin-top:12px"><button class="${G.length?'btn2':'btn big'}" data-a="gaddfirst">+ Übung hinzufügen</button>${G.length&&!all('sess').length?`<button class="btn big" data-a="gotrain">${TL('Plan ist fertig','Plan is ready')}</button>`:''}</div>`;
 }
+/* exercises for a list: machines of one exercise become one entry (the main machine), unless the search matches only some of them */
+function famRows(L){const has=new Set(L.map(e=>e.id)),out=[];for(const e of L){const D=devs(e.id);if(!D.length||!D.every(d=>has.has(d.id)))out.push({e,n:0,t:e.name});else if(D[0]===e)out.push({e,n:D.length,t:String(e.fn)})}return out.sort((a,b)=>a.t.localeCompare(b.t,'de'))}
 function exListHtml(q){
   const mf=ui.exMg||'',mgOk=e=>!mf||(mf==='_none'?!mgOf(e):mgOf(e)===mf);
   const list=all('ex').filter(e=>!e.arch).filter(mgOk).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  const li=e=>{const m=mgOf(e);return`<button class="li" data-a="exinfo" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div>${m&&ui.exGroup!=='mg'?`<div class="s">${esc(MGL[m])}</div>`:''}</div><span class="chev">›</span></button>`};
-  if(ui.exGroup==='mg'&&list.length)return mgSections(list,li,'h2');
+  const F=new Map(famRows(list).map(r=>[r.e,r])),li=e=>{const m=mgOf(e),r=F.get(e)||{n:0,t:e.name},s=[m&&ui.exGroup!=='mg'?`<span>${esc(MGL[m])}</span>`:'',r.n?nDev(r.n):''].filter(Boolean).join(' · ');return`<button class="li" data-a="${r.n?'faminfo':'exinfo'}" data-id="${esc(r.n?e.fam:e.id)}"><div class="grow"><div class="t"${r.n?' translate="no"':''}>${esc(r.t)}</div>${s?`<div class="s">${s}</div>`:''}</div><span class="chev">›</span></button>`};
+  const shown=[...F.keys()];if(ui.exGroup==='mg'&&list.length)return mgSections(shown,li,'h2');
   const arch=q||mf?[]:all('ex').filter(e=>e.arch).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  return (list.map(li).join('')||(q||mf||all('ex').length?'<p class="mut">Keine Übungen gefunden.</p>':'<p class="mut">Noch keine Übungen. Sie entstehen mit deinem ersten Plan.</p>'))+(arch.length?`<h2>Archiviert</h2>`+arch.map(li).join(''):'');
+  return (shown.map(li).join('')||(q||mf||all('ex').length?'<p class="mut">Keine Übungen gefunden.</p>':'<p class="mut">Noch keine Übungen. Sie entstehen mit deinem ersten Plan.</p>'))+(arch.length?`<h2>Archiviert</h2>`+arch.map(li).join(''):'');
 }
 /* sections per muscle group, exercises without group at the end */
 /* first (optional): this group comes first; for a leg exercise the other leg groups follow */
@@ -2047,6 +2077,15 @@ const fv=(v,u)=>u==='time'?mmss(v):fmt(v,chartD)+(u?' '+u:'');
 const SHORT={e1:'Maximalkraft',top:'Gewicht',vol:'Bewegt',tot:'Wdh.',adTot:'Adaptiv',adS:'Start',maxR:'Max. Wdh.',load:'Belastung'};
 const METRICS={weight:[['e1','Maximalkraft (geschätzt)','kg'],['top','Schwerstes Gewicht','kg'],['vol','Bewegtes Gewicht','kg'],['tot','Wdh. gesamt',''],['adTot','Adaptiv: Gesamtgewicht','kg'],['adS','Adaptiv: Startgewicht','kg']],reps:[['maxR','Meiste Wdh. im Satz',''],['tot','Wdh. gesamt','']],carry:[['top','Schwerstes Gewicht','kg'],['maxR','Meiste Bahnen im Satz',''],['vol','Bewegtes Gewicht (kg × Bahnen)','kg'],['tot','Bahnen gesamt','']],assist:[['load','Belastung (− Hilfe / + Zusatz)','kg'],['maxR','Meiste Wdh. im Satz',''],['tot','Wdh. gesamt','']],time:[['maxR','Längste Zeit im Satz','time'],['tot','Zeit gesamt','time']]};
 let chartPts=[],chartUnit='',chartD=3;
+function vFam(f){
+  const L=famLive(f);if(!L.length)return head('Nicht gefunden',1);
+  const mg=mgOf(L[0]);
+  const row=e=>{const h=hist(e.id),l=h[h.length-1],A=h.flatMap(x=>x.sets.map(x=>({x}))),b=bestSet(e.type,A.filter(o=>isN(o.x))),ad=mxx(A.filter(o=>o.x.t==='ad'&&o.x.r>0).map(o=>adTot(o.x))),
+    r=b?tr(e.type==='weight'&&!(b.x.kg>0)?b.x.r+' Wdh.':setStr(e.type,b.x)):ad!=null?tr(wfT(ad)+' '+U()+' gesamt'):'';
+    return`<button class="gr" data-a="exinfo" data-id="${esc(e.id)}"><span class="grow"><span translate="no">${esc(e.dev)}</span><span class="gs">${[e===L[0]?TL('Hauptgerät','Main machine'):'',r?TL('Rekord ','Record ')+esc(r):'',l?TL('zuletzt ','last: ')+dshort(l.s.start):''].filter(Boolean).join(' · ')||TL('Noch kein Training','No workout yet')}</span></span><span class="chev">›</span></button>`};
+  return`${head(`<span translate="no">${esc(L[0].fn)}</span>`,1,`<button class="link ract" data-a="famedit" data-id="${esc(f)}">Bearbeiten</button>`)}${mg?`<p class="mut small exst">${esc(MGL[mg])}</p>`:''}
+  <div class="grp famg">${L.map(row).join('')}<button class="gr" data-a="famadd" data-id="${esc(f)}"><span class="grow">${TL('+ Gerät','+ Machine')}</span></button></div>`;
+}
 function vExercise(id){
   const e=items[id];if(!e)return head('Nicht gefunden',1);
   const R0=records(id),R=records(id,null,true),t=e.type,u=U(),KG=e.side?u+' je Seite':u,ET=!R0.n?'':ui.exTab==='ver'?'ver':'rek';
@@ -2068,7 +2107,7 @@ function vExercise(id){
     const rows=grp.map(g=>`<tr><td>${g.from===g.to?g.from:g.from+'–'+g.to} Wdh.</td><td><b>${wf(g.b.kg)} ${u}</b></td><td class="mut">${dshort(g.b.at)}</td></tr>`).join('');
     rm=`<h2>Wiederholungs-Rekorde</h2><table class="rmt"><tbody>${rows}</tbody></table>`;
   }
-  return`${head(`<span translate="no">${esc(e.name)}</span>`,1,'<button class="link ract" data-a="exedit">Bearbeiten</button>')}${(sub=>sub?`<p class="mut small exst">${sub}</p>`:'')([e.arch?'Archiviert':'',t==='weight'?'':TYPES[t],mgOf(e)?esc(MGL[mgOf(e)]):''].filter(Boolean).join(' · '))}${e.note?`<button class="exnote" data-a="exnote" data-id="${esc(e.id)}" aria-label="Notiz zur Übung bearbeiten: ${esc(e.note)}">${ICON.note}<span>${esc(e.note)}</span></button>`:''}
+  return`${head(`<span translate="no">${esc(devs(id).length?e.dev:e.name)}</span>`,1,'<button class="link ract" data-a="exedit">Bearbeiten</button>')}${(sub=>sub?`<p class="mut small exst">${sub}</p>`:'')([devs(id).length?`<span translate="no">${esc(e.fn)}</span>`:'',e.arch?'Archiviert':'',t==='weight'?'':devs(id).length?esc(tr(TYPES[t])):TYPES[t],mgOf(e)?esc(tr(MGL[mgOf(e)])):''].filter(Boolean).join(' · '))}${e.note?`<button class="exnote" data-a="exnote" data-id="${esc(e.id)}" aria-label="Notiz zur Übung bearbeiten: ${esc(e.note)}">${ICON.note}<span>${esc(e.note)}</span></button>`:''}
   ${!ET?`<p class="mut exnone">${TL('Nach dem ersten Training mit dieser Übung siehst du hier Rekorde und Verlauf.','After your first workout with this exercise you’ll see records and history here.')}</p>`:`<div class="seg vseg"><button class="${ET==='rek'?'on':''}" data-a="vtab" data-k="exTab" data-v="rek">Rekorde</button><button class="${ET==='ver'?'on':''}" data-a="vtab" data-k="exTab" data-v="ver">Verlauf</button></div>${ET==='ver'?`${new Set(R0.h.map(h=>new Date(h.s.start).toDateString())).size<2?'':`<div class="seg mseg">${ms.map(m=>`<button class="${m[0]===mk?'on':''}" data-a="metric" data-m="${m[0]}">${(t==='time'?{maxR:'Längste Zeit',tot:'Zeit gesamt'}[m[0]]:SHORT[m[0]])||uTxt(m[1])}</button>`).join('')}</div>
   <svg id="chart" role="img" aria-label="Verlauf ${esc(uTxt(md[1]))}"></svg>`}<h2>Alle Trainings</h2>${R0.h.slice().reverse().map(h=>{const m=metr(h.sets);return`<div class="hist"><div class="row"><span class="d sp">${dstr(h.s.start)}</span></div>${setLines(t,h.sets)}</div>`}).join('')}`:`<div class="rlist">${tiles}</div>${rm}`}`}`;
 }
@@ -2139,6 +2178,7 @@ function drawChart(){
 let lastViewKey='';
 const vKey=()=>ui.tab+ui.sub+ui.id+ui.editing+(ui.sub==='plan'?'/'+ui.openG:'');
 function render(){
+  while(ui.sub==='fam'&&!famLive(ui.id).length){const b=ui.back;ui.tab=b?b.tab:ui.tab;ui.sub=b?b.sub:null;ui.id=b?b.id:null;ui.back=b?b.stack:null}
   const key=vKey();
   try{app.innerHTML=view()}catch(e){console.error(e);let nt='';try{nt=notices()}catch(_){nt=loadLock?'<div class="notice"><b>Daten konnten nicht aktualisiert werden.</b> Zum Schutz wird gerade nichts gespeichert.</div>':''}app.innerHTML=nt+'<div class="notice"><b>Diese Ansicht lässt sich gerade nicht anzeigen.</b> Deine gespeicherten Daten bleiben unverändert. Über das Zahnrad kannst du ein Backup sichern oder laden.</div>'}
   document.body.classList.toggle('sub',!!ui.sub);document.body.dataset.tab=ui.tab;document.body.classList.toggle('fresh',ui.tab==='training'&&!ui.sub&&!active()&&!ui.editing&&storageOk&&isFresh());
@@ -2201,15 +2241,15 @@ function snapshotUndo(ids,msg){const prev=ids.map(id=>[id,items[id]?clone(items[
 
 function pickExercise(title,cb,mg){sheet(`<h2>${title}</h2><div class="pkhd"><input class="in" data-f="pq" placeholder="Suchen" aria-label="Übung suchen"><button class="btn2 pknew" data-a="pnewf">+ Neue Übung</button></div><div class="list" id="pl" style="margin:10px 0">${pickList('',mg)}</div>
   <button class="btn2" style="width:100%" data-a="close">Abbrechen</button>`,{pick:cb,ptitle:title,pmg:mg})}
-function pickList(q,mg){const L=all('ex').filter(e=>!e.arch).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'de')),li=e=>`<button class="li" data-a="pex" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.name)}</div></div></button>`;
+function pickList(q,mg){const F=new Map(famRows(all('ex').filter(e=>!e.arch).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase()))).map(r=>[r.e,r])),L=[...F.keys()],li=e=>{const r=F.get(e);return`<button class="li" data-a="pex" data-id="${esc(e.id)}"><div class="grow"><div class="t"${r.n?' translate="no"':''}>${esc(r.t)}</div>${r.n?`<div class="s">${nDev(r.n)}</div>`:''}</div></button>`};
   return (L.some(mgOf)?mgSections(L,li,'hlb',mg):L.map(li).join(''))||(q.trim()?`<button class="li pcr" data-a="pcreate" data-q="${esc(q.trim())}"><div class="grow"><div class="t">„${esc(q.trim())}“ anlegen</div><div class="s">Neue Übung mit diesem Namen</div></div></button>`:'<p class="mut">Noch keine Übungen. Lege oben eine an.</p>')}
 const exUsed=id=>all('sess').some(s=>(s.items||[]).some(it=>(it.sets?.[id]||[]).some(x=>x.r>0)));
-function exForm(e,o){o=o||{};const nm=o.name!=null?o.name:e?.name||'';const used=e&&exUsed(e.id),allowed=!used?Object.keys(TYPES):e.type==='reps'?['reps','assist']:[e.type],fold=!!o.pick&&!e&&(ui.sub==='plan'||ui.sub==='blk');
-  sheet(`<h2>${e?'Übung bearbeiten':'Neue Übung'}</h2><label class="lb" for="exn">Name</label><input class="in" id="exn" value="${esc(nm)}">${fold?`<details class="xman"><summary>${TL('Mehr','More')}</summary>`:''}<div class="grp exo">${selRow('Muskelgruppe','id="exmg"',[['','Keine'],...MG],mgOf(e))}${selRow(TL('Was du einträgst','What you log'),'id="ext" data-f="ext"',allowed.map(k=>[k,TYPES[k]]),e?.type)}<div id="exsw" ${(e?.type||'weight')==='weight'?'':'hidden'}><label class="cb"><input type="checkbox" id="exside" ${e?.side?'checked':''}> Gewicht je Seite</label></div></div>
+function exForm(e,o){o=o||{};const dv=!!e&&devs(e.id).length>0,nm=o.name!=null?o.name:dv?String(e.dev):e?.name||'';const used=e&&exUsed(e.id),allowed=dv?[e.type]:!used?Object.keys(TYPES):e.type==='reps'?['reps','assist']:[e.type],fold=!!o.pick&&!e&&(ui.sub==='plan'||ui.sub==='blk');
+  sheet(`<h2>${dv?TL('Gerät bearbeiten','Edit machine'):e?'Übung bearbeiten':'Neue Übung'}</h2><label class="lb" for="exn">${dv?TL('Gerät für ','Machine for ')+`<span translate="no">${esc(e.fn)}</span>`:'Name'}</label><input class="in" id="exn" value="${esc(nm)}">${fold?`<details class="xman"><summary>${TL('Mehr','More')}</summary>`:''}<div class="grp exo">${selRow('Muskelgruppe','id="exmg"',[['','Keine'],...MG],mgOf(e))}${selRow(TL('Was du einträgst','What you log'),'id="ext" data-f="ext"',allowed.map(k=>[k,TYPES[k]]),e?.type)}<div id="exsw" ${(e?.type||'weight')==='weight'?'':'hidden'}><label class="cb"><input type="checkbox" id="exside" ${e?.side?'checked':''}> Gewicht je Seite</label></div></div>
   ${used?`<p class="small mut">${TL('Ob du hier Gewicht, Wiederholungen oder Zeit einträgst, steht fest, weil du mit dieser Übung schon trainiert hast.','You can’t switch between weight, reps and time any more because you’ve already trained with this exercise.')}</p>`:''}<label class="lb" for="exnf">Notiz</label><textarea class="in" id="exnf" data-f="exnf" rows="2" placeholder="z. B. Sitzeinstellung">${esc(e?.note||'')}</textarea>${fold?'</details>':''}
   
   ${e&&(e.aliases||[]).length?`<label class="lb">Gemerkte Namen beim Import</label><div class="alist">${e.aliases.map(a=>`<div class="al"><span class="grow">${esc(a)}</span><button class="link" data-a="alrm" data-v="${esc(a)}" aria-label="${esc(a)} vergessen">Vergessen</button></div>`).join('')}</div><p class="small mut">Diese Namen ordnet die App beim Import automatisch dieser Übung zu.</p>`:''}
-  ${e&&!o.inline?`<div class="grp exx">${e.arch?mRow('exunarch2','Wiederherstellen'):''}${mRow('exmerge','Mit anderer Übung zusammenführen')}${e.arch?'':mRow('exdel',used?'Übung archivieren':'Übung löschen','dz')}</div>`:''}<div class="list"><button class="btn big" data-a="exsave">${fold?TL('Hinzufügen','Add'):o.pick?'Anlegen und auswählen':'Speichern'}</button><button class="btn2" data-a="${o.pick?'pkback':'close'}">Abbrechen</button></div>`,{ex:e?.id,pick:o.pick,ptitle:o.ptitle,pmg:o.pmg});const nt=$('#exnf');if(nt&&nt.value)noteH(nt)}
+  ${e&&!o.inline?`<div class="grp exx">${e.arch?mRow('exunarch2','Wiederherstellen'):''}${e.arch?'':`<button class="gr" data-a="${dv?'famedit':'famnew'}" data-id="${esc(dv?e.fam:e.id)}"><span class="grow">${dv?TL('Alle Geräte bearbeiten','Edit all machines'):TL('Gleiche Übung, anderes Gerät','Same exercise, other machine')}</span><span class="chev">›</span></button>`}${mRow('exmerge','Mit anderer Übung zusammenführen')}${e.arch?'':mRow('exdel',dv?used?TL('Gerät archivieren','Archive machine'):TL('Gerät löschen','Delete machine'):used?'Übung archivieren':'Übung löschen','dz')}</div>`:''}<div class="list"><button class="btn big" data-a="exsave">${fold?TL('Hinzufügen','Add'):o.pick?'Anlegen und auswählen':'Speichern'}</button><button class="btn2" data-a="${o.pick?'pkback':'close'}">Abbrechen</button></div>`,{ex:e?.id,pick:o.pick,ptitle:o.ptitle,pmg:o.pmg});const nt=$('#exnf');if(nt&&nt.value)noteH(nt)}
 
 
 /* 1.0.0-alpha.2: Gewicht je Seite. Beim Umschalten einer Übung mit Einträgen werden kg auf Wunsch umgerechnet (Undo über Toast) */
@@ -2218,6 +2258,7 @@ function exApply(id,v,f){const isNew=!id||!items[id];const o=isNew?{id:uid('ex')
   if(!isNew&&f!==1){const ss=sideSessions(id);snapshotUndo([id,...ss.map(s=>s.id),...all('blk').filter(b=>b.ex.includes(id)).map(b=>b.id)],f<1?'Gewichte halbiert':'Gewichte verdoppelt');
     for(const s of ss){for(const it of s.items)for(const x of (it.sets&&it.sets[id])||[]){for(const k of ['kg','ke','tot'])if(x[k]!=null)x[k]=x[k]*f;delete x.pr}put(s)}}
   if(!isNew&&o.name!==v.name)for(const b of all('blk'))if(b.ex.includes(id)&&(b.name||'').trim()===o.name){b.name=v.name;put(b)}
+  if(v.dev)o.dev=v.dev;else if(o.fam&&o.name!==v.name)famOut(o);
   o.name=v.name;o.type=v.type;if(v.note)o.note=v.note;else delete o.note;if(v.mg&&MGL[v.mg])o.mg=v.mg;else delete o.mg;if(v.side)o.side=true;else delete o.side;
   put(o);closeSheet();if(cb)cb(o.id);else render()}
 /* ---------- timer ---------- */
@@ -2263,7 +2304,7 @@ function makeSets(it,id){if(it.sets[id]&&it.sets[id].length)return;const c=cfgOf
 function newSession(name,planId,groups){
   const prevS=all('sess').filter(x=>x.end).sort((a,b)=>b.start-a.start);
   const lastPick=g=>{for(const x of prevS){const it=x.items.find(i=>i.gid&&i.gid===g.id);if(it&&it.pick)return it.pick}return null};
-  toastEl.hidden=true;undoFn=null;const s={id:uid('se'),kind:'sess',plan:planId||null,name,start:Date.now(),end:null,items:groups.map(g=>{const opts=g.ex.filter(id=>items[id]&&!items[id].arch);const it={k:uid('i'),gid:g.id,name:g.name,opts,pick:null,rest:g.rest||settings().rest,warm:g.warm,work:g.work,reps:g.reps,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined,sets:{}};
+  toastEl.hidden=true;undoFn=null;const s={id:uid('se'),kind:'sess',plan:planId||null,name,start:Date.now(),end:null,items:groups.map(g=>{const opts=withDevs(g.ex.filter(id=>items[id]&&!items[id].arch));const it={k:uid('i'),gid:g.id,name:g.name,opts,pick:null,rest:g.rest||settings().rest,warm:g.warm,work:g.work,reps:g.reps,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined,sets:{}};
     const lp=opts.length===1?opts[0]:null;if(lp&&opts.includes(lp)){it.pick=lp;makeSets(it,lp)}return it})};
   put(s);ui.tab='training';ui.sub=null;history.replaceState(null,'','#training');render();
 }
@@ -2506,14 +2547,15 @@ const act={
   free:()=>newSession('Freies Training',null,[]),
   note:b=>{const {s,it,i,j,sets}=ctx(b);const x=sets&&sets[j];if(x&&x.nh){delete x.nh;put(s)}ui.noteOpen[s.id+':'+(it.k||i)+':'+j]=true;render();const el=app.querySelector(`[data-i="${i}"] .setnote[data-s="${j}"] textarea`);el&&el.focus()},
   nclr:b=>{const {s,it,i,j,sets}=ctx(b);const x=sets&&sets[j];if(!x)return;const had=x.n;x.n='';delete x.n;x.nh=true;delete ui.noteOpen[s.id+':'+(it.k||i)+':'+j];put(s);render();if(had)toast('Notiz gelöscht',()=>{x.n=had;delete x.nh;put(s);render()});else if(b.closest('.setnote')&&b.closest('.setnote').querySelector('.nh'))toast('Notiz vom letzten Mal ausgeblendet',()=>{delete x.nh;put(s);render()})},
-  pick:b=>{const {s,it}=ctx(b);const prev=clone(s);it.pick=b.dataset.id;makeSets(it,it.pick);put(s);render()},
+  fopen:b=>{const {s,it,i}=ctx(b),k=s.id+':'+(it.k||i)+':'+b.dataset.id;ui.open[k]=!ui.open[k];render();app.querySelector(`[data-i="${i}"] [data-a=fopen][data-id="${CSS.escape(b.dataset.id)}"]`)?.focus({preventScroll:true})},
+  pick:b=>{const {s,it}=ctx(b);it.pick=b.dataset.id;if(!it.opts.includes(it.pick)){it.opts.push(it.pick);if(undoFn){undoFn=null;toastEl.hidden=true}}makeSets(it,it.pick);put(s);render()},
   muscles:()=>openSub('mus'),
   replay:b=>{const s=items[b.dataset.id];if(s&&s.end)story(s,sessPrs(s),null)},
   mrev:b=>{try{monthStory(+b.dataset.t)}catch(e){console.error(e);toast(TL('Der Rückblick lässt sich gerade nicht anzeigen.','The review can’t be shown right now.'))}},
   recinfo:b=>{ui.exTab='rek';openSub('ex',b.dataset.id)},
   addopt:b=>{const {s,it}=ctx(b);pickExercise(TL('Andere Übung','Another exercise'),id=>{if(!it.opts.includes(id))it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
     const pl=s.plan&&items[s.plan],g=B(pl&&it.gid&&pl.groups.find(x=>x.id===it.gid));
-    if(g&&!g.ex.includes(id)){g.ex.push(id);put(g);toast(TL(exName(id)+' steht jetzt auch im Plan zur Auswahl',exName(id)+' can now also be chosen in your plan'))}
+    if(g&&!hasEx(g.ex,id)){g.ex.push(id);put(g);toast(TL(uName(id)+' steht jetzt auch im Plan zur Auswahl',uName(id)+' can now also be chosen in your plan'))}
     render()},mgOf(items[it.pick||it.opts.find(id=>items[id])]))},
   additem:()=>{const s=cur();pickExercise('Übung hinzufügen',id=>{const it={k:uid('i'),gid:null,name:'Zusätzlich',opts:[id],pick:id,rest:settings().rest,warm:0,work:3,reps:'',sets:{}};makeSets(it,id);s.items.push(it);put(s);render()})},
   rmitem:b=>{const {s,i}=ctx(b);const nm=s.items[i].pick?exName(s.items[i].pick):gName(itG(s.items[i]));snapshotUndo([s.id],TL(nm+' entfernt',nm+' removed'));s.items.splice(i,1);put(s);render()},
@@ -2554,6 +2596,7 @@ const act={
   tminus:()=>{ui.timerEnd-=15000;ui.timerDur=Math.max(15,ui.timerDur-15);lsSet(ROOT+'.timer',JSON.stringify([ui.timerEnd,ui.timerDur]));tick()},
   tplus:()=>{ui.timerEnd+=15000;ui.timerDur+=15;lsSet(ROOT+'.timer',JSON.stringify([ui.timerEnd,ui.timerDur]));tick()},
   tstop:()=>stopTimer(),
+  faminfo:b=>{closeSheet();openSub('fam',b.dataset.id)},
   exinfo:(b,e)=>{e.preventDefault();closeSheet();openSub('ex',b.dataset.id)},
   allsess:()=>openSub('all',null),
   opensess:b=>openSub('sess',b.dataset.id),
@@ -2577,50 +2620,59 @@ const act={
     sheet(`<h2>${TL('Übung übernehmen','Use an exercise')}</h2><p class="small mut">${TL('Tippe eine Übung an. Änderungen gelten dann an allen Tagen mit dieser Übung. Mit „Kopie“ gelten sie nur hier.','Tap an exercise. Changes then apply on every day that uses it. With “Copy” they only apply here.')}</p>${blkSections(blks,row,'list')}
     <div class="list" style="margin-top:12px"><button class="btn2" data-a="close">Abbrechen</button></div>`)},
   /* pick an exercise straight away; its block is created along with it and takes its name */
-  gaddfirst:()=>{const pid=ui.id,cb=id=>{const p=items[pid];if(!p)return;const b=newBlock();b.ex=[id];b.name=exName(id);if(exType(id)==='time'){b.warm=0;b.reps=''}put(b);p.groups.push({id:uid('g'),bid:b.id});put(p);render()};
+  gaddfirst:()=>{const pid=ui.id,cb=id=>{const p=items[pid];if(!p)return;const b=newBlock();b.ex=[id];b.name=uName(id);if(exType(id)==='time'){b.warm=0;b.reps=''}put(b);p.groups.push({id:uid('g'),bid:b.id});put(p);render()};
     if(all('ex').some(e=>!e.arch))pickExercise('Übung hinzufügen',cb);else{exForm(null,{pick:cb,ptitle:'Übung hinzufügen',name:''});$('#exn')?.focus()}},
   glink:b=>{const p=items[ui.id],o=items[b.dataset.id];if(!o)return;closeSheet();p.groups.push({id:uid('g'),bid:o.id});put(p);render()},
   gcopy:b=>{const p=items[ui.id],o=items[b.dataset.id];if(!o)return;closeSheet();const n=newBlock(o);n.ex=n.ex.filter(e=>items[e]);put(n);p.groups.push({id:uid('g'),bid:n.id});put(p);render()},
   gunlink:b=>{const {p,r,g}=planOf(b);const nid=uid('blk');snapshotUndo([p.id,nid],TL('Änderungen gelten jetzt nur für diesen Tag','Changes now only apply to this day'));const n=newBlock(g,nid);r.bid=n.id;put(p);render()},
-  gexcfg:b=>{const {p,gi,g}=planOf(b),id=b.dataset.id;if(g.ex.length<2){const e=items[id];if(e)exForm(e,{inline:true});return}act.gexsheet({pid:p?p.id:null,gi,ex:id,bid:g.id})},
+  gexcfg:b=>{const {p,gi,g}=planOf(b),id=b.dataset.id;const c={pid:p?p.id:null,gi,ex:id,bid:g.id};if(devs(id).length){act.gfam(c);return}if(g.ex.length<2){const e=items[id];if(e)exForm(e,{inline:true});return}act.gexsheet(c)},
+  /* an exercise with several machines: sets for all of them, or for a single one */
+  gfam:c=>{const g=items[c.bid],L=devs(c.ex).map(e=>e.id);if(!g||!L.length)return;const v=cfgOf(g,L[0]),w=exType(L[0])==='weight',one=units(g.ex).length<2,sg=x=>JSON.stringify(cfgOf(g,x)),was=sheetCtx&&sheetCtx.gx;
+    sheet(`<h2 translate="no">${esc(uName(c.ex))}</h2>${one?'':`<p class="small mut" style="margin:-4px 0 12px">${TL('Gilt für alle Geräte dieser Übung.','For all machines of this exercise.')}</p><div class="grp gset">${setRows(v,'c',exType(L[0])==='time')}${w?`<label class="cb"><input type="checkbox" data-f="cad" ${v.adapt?'checked':''}> ${TL('Letzter Satz adaptiv','Last set adaptive')}</label>`:''}</div>`}
+    <label class="lb">${TL('Nur für ein Gerät','For one machine only')}</label><div class="grp">${L.map(id=>`<button class="gr" data-a="gdev" data-id="${esc(id)}"><span class="grow" translate="no">${esc(items[id].dev)}${(one||sg(id)!==sg(L[0]))&&g.cfg&&g.cfg[id]?`<span class="gs">${TL('Eigene Sätze: ','Own sets: ')}${cfgSum(g,id)}</span>`:''}</span><span class="chev">›</span></button>`).join('')}</div>
+    <div class="grp"><button class="gr" data-a="famedit" data-id="${esc(items[c.ex].fam)}"><span class="grow">${TL('Geräte bearbeiten','Edit machines')}</span></button>${one?'':mRow('gfamdel',TL('Aus der Auswahl entfernen','Remove from the choices'),'dz')}</div><button class="btn2 big" data-a="close">Fertig</button>`,{...c,gx:1,exs:L});if(was)sheetEl.querySelector('.sh').style.animation='none'},
+  gdev:b=>{const c=sheetCtx;if(c)act.gexsheet({pid:c.pid,gi:c.gi,bid:c.bid,ex:b.dataset.id,fam:c.ex,gx:1})},
+  gdevback:()=>{const c=sheetCtx;if(c)act.gfam({pid:c.pid,gi:c.gi,bid:c.bid,ex:c.fam})},
+  gfamdel:()=>{const c=sheetCtx,g=c&&items[c.bid];if(!g||!c.exs)return;const n=uName(c.ex),X=new Set(c.exs);closeSheet();snapshotUndo([g.id],TL(n+' entfernt',n+' removed'));g.ex=g.ex.filter(x=>!X.has(x));if(g.cfg){for(const x of X)delete g.cfg[x];if(!Object.keys(g.cfg).length)delete g.cfg}if(g.ex.length&&(X.size&&[n,...c.exs.map(exName)].some(x=>xKey(x)===xKey(g.name||''))))g.name=uName(g.ex[0]);put(g);render()},
   gexsheet:c=>{const g=items[c.bid],id=c.ex;if(!g)return;const own=!!(g.cfg&&g.cfg[id]),v=cfgOf(g,id),was=sheetCtx&&sheetCtx.gx;
-    sheet(`<h2 translate="no">${esc(exName(id))}</h2><p class="small mut" style="margin:-4px 0 12px">${TL('Gilt nur für diese Übung.','Only for this exercise.')}</p><div class="grp gset">${setRows(v,'c',exType(id)==='time')}${exType(id)==='weight'?`<label class="cb"><input type="checkbox" data-f="cad" ${v.adapt?'checked':''}> ${TL('Letzter Satz adaptiv','Last set adaptive')}</label>`:''}</div>
-    <div class="grp">${own?mRow('gexreset',TL('Sätze wie bei den anderen','Same sets as the others')):''}<button class="gr" data-a="exeditid" data-id="${esc(id)}"><span class="grow">Übung bearbeiten</span></button>${mRow('gexdel',TL('Aus der Auswahl entfernen','Remove from the choices'),'dz')}</div><button class="btn2 big" data-a="close">Fertig</button>`,{...c,gx:1});if(was)sheetEl.querySelector('.sh').style.animation='none'},
-  gexset:(k,val)=>{const c=sheetCtx,g=c&&items[c.bid];if(!g)return;const v=cfgOf(g,c.ex);v[k]=k==='reps'&&exType(c.ex)==='time'?secs(val):val;const n={warm:v.warm??0,work:v.work??3,reps:v.reps||'',adapt:!!v.adapt};g.cfg=g.cfg||{};delete g.cfg[c.ex];const d=cfgOf(g,c.ex);
-    if(!(n.warm===(d.warm??0)&&n.work===(d.work??3)&&n.reps===(d.reps||'')&&n.adapt===!!d.adapt))g.cfg[c.ex]=n;if(!Object.keys(g.cfg).length)delete g.cfg;put(g);render();act.gexsheet(c)},
+    sheet(`<h2 translate="no">${esc(exName(id))}</h2><p class="small mut" style="margin:-4px 0 12px">${c.fam?TL('Gilt nur für dieses Gerät.','Only for this machine.'):TL('Gilt nur für diese Übung.','Only for this exercise.')}</p><div class="grp gset">${setRows(v,'c',exType(id)==='time')}${exType(id)==='weight'?`<label class="cb"><input type="checkbox" data-f="cad" ${v.adapt?'checked':''}> ${TL('Letzter Satz adaptiv','Last set adaptive')}</label>`:''}</div>
+    <div class="grp">${own?mRow('gexreset',TL('Sätze wie bei den anderen','Same sets as the others')):''}<button class="gr" data-a="exeditid" data-id="${esc(id)}"><span class="grow">${c.fam?TL('Gerät bearbeiten','Edit machine'):'Übung bearbeiten'}</span></button>${c.fam?'':mRow('gexdel',TL('Aus der Auswahl entfernen','Remove from the choices'),'dz')}</div><button class="btn2 big" data-a="${c.fam?'gdevback':'close'}">${c.fam?TL('Zurück','Back'):'Fertig'}</button>`,{...c,gx:1});if(was)sheetEl.querySelector('.sh').style.animation='none'},
+  gexset:(k,val)=>{const c=sheetCtx,g=c&&items[c.bid];if(!g)return;for(const id of c.exs||[c.ex]){const v=cfgOf(g,id);v[k]=k==='reps'&&exType(id)==='time'?secs(val):val;const n={warm:v.warm??0,work:v.work??3,reps:v.reps||'',adapt:!!v.adapt};g.cfg=g.cfg||{};delete g.cfg[id];const d=cfgOf(g,id);
+    if(!(n.warm===(d.warm??0)&&n.work===(d.work??3)&&n.reps===(d.reps||'')&&n.adapt===!!d.adapt))g.cfg[id]=n;if(!Object.keys(g.cfg).length)delete g.cfg}put(g);render();c.exs?act.gfam(c):act.gexsheet(c)},
   gexreset:()=>{const c=sheetCtx,g=c&&items[c.bid];if(!g)return;if(g.cfg){delete g.cfg[c.ex];if(!Object.keys(g.cfg).length)delete g.cfg}put(g);render();act.gexsheet(c)},
-  gexdel:()=>{const c=sheetCtx,g=c&&items[c.bid];if(!g)return;const n=exName(c.ex);closeSheet();const at=g.ex.indexOf(c.ex),nm=g.name,cw=cfgOf(g,c.ex),ob=/* the only one left had its own sets, they may move into the slot meanwhile */g.ex.length===2?g.ex.find(x=>x!==c.ex&&g.cfg&&g.cfg[x]):null,cf=g.cfg&&g.cfg[c.ex]?clone(g.cfg[c.ex]):null;toast(TL(n+' entfernt',n+' removed'),()=>{const h=items[c.bid];if(!h||h.ex.includes(c.ex))return;h.ex.splice(at,0,c.ex);h.name=nm;if(cf)h.cfg=Object.assign(h.cfg||{},{[c.ex]:cf});else if(ob&&!(h.cfg&&h.cfg[ob]))h.cfg=Object.assign(h.cfg||{},{[c.ex]:{warm:cw.warm??0,work:cw.work??3,reps:cw.reps||'',adapt:!!cw.adapt}});put(h);render()});g.ex=g.ex.filter(x=>x!==c.ex);if(g.cfg){delete g.cfg[c.ex];if(!Object.keys(g.cfg).length)delete g.cfg}if(g.ex.length&&xKey(g.name||'')===xKey(n))g.name=exName(g.ex[0]);put(g);render()},
+  gexdel:()=>{const c=sheetCtx,g=c&&items[c.bid];if(!g)return;const n=exName(c.ex);closeSheet();const at=g.ex.indexOf(c.ex),nm=g.name,cw=cfgOf(g,c.ex),ob=/* the only one left had its own sets, they may move into the slot meanwhile */g.ex.length===2?g.ex.find(x=>x!==c.ex&&g.cfg&&g.cfg[x]):null,cf=g.cfg&&g.cfg[c.ex]?clone(g.cfg[c.ex]):null;toast(TL(n+' entfernt',n+' removed'),()=>{const h=items[c.bid];if(!h||h.ex.includes(c.ex))return;h.ex.splice(at,0,c.ex);h.name=nm;if(cf)h.cfg=Object.assign(h.cfg||{},{[c.ex]:cf});else if(ob&&!(h.cfg&&h.cfg[ob]))h.cfg=Object.assign(h.cfg||{},{[c.ex]:{warm:cw.warm??0,work:cw.work??3,reps:cw.reps||'',adapt:!!cw.adapt}});put(h);render()});g.ex=g.ex.filter(x=>x!==c.ex);if(g.cfg){delete g.cfg[c.ex];if(!Object.keys(g.cfg).length)delete g.cfg}if(g.ex.length&&xKey(g.name||'')===xKey(n))g.name=uName(g.ex[0]);put(g);render()},
   /* reps that are not in the list */
   repsheet:c=>{const g=items[c.bid];if(!g)return;const tm=c.ex?exType(c.ex)==='time':tmBlk(g);sheet(`<h2>${tm?TL('Zeit','Time'):'Wiederholungen'}</h2><input class="in" id="grpn" maxlength="20" value="${esc(String((c.ex?cfgOf(g,c.ex):gCfg(g)).reps||''))}" placeholder="${tm?TL('z. B. 40 s','e.g. 40 s'):TL('z. B. 8–12','e.g. 8–12')}" enterkeyhint="done" autocomplete="off"><div class="list" style="margin-top:10px"><button class="btn big" data-a="repsave">Speichern</button><button class="btn2" data-a="repback">Abbrechen</button></div>`,c);const i=$('#grpn');i?.focus();i?.select()},
   repsave:()=>{const c=sheetCtx,g=c&&items[c.bid];if(!g)return;const v=$('#grpn').value.trim().replace(/(\d)\s*-\s*(?=\d)/g,'$1–');if(c.ex){act.gexset('reps',v);return}gset(g,'greps',v);put(g);closeSheet();render()},
-  repback:()=>{const c=sheetCtx;if(c?.ex)act.gexsheet(c);else closeSheet()},
+  repback:()=>{const c=sheetCtx;if(c?.exs)act.gfam(c);else if(c?.ex)act.gexsheet(c);else closeSheet()},
   exeditid:b=>{const e=items[b.dataset.id];if(e){closeSheet();exForm(e,{inline:true})}},
   exgroup:b=>{const v=b.dataset.v;ui.exGroup=v==='mg'?'mg':'';closeSheet();render()},
   exsort:()=>{const c=ui.exGroup==='mg'?'mg':'0';sheet(`<h2>Liste ordnen</h2><div class="grp">${[['0','A–Z'],['mg','Nach Muskelgruppe']].map(([v,l])=>`<button class="gr${c===v?' on':''}" data-a="exgroup" data-v="${v}" aria-pressed="${c===v}"><span class="grow">${l}</span><span class="ck">✓</span></button>`).join('')}</div><button class="btn2 big" data-a="close">Fertig</button>`)},
   gdel:b=>{if(b.disabled)return;b.disabled=true;const {p,gi,r,g}=planOf(b);const bid=r&&r.bid,empty=g&&!(g.ex||[]).length,n=g?gName(g):'';snapshotUndo([p.id].concat(bid?[bid]:[]),empty?TL('Entfernt','Removed'):TL(n+' entfernt',n+' removed'));p.groups.splice(gi,1);put(p);if(empty&&bid&&!plansUsing(bid).length)del(bid);act.back()},
   gup:b=>{const {p,gi}=planOf(b);if(gi>0){[p.groups[gi-1],p.groups[gi]]=[p.groups[gi],p.groups[gi-1]];put(p);render()}},
   gdown:b=>{const {p,gi}=planOf(b);if(gi<p.groups.length-1){[p.groups[gi+1],p.groups[gi]]=[p.groups[gi],p.groups[gi+1]];put(p);render()}},
-  gaddex:b=>{const {p,g}=planOf(b);pickExercise(g.ex.length?TL('Ersatzübung hinzufügen','Add a backup exercise'):'Übung hinzufügen',id=>{const first=!g.ex.length;gFold(g);if(!g.ex.includes(id))g.ex.push(id);if(!g.name)g.name=exName(id);if(first&&exType(id)==='time'&&(g.warm??1)===1&&(g.reps||'')==='8–12'){g.warm=0;g.reps=''}saveG(p,g);render()})},
+  gaddex:b=>{const {p,g}=planOf(b);pickExercise(g.ex.length?TL('Ersatzübung hinzufügen','Add a backup exercise'):'Übung hinzufügen',id=>{const first=!g.ex.length;gFold(g);if(!hasEx(g.ex,id))g.ex.push(id);if(!g.name)g.name=uName(id);if(first&&exType(id)==='time'&&(g.warm??1)===1&&(g.reps||'')==='8–12'){g.warm=0;g.reps=''}saveG(p,g);render()})},
   newex:()=>exForm(null),
   exedit:()=>exForm(items[ui.id]),
   exunarch2:()=>{closeSheet();act.exunarch()},
   exnote:b=>{const e=items[b.dataset.id];if(!e)return;closeSheet();sheet(`<h2>Notiz zur Übung</h2><p class="small mut" style="margin:-4px 0 10px">${esc(e.name)} · bleibt dauerhaft stehen, z. B. Sitzeinstellung oder Gewicht vom Schlitten.</p><textarea class="in" id="exnt" data-f="exnf" rows="3" placeholder="Notiz">${esc(e.note||'')}</textarea><div class="list" style="margin-top:12px"><button class="btn big" data-a="exntsave">Speichern</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{ex:e.id});const t=$('#exnt');if(t){t.focus();if(t.value)noteH(t)}},
   exntsave:()=>{const e=items[sheetCtx?.ex];if(!e)return;const v=$('#exnt').value.trim();if(v)e.note=v;else delete e.note;put(e);closeSheet();render()},
   exsave:()=>{const n=$('#exn').value.trim();if(!n){needName($('#exn'));return}const id=sheetCtx?.ex,type=$('#ext').value;
-    const v={name:n,type,note:$('#exnf')?.value.trim()||'',mg:$('#exmg')?.value||'',side:type==='weight'&&!!$('#exside')?.checked};
+    const D=id?devs(id):[],nm=D.length?`${items[id].fn} (${n})`:n;if(D.length&&famAll(items[id].fam).some(x=>x.id!==id&&xKey(x.dev)===xKey(n))){$('#exn').focus();toast(TL('Dieses Gerät gibt es schon.','This machine already exists.'));return}
+    const v={name:nm,dev:D.length?n:'',type,note:$('#exnf')?.value.trim()||'',mg:$('#exmg')?.value||'',side:type==='weight'&&!!$('#exside')?.checked};
     const o=id&&items[id];if(o&&!!o.side!==v.side&&type==='weight'){const ss=sideSessions(id),nn=ss.reduce((a,s)=>a+s.items.reduce((b,it)=>b+(it.sets[id]||[]).filter(x=>x.kg!=null||x.ke!=null||x.tot!=null).length,0),0);
       if(nn){const c=sheetCtx,f=v.side?.5:2,k0=ss.flatMap(s=>s.items.flatMap(it=>(it.sets[id]||[]).map(x=>x.kg))).find(k=>k>0);sheet(`<h2>${v.side?'Bisherige Gewichte auf eine Seite umrechnen?':'Bisherige Gewichte auf Gesamtgewicht umrechnen?'}</h2><p class="small mut" style="margin:-4px 0 12px">${nn} ${nn===1?'Satz':'Sätze'} in allen Trainings${k0?`, z. B. ${wf(k0)} → ${wf(k0*f)} ${U()}`:''}.</p><div class="list"><button class="btn big" data-a="exsconv" data-x="${f}">${v.side?'Halbieren':'Verdoppeln'}</button><button class="btn2 big" data-a="exsconv" data-x="1">Nicht umrechnen</button><button class="btn2 plain" data-a="exsback">Zurück</button></div>`,{ex:id,exv:v,exc:c});return}}
     exApply(id,v,1)},
   exsconv:b=>{const c=sheetCtx||{};if(!c.exv)return;exApply(c.ex,c.exv,+b.dataset.x||1)},
-  exsback:()=>{const c=sheetCtx||{},o=items[c.ex];if(!o)return closeSheet();exForm(Object.assign({},o,{name:c.exv.name,note:c.exv.note,mg:c.exv.mg,side:c.exv.side}),{inline:ui.sub!=='ex'})},
+  exsback:()=>{const c=sheetCtx||{},o=items[c.ex];if(!o)return closeSheet();exForm(Object.assign({},o,{name:c.exv.name,...(c.exv.dev?{dev:c.exv.dev}:{}),note:c.exv.note,mg:c.exv.mg,side:c.exv.side}),{inline:ui.sub!=='ex'})},
   pnewf:()=>{const c=sheetCtx||{},q=($('[data-f=pq]')?.value||'').trim();exForm(null,{pick:c.pick,ptitle:c.ptitle,pmg:c.pmg,name:q});setTimeout(()=>$('#exn')?.focus(),50)},
   pkback:()=>{const c=sheetCtx||{};if(c.pick)pickExercise(c.ptitle||'Übung wählen',c.pick,c.pmg);else closeSheet()},
-  exdel:()=>{const id=sheetCtx.ex,e=items[id];closeSheet();const used=exUsed(id);
+  exdel:()=>{const id=sheetCtx.ex,e=items[id],dv=devs(id).length>0;closeSheet();const used=exUsed(id);
     const refs=all('plan').filter(p=>p.groups.some(g=>g.ex&&g.ex.includes(id))).concat(all('blk').filter(b=>b.ex.includes(id))).map(o=>o.id);
-    ask(used?TL('Übung archivieren?','Archive exercise?'):TL('Übung löschen?','Delete exercise?'),used?'Archivieren':'Löschen',()=>{
-      snapshotUndo([id,...refs],used?'Übung archiviert':'Übung gelöscht');
-      for(const rid of refs){const o=items[rid];(o.groups||[o]).forEach(g=>{if(g.ex)g.ex=g.ex.filter(x=>x!==id)});put(o)}
-      if(used){e.arch=true;put(e)}else del(id);back()},used?TL('Sie verschwindet aus Listen und Plänen. ','It disappears from lists and plans. ')+KEEP():TL('Sie verschwindet auch aus deinen Plänen.','It also disappears from your plans.'))},
+    ask(dv?used?TL('Gerät archivieren?','Archive machine?'):TL('Gerät löschen?','Delete machine?'):used?TL('Übung archivieren?','Archive exercise?'):TL('Übung löschen?','Delete exercise?'),used?'Archivieren':'Löschen',()=>{
+      snapshotUndo([id,...refs],dv?used?TL('Gerät archiviert','Machine archived'):TL('Gerät gelöscht','Machine deleted'):used?'Übung archiviert':'Übung gelöscht');
+      for(const rid of refs){const o=items[rid];(o.groups||[o]).forEach(g=>{if(g.ex)g.ex=withDevs(g.ex).filter(x=>x!==id)});put(o)}
+      if(used){e.arch=true;put(e)}else del(id);back()},dv?TL('Die anderen Geräte bleiben. ','The other machines stay. ')+(used?KEEP():''):used?TL('Sie verschwindet aus Listen und Plänen. ','It disappears from lists and plans. ')+KEEP():TL('Sie verschwindet auch aus deinen Plänen.','It also disappears from your plans.'))},
   exunarch:()=>{const e=items[ui.id];if(!e)return;delete e.arch;put(e);render();toast('Wiederhergestellt. Füge die Übung bei Bedarf wieder einem Trainingstag hinzu.')},
   pex:b=>{const cb=sheetCtx?.pick;closeSheet();cb&&cb(b.dataset.id)},
   metric:b=>{ui.metric[exType(ui.id)]=b.dataset.m;render()},
@@ -2808,7 +2860,7 @@ function xParse(d){
   if(!P.length&&!Bk.length&&!E.length)E.push('Weder "plans" noch "blocks" enthalten.');
   return{prog,plans:P,blocks:Bk,exs,errors:E,warnings:W}}
 /* summary for the preview, also counts which exercises already exist */
-function xExisting(){const m=new Map(),L=all('ex').sort((a,b)=>(a.arch?1:0)-(b.arch?1:0));for(const e of L)if(!m.has(xKey(e.name)))m.set(xKey(e.name),e);for(const e of L)for(const a of e.aliases||[])if(!m.has(a))m.set(a,e);return m}
+function xExisting(){const m=new Map(),L=all('ex').sort((a,b)=>(a.arch?1:0)-(b.arch?1:0));for(const e of L)if(!m.has(xKey(e.name)))m.set(xKey(e.name),e);for(const e of L)for(const a of e.aliases||[])if(!m.has(a))m.set(a,e);for(const e of L){const D=devs(e.id);if(D[0]===e&&!m.has(xKey(e.fn)))m.set(xKey(e.fn),e)}return m}
 function xApply(r,map){
   const have=xExisting(),idOf=new Map(),created=[];let nMap=0;map=map||{};
   for(const [k,e] of r.exs){const mid=!have.has(k)&&map[k]&&items[map[k]]&&items[map[k]].kind==='ex'?items[map[k]]:null;
@@ -2979,11 +3031,72 @@ function exMerge(aId,bId){const A=items[aId],Bx=items[bId];if(!A||!Bx||A===Bx||A
   const sw=a=>[...new Set((a||[]).map(x=>x===aId?bId:x))];
   for(const id of touched){const o=items[id];
     if(o.kind==='sess'){for(const it of o.items||[]){const hadB=(it.opts||[]).includes(bId)||!!(it.sets&&it.sets[bId]);if(it.sets&&it.sets[aId]){it.sets[bId]=(it.sets[bId]||[]).concat(it.sets[aId]);delete it.sets[aId]}if(it.pick===aId)it.pick=bId;if(it.opts)it.opts=sw(it.opts);if(it.cfg&&it.cfg[aId]){if(!hadB&&!it.cfg[bId])it.cfg[bId]=it.cfg[aId];delete it.cfg[aId]}}put(o)}
-    if(o.kind==='blk'){const hadB=(o.ex||[]).includes(bId);o.ex=sw(o.ex);if(o.cfg&&o.cfg[aId]){if(!hadB&&!o.cfg[bId])o.cfg[bId]=o.cfg[aId];delete o.cfg[aId];if(!Object.keys(o.cfg).length)delete o.cfg}put(o)}
+    if(o.kind==='blk'){const hadB=(o.ex||[]).includes(bId);o.ex=sw(withDevs(o.ex||[]));if(o.cfg&&o.cfg[aId]){if(!hadB&&!o.cfg[bId])o.cfg[bId]=o.cfg[aId];delete o.cfg[aId];if(!Object.keys(o.cfg).length)delete o.cfg}put(o)}
     if(o.kind==='plan'){for(const g of o.groups||[])if(Array.isArray(g.ex))g.ex=sw(g.ex);put(o)}}
   const al=new Set(Bx.aliases||[]);al.add(xKey(A.name));(A.aliases||[]).forEach(x=>al.add(x));al.delete(xKey(Bx.name));Bx.aliases=[...al].slice(-30);
   if(A.note&&A.note!==Bx.note)Bx.note=Bx.note?Bx.note+' · '+A.note:A.note;if(Bx.arch&&!A.arch)Bx.arch=false;if(!mgOf(Bx)&&mgOf(A))Bx.mg=A.mg;
-  put(Bx);del(aId);return true}
+  if(A.fm&&A.fam&&A.fam===Bx.fam)Bx.fm=true;put(Bx);del(aId);return true}
+/* ---------- 1.0.0-alpha.16: one exercise, several machines ---------- */
+const famOut=e=>{delete e.fam;delete e.fn;delete e.dev;delete e.fm};
+const famSplit=n=>{const m=String(n).match(/^(.*\S)\s*[(\[]([^()\[\]]+)[)\]]\s*$/);return m?{core:m[1].trim(),dev:m[2].trim()}:{core:String(n).trim(),dev:''}};
+/* proposed names: brackets are the machine, otherwise the words that the names don't share */
+function famGuess(names){const P=names.map(famSplit),W=t=>t.split(/\s+/).filter(Boolean),low=t=>W(t).map(w=>xKey(w)),com=W(P[0].core).filter(w=>P.every(p=>low(p.core).includes(xKey(w)))),fn=com.join(' ').replace(/^[\s\-–,/]+|[\s\-–,/]+$/g,'')||P[0].core,F=new Set(low(fn));
+  return{fn,dev:P.map(p=>p.dev||(com.length?W(p.core).filter(w=>!F.has(xKey(w))).join(' ').replace(/^[\s\-–,/]+|[\s\-–,/]+$/g,''):p.core===fn?'':p.core))}}
+/* step 1: which entries are the same exercise? C={fam: existing group, base: id, on: chosen ids} */
+function famPick(C){const A=items[C.base];if(!A)return;const mem=famLive(C.fam),pool=all('ex').filter(e=>e.id!==A.id&&!e.arch&&e.type===A.type&&(e.fam===C.fam&&C.fam||!devs(e.id).length)),nm=C.fam?String(A.fn):A.name,sg=exSuggest(nm,A.type,pool.filter(e=>!mem.includes(e))).list,top=[A,...mem.filter(e=>e!==A),...sg],rest=pool.filter(e=>!top.includes(e)).sort((x,y)=>x.name.localeCompare(y.name,'de'));
+  const row=e=>{const l=lastOf(e.id),on=C.on.includes(e.id);return`<button class="gr${on?' on':''}" data-a="fampk" data-id="${esc(e.id)}" role="checkbox" aria-checked="${on}"${e===A&&!C.fam?' disabled':''}><span class="grow"><span translate="no">${esc(e.name)}</span>${l?`<span class="gs">${TL('zuletzt','last:')} ${dshort(l.s.start)}</span>`:''}</span><span class="ck">✓</span></button>`};
+  sheet(`<h2>${TL('Welche Einträge sind dieselbe Übung?','Which entries are the same exercise?')}</h2><p class="small mut" style="margin:-4px 0 14px">${TL('Jedes Gerät behält seine Gewichte, seinen Verlauf und seine Rekorde.','Each machine keeps its own weights, history and records.')}</p>
+  <div class="grp">${top.map(row).join('')}</div>${rest.length?`<details class="xman"><summary>${TL('Andere Übungen','Other exercises')}</summary><div class="grp">${rest.map(row).join('')}</div></details>`:''}
+  <div class="list" style="margin-top:14px"><button class="btn big" data-a="famnext">${TL('Weiter','Next')}</button><button class="btn2" data-a="close">Abbrechen</button></div>`,{fp:C})}
+/* step 2: names and main machine. S={fam, base, name, rows:[{id|null, dev}], main: index, was: ids that belonged to it} */
+function famNames(S,foc){const ed=!!S.fam&&!S.pk,old=S.rows.filter(r=>r.id).length,neu=!S.fam&&old<2;
+  sheet(`<h2>${ed?TL('Geräte bearbeiten','Edit machines'):neu?TL('Neues Gerät','New machine'):TL('So heißen sie danach','Their new names')}</h2><label class="lb" for="fmn">Übung</label><input class="in" id="fmn" maxlength="80" value="${esc(S.name)}" autocomplete="off">
+  <label class="lb">${TL('Geräte','Machines')}</label>${S.rows.map((r,k)=>`${S.hint?`<p class="small mut fmo">${r.id?TL('Bisher ','Previously ')+`<span translate="no">${TL('„','“')}${esc(exName(r.id))}${TL('“','”')}</span>`+(l=>l?TL(', zuletzt ',', last: ')+dshort(l.s.start):'')(lastOf(r.id)):TL('Neu','New')}</p>`:''}<div class="fmr"><input class="in" data-f="famd" data-k="${k}" maxlength="60" value="${esc(r.dev)}" placeholder="${TL('Hersteller oder Studio','Maker or gym')}" aria-label="${TL('Gerät','Machine')} ${k+1}" autocomplete="off">${r.id?'':`<button class="nx" data-a="famrm" data-k="${k}" aria-label="${TL('Gerät entfernen','Remove machine')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}</div>`).join('')}
+  <button class="link fmadd" data-a="famplus">${TL('+ Neues Gerät','+ New machine')}</button>${ed?`<button class="link fmadd" data-a="famlink">${TL('Vorhandene Übung wählen','Choose an existing exercise')}</button>`:''}
+  ${S.rows.length>1?`<div class="grp" translate="no">${selRow(TL('Hauptgerät','Main machine'),'data-f="famm"',S.rows.map((r,k)=>[k,r.dev||TL('Gerät ','Machine ')+(k+1)]),S.main)}</div><p class="small mut fmh">${TL('Im Training wählt ein Tipp auf die Übung dieses Gerät.','In a workout, one tap on the exercise picks this machine.')}</p>`:''}
+  <div class="list" style="margin-top:14px"><button class="btn big" data-a="famsave">${ed||S.fam||neu?'Speichern':TL('Zusammenfassen','Combine')}</button><button class="btn2" data-a="${ed||S.pk?.solo?'close':'famback'}">${ed||S.pk?.solo?'Abbrechen':TL('Zurück','Back')}</button></div>${ed?`<div class="grp exx" style="margin-top:18px">${mRow('famsplit',TL('Geräte wieder trennen','Separate the machines'),'dz')}</div>`:''}`,{fs:S});
+  if(foc!=null)sheetEl.querySelector(`[data-f=famd][data-k="${foc}"]`)?.focus()}
+function famRead(){const S=sheetCtx&&sheetCtx.fs;if(!S)return null;S.name=$('#fmn').value.trim();sheetEl.querySelectorAll('[data-f=famd]').forEach(i=>{S.rows[+i.dataset.k].dev=i.value.trim()});return S}
+function famApply(S){
+  const old=S.rows.filter(r=>r.id&&items[r.id]),gone=(S.was||[]).filter(id=>items[id]&&!S.rows.some(r=>r.id===id)),mk=old.find(r=>r===S.rows[S.main])||old[0],M=items[mk.id],
+    neu=S.rows.filter(r=>!r.id);neu.forEach(r=>{r.nid=uid('ex')});
+  const names=new Set([...old.map(r=>items[r.id].name),...old.map(r=>String(items[r.id].fn||''))].filter(Boolean).map(xKey)),
+    blks=all('blk').filter(b=>names.has(xKey(b.name||''))&&b.ex.some(id=>old.some(r=>r.id===id))||neu.length&&b.cfg&&b.cfg[M.id]);
+  const own=all('blk').filter(b=>b.ex.length===1&&b.cfg&&old.some(r=>r.id===b.ex[0])),fill=famFill(gone);
+  snapshotUndo([...new Set([...old.map(r=>r.id),...neu.map(r=>r.nid),...gone,...famAll(S.fam).map(e=>e.id),...[...blks,...own].map(b=>b.id),...fill.ids])],TL('Gespeichert','Saved'));
+  const fam=S.fam||uid('fam'),mg=mgOf(M);
+  own.forEach(b=>{gFold(b);put(b)}); /* a slot with one exercise: its own sets become those of the slot */
+  if(gone.length)fill.go();
+  for(const id of gone){famOut(items[id]);put(items[id])}
+  S.rows.forEach((r,k)=>{if(r.id&&!items[r.id])return;const e=r.id?items[r.id]:{id:r.nid,kind:'ex',type:M.type,...(M.side?{side:true}:{})},n=`${S.name} (${r.dev})`;
+    if(e.name&&xKey(e.name)!==xKey(n))e.aliases=[...new Set([...(e.aliases||[]),xKey(e.name)])].filter(a=>a!==xKey(n)).slice(-30);
+    if(!mgOf(e)&&mg)e.mg=mg;Object.assign(e,{name:n,fam,fn:S.name,dev:r.dev});if(k===S.main)e.fm=true;else delete e.fm;put(e)});
+  for(const e of famAll(fam))if(e.arch&&(e.fn!==S.name||e.fm)){e.fn=S.name;e.name=`${S.name} (${e.dev})`;delete e.fm;put(e)}
+  for(const b of blks){if(names.has(xKey(b.name||'')))b.name=S.name;if(b.cfg&&b.cfg[M.id])for(const r of neu)b.cfg[r.nid]=clone(b.cfg[M.id]);put(b)}
+  return fam}
+Object.assign(act,{
+  famnew:b=>{const e=items[b.dataset.id];if(!e)return;const C={fam:null,base:e.id,on:[e.id]};if(all('ex').some(x=>x!==e&&!x.arch&&x.type===e.type&&!devs(x.id).length))famPick(C);else act.famnext(null,null,{...C,solo:1})},
+  /* a new machine straight away; existing exercises are one tap further */
+  famadd:b=>{act.famedit(b);if(sheetCtx?.fs)act.famplus()},
+  famlink:()=>{const S=famRead(),L=S&&famLive(S.fam);if(!L||!L.length)return;famPick({fam:S.fam,base:L[0].id,on:L.map(e=>e.id),nm:S.name,dv:Object.fromEntries(S.rows.filter(r=>r.id).map(r=>[r.id,r.dev])),add:S.rows.filter(r=>!r.id&&r.dev).map(r=>r.dev),mn:S.rows[S.main]?.id})},
+  famedit:b=>{const L=famLive(b.dataset.id);if(!L.length)return;famNames({fam:b.dataset.id,name:String(L[0].fn),rows:L.map(e=>({id:e.id,dev:String(e.dev)})),main:0,was:L.map(e=>e.id)})},
+  fampk:b=>{const C=sheetCtx?.fp,id=b.dataset.id;if(!C)return;const on=!C.on.includes(id);C.on=on?[...C.on,id]:C.on.filter(x=>x!==id);b.classList.toggle('on',on);b.setAttribute('aria-checked',on)},
+  famnext:(b,_,c)=>{const C=c||sheetCtx?.fp;if(!C)return;const ids=C.on.filter(id=>items[id]);if(!ids.length){toast(TL('Wähle mindestens einen Eintrag.','Choose at least one entry.'));return}
+    const E=ids.map(id=>items[id]),g=famGuess(E.map(e=>e.name)),was=C.fam?famLive(C.fam).map(e=>e.id):[],mainOld=C.fam?E.findIndex(e=>C.mn?e.id===C.mn:e.fm&&e.fam===C.fam):-1,n=E.map(e=>hist(e.id).length);
+    const name=C.fam?C.nm||String(items[C.base].fn):g.fn,G=C.fam?famGuess([name,...E.map(e=>e.name)]).dev.slice(1):g.dev,rows=E.map((e,k)=>({id:e.id,dev:C.fam&&e.fam===C.fam?(C.dv&&C.dv[e.id])||String(e.dev):G[k]}));for(const d of C.add||[])rows.push({id:null,dev:d});if(rows.length<2)rows.push({id:null,dev:''});
+    famNames({fam:C.fam,pk:C,hint:rows.some(r=>r.id&&!r.dev),name,rows,main:mainOld>=0?mainOld:n.indexOf(Math.max(...n)),was})},
+  famback:()=>{const S=sheetCtx?.fs;if(S?.pk)famPick(S.pk)},
+  famplus:()=>{const S=famRead();if(!S)return;S.rows.push({id:null,dev:''});famNames(S,S.rows.length-1)},
+  famrm:b=>{const S=famRead(),k=+b.dataset.k;if(!S)return;S.rows.splice(k,1);if(S.main===k)S.main=0;else if(S.main>k)S.main--;famNames(S)},
+  famsave:()=>{const S=famRead();if(!S)return;const inp=k=>sheetEl.querySelector(`[data-f=famd][data-k="${k}"]`);
+    if(!S.name){needName($('#fmn'));return}
+    const e=S.rows.findIndex(r=>!r.dev);if(e>=0){inp(e).focus();toast(TL('Gib jedem Gerät einen Namen.','Give every machine a name.'));return}
+    const d=S.rows.findIndex((r,k)=>S.rows.findIndex(q=>xKey(q.dev)===xKey(r.dev))<k);if(d>=0){inp(d).focus();toast(TL('Zwei Geräte heißen gleich.','Two machines have the same name.'));return}
+    const ar=famAll(S.fam).filter(e=>e.arch).map(e=>xKey(e.dev)),q=S.rows.findIndex(r=>ar.includes(xKey(r.dev)));if(q>=0){inp(q).focus();toast(TL('So heißt schon ein archiviertes Gerät.','An archived machine already has this name.'));return}
+    if(S.rows.length<2){toast(TL('Dafür braucht es mindestens zwei Geräte.','This needs at least two machines.'));return}
+    closeSheet();const f=famApply(S);if(!S.fam&&ui.sub==='ex')openSub('fam',f);else render()},
+  famsplit:()=>{const f=sheetCtx?.fs?.fam,L=famAll(f);if(!L.length)return;closeSheet();const fill=famFill(L.map(e=>e.id));snapshotUndo([...L.map(e=>e.id),...fill.ids],TL('Geräte sind wieder eigene Übungen','The machines are separate exercises again'));fill.go();for(const e of L){famOut(e);put(e)}render()}
+});
 const mergeOk=(a,b)=>(a.type===b.type&&!!a.side===!!b.side)||(a.type==='reps'&&b.type==='assist');
 Object.assign(act,{
   exmerge:b=>{const A=items[(b&&b.dataset&&b.dataset.id)||ui.id];if(!A||A.kind!=='ex')return;closeSheet();
@@ -3018,7 +3131,7 @@ Object.assign(act,{
     if(!s.end&&nextPos(s,it)>=0)O.push(['inext','Als Nächstes machen']);
     sheet(`<h2${itT(p?{opts:[p]}:it)}>${p?esc(exName(p)):esc(gName(itG(it)))+itOr(it)}</h2>${O.length?`<div class="grp">${O.map(([k,l])=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span></button>`).join('')}</div>`:''}<div class="grp"><button class="gr dz" data-a="iop" data-op="rmitem"><span class="grow">${TL('Übung entfernen','Remove exercise')}</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
   swapm:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick;
-    sheet(`<h2>Übung tauschen</h2>${(it.sets[p]||[]).some(x=>x.d)?`<p class="small mut" style="margin:-4px 0 12px">Eingetragene Sätze bleiben gespeichert.</p>`:''}<div class="grp">${it.opts.map(id=>{const l=lastOf(id,s.id);return`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow">${esc(exName(id))}${l?`<span class="gs">${TL('zuletzt','last:')} ${dshort(l.s.start)}</span>`:''}</span><span class="ck">✓</span></button>`}).join('')}<button class="gr" data-a="swpick" data-id=""><span class="grow mut">+ Andere Übung</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
+    sheet(`<h2>Übung tauschen</h2>${(it.sets[p]||[]).some(x=>x.d)?`<p class="small mut" style="margin:-4px 0 12px">Eingetragene Sätze bleiben gespeichert.</p>`:''}<div class="grp">${withDevs(it.opts).map(id=>{const l=lastOf(id,s.id),d=devs(id).length;return`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow">${d?`<span translate="no">${esc(uName(id))}</span>`:esc(exName(id))}${l||d?`<span class="gs">${d?`<span translate="no">${esc(items[id].dev)}</span>`:''}${l?(d?' · ':'')+TL('zuletzt','last:')+' '+dshort(l.s.start):''}</span>`:''}</span><span class="ck">✓</span></button>`}).join('')}<button class="gr" data-a="swpick" data-id=""><span class="grow mut">+ Andere Übung</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
   swpick:b=>{const c=sheetCtx||{},id=b.dataset.id;closeSheet();if(!id)return actOn(c.mi,'addopt');if(id!==c.mp)actOn(c.mi,'pick',id)},
   iop:b=>{const c=sheetCtx||{},op=b.dataset.op;closeSheet();actOn(c.mi,op,c.mp)},
   smenu:()=>{const s=cur();if(!s)return;if(s.end){if(s.items.length>1)ordSheet();return}sheet(`<h2>${esc(s.name)}</h2><div class="grp"><button class="gr" data-a="sop" data-op="timer"><span class="grow">${TL('Pause starten','Start rest')}</span></button>${s.items.length>1?'<button class="gr" data-a="sop" data-op="iorder"><span class="grow">Reihenfolge ändern</span></button>':''}</div><div class="grp"><button class="gr dz" data-a="sop" data-op="discard"><span class="grow">Training verwerfen</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`)},
@@ -3073,6 +3186,8 @@ function onInput(e){
   if(f==='greps'||f==='creps'){if(e.type!=='change')return;if(t.value==='__'){const c=f==='creps'?sheetCtx:{bid:planOf(t).g.id};setTimeout(()=>{render();act.repsheet(c)},0);return}}
   if(['cwarm','cwork','creps','cad'].includes(f)){if(e.type==='change')act.gexset({cwarm:'warm',cwork:'work',creps:'reps',cad:'adapt'}[f],f==='cad'?t.checked:f==='creps'?t.value:+t.value);return}
   if(f[0]==='g'){const {p,g}=planOf(t);if(f==='gname')g.name=t.value;else gset(g,f,f==='gad'?t.checked:t.value);saveG(p,g);if(f==='gname')ttl(t.value,'Neuer Block');return}
+  if(f==='famd'){const o=sheetEl.querySelector(`[data-f=famm] option[value="${t.dataset.k}"]`);if(o){o.textContent=t.value.trim()||TL('Gerät ','Machine ')+(+t.dataset.k+1);if(o.selected)o.closest('.srow').querySelector('.gv').textContent=o.textContent}return}
+  if(f==='famm'){if(sheetCtx?.fs)sheetCtx.fs.main=+t.value||0;return}
   if(f==='exnf'){noteH(t);return}
   if(f==='ext'){const w=$('#exsw');if(w)w.hidden=t.value!=='weight';return}
   if(f==='exq'){if(e.type!=='input')return;$('#exlist').innerHTML=exListHtml(t.value);return}
@@ -3147,6 +3262,7 @@ function bkClean(o){
   if(!o||typeof o!=='object')return o;
   for(const k of Object.keys(o)){const v=o[k];
     if(BKN.has(k)){if(v!=null&&v!==''&&typeof v!=='number'&&typeof v!=='boolean'){const n=typeof v==='string'?Number(v.replace(',','.')):NaN;if(isFinite(n))o[k]=n;else delete o[k]}}
+    else if(k==='fam'||k==='fn'||k==='dev'){if(typeof v!=='string')delete o[k]}
     else if(k==='sg'){if(v!=null&&v!=='+')o[k]='-'}
     else if(k==='t'){if(v!=null&&!['a','w','ad'].includes(v))o[k]='w'}
     else bkClean(v)}

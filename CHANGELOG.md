@@ -6,6 +6,16 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.16] – 2026-12-26
+One exercise, several machines, for everyone who trains in more than one gym. Your workouts are unchanged.
+### Added
+- Combine the same exercise on machines by different makers: Exercises → exercise → Edit → “Same exercise, other machine”. Every machine keeps its own weights, history, records and notes. You can undo it or separate the machines again later.
+- Main machine: in a workout, one tap on the exercise picks your main machine, and the arrow next to it shows the others.
+- In the plan and in the exercise list the exercise appears once. A new machine is available on every training day that uses the exercise.
+- Sets in the plan can apply to all machines or to a single one, for example if only one of them is adaptive.
+### Security
+- Loading a backup drops invalid values in the new machine fields.
+
 ## [1.0.0-alpha.15] – 2026-12-25
 Your highlights in more places. Your data is unchanged.
 ### Added
