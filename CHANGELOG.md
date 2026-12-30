@@ -6,6 +6,14 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.25] – 2026-12-30
+A new machine can be added right in the workout. Your data is unchanged.
+### Changed
+- Tapping the name of an exercise in a workout opens a small sheet: its machines, “+ Machine”, records and history, and editing. Tapping another machine switches to it.
+- “+ Machine” is also behind the three dots of the exercise. The new machine is selected right away and gets the same number of sets. The first time, you also name the machine you used so far.
+### Fixed
+- Words such as “Romanian” or “sumo” in an exercise name are no longer taken for a machine.
+
 ## [1.0.0-alpha.24] – 2026-12-30
 The home screen shows at a glance which training day is selected. Your data is unchanged.
 ### Changed

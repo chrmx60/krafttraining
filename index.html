@@ -1698,7 +1698,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.24';
+const VER='1.0.0-alpha.25';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -1991,7 +1991,7 @@ function greyOf(sets,last){const by={},n={},ty=x=>x.t==='a'||x.t==='ad'?x.t:'w';
   return sets.map(x=>{const t=ty(x),l=by[t]||[];n[t]=(n[t]||0)+1;return l[n[t]-1]||l[l.length-1]})}
 function vItem(s,it,i){
   const p=it.pick;
-  let h=`<section class="card" data-i="${i}"><div class="ih"><div><h3>${p?`<a href="#" data-a="exinfo" data-id="${esc(p)}"${devs(p).length?' translate="no"':''}>${esc(shy(uName(p)))}${devs(p).length?` <span class="ior">${esc(items[p].dev)}</span>`:''}</a>`:`<span translate="no">${esc(itB(it))}</span>`}</h3></div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="${TL('Optionen für diesen Block','Options for this block')}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
+  let h=`<section class="card" data-i="${i}"><div class="ih"><div><h3>${p?`<a href="#" data-a="exsheet" data-id="${esc(p)}"${devs(p).length?' translate="no"':''}>${esc(shy(uName(p)))}${devs(p).length?` <span class="ior">${esc(items[p].dev)}</span>`:''}</a>`:`<span translate="no">${esc(itB(it))}</span>`}</h3></div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="${TL('Optionen für diesen Block','Options for this block')}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
   if(!p){
     const lastPick=lastPickOf(s,it),fst=!all('sess').some(x=>x.end)&&s.items.findIndex(x=>!x.pick)===i;
     h+=`${fst?'<p class="small mut pkhint">Tippe die Übung an, die du heute machst.</p>':''}<div class="pkg">${units(it.opts).map(({id,L})=>{const row=(id,cl,t)=>{const l=lastOf(id,s.id);return`<button class="pko${cl}${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${t}</span><span class="pks"${id===lastPick&&l?` role="img" aria-label="${TL('zuletzt gewählt','last used')}, ${dshort(l.s.start)}"`:''}>${l?dshort(l.s.start):''}</span></button>`};
@@ -3242,7 +3242,7 @@ function famCheck(S){const inp=k=>sheetEl.querySelector(`[data-f=famd][data-k="$
 /* Does a new name belong to an exercise that exists? "Butterfly (Matrix)", plain "Butterfly", "Butterfly 2", or with a maker: "Matrix Butterfly".
    Words in brackets that describe a grip, a position or a weight make another exercise, not another machine. */
 const FMK='Technogym|Gym80|Life Fitness|Hammer Strength|Panatta|Precor|Cybex|Nautilus|Hoist|Matrix|Star Trac|Atlantis|Arsenal Strength|Prime Fitness|Prime|Eleiko|Rogue|Watson|Gymleco|Booty Builder|Ergofit|Milon|eGym|Keiser|Newtech|Impulse|BH Fitness|True Fitness|Body Solid|Realleader|DHZ|Freemotion|MedX'.split('|'),
-  FVAR=new Set('eng enge enger breit breite breiter weit sitzend stehend liegend kniend vorgebeugt einarmig einbeinig beidarmig beidbeinig untergriff obergriff hammergriff parallelgriff griff kh lh sz kurzhantel kurzhanteln langhantel kettlebell kabel kabelzug multipresse band seil ringe schräg flach negativ zusatzgewicht unterstützt links rechts zeit close wide narrow grip seated standing lying kneeling single one arm leg dumbbell dumbbells barbell db bb cable smith rope rings incline decline flat underhand overhand neutral reverse weighted assisted left right time'.split(' '));
+  FVAR=new Set('rumänisch rumänisches romanian sumo bulgarisch bulgarische bulgarian eng enge enger breit breite breiter weit sitzend stehend liegend kniend vorgebeugt einarmig einbeinig beidarmig beidbeinig untergriff obergriff hammergriff parallelgriff griff kh lh sz kurzhantel kurzhanteln langhantel kettlebell kabel kabelzug multipresse band seil ringe schräg flach negativ zusatzgewicht unterstützt links rechts zeit close wide narrow grip seated standing lying kneeling single one arm leg dumbbell dumbbells barbell db bb cable smith rope rings incline decline flat underhand overhand neutral reverse weighted assisted left right time'.split(' '));
 const famVar=d=>xKey(d).split(/[\s,\-]+/).some(w=>FVAR.has(w));
 function famParse(name,D){const n=xNorm(name),s=famSplit(n);if(s.dev)return famVar(s.dev)?[]:[s];const out=[s],W=n.split(' '),sq=t=>xKey(t).replace(/[\s\-–_.]/g,''),cl=t=>t.replace(/^[\s\-–,/:·]+|[\s\-–,/:·]+$/g,'');
   for(let m=1;m<=3&&m<W.length;m++)for(const [d,c] of [[W.slice(0,m),W.slice(m)],[W.slice(-m),W.slice(0,-m)]]){const x=cl(d.join(' ')),core=cl(c.join(' '));if(x&&core&&D.has(sq(x)))out.unshift({core,dev:x})}
@@ -3362,13 +3362,32 @@ Object.assign(act,{
       act.profiles();toast(`Profil „${p.name}“ gelöscht`,()=>{saved.forEach(([k,v])=>{if(v!=null)lsSet(k,v)});if(!meta.profiles.some(x=>x.id===id))meta.profiles.splice(Math.min(idx,meta.profiles.length),0,p);if(bk){meta.backup=meta.backup||{};meta.backup[id]=bk}saveMeta();if(!sheetEl.hidden)act.profiles();toast('Profil wiederhergestellt')},null,10000)},TL(`Alle Pläne, Übungen und ${n} ${n===1?'Training':'Trainings'} werden gelöscht.`,`All plans, exercises and ${n} ${n===1?'workout':'workouts'} will be deleted.`))}
 });
 
+/* can this exercise get another machine? And its group as it is now, ready for famApply. A maker in the name is taken as the current machine */
+let devAt=0;
+const devCan=id=>{const e=items[id];return!!e&&(devs(id).length>0||devRow(e))};
+const devS=id=>{const e=items[id],S=e.fam&&famS(e.fam);if(S)return S;const m=famMatch(e.name,e.type),d=m&&!m.fam&&m.L.length===1&&m.L[0]===id&&m.D[id];return{fam:null,name:d?m.fn:e.name,rows:[{id,dev:d||''}],main:0,was:[]}};
+sheetEl.addEventListener('keydown',e=>{const c=sheetCtx?.da;if(!c||e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT')return;e.preventDefault();const o=$('#dv0');if(e.target.id==='dv'+c.n&&o&&o!==e.target&&!o.value.trim())o.focus();else act.devsave()});
+
 /* UI v6: Menüs, Vorschau, Hinweise */
 function actOn(i,op,id){const sec=app.querySelector(`section[data-i="${i}"]`);if(!sec)return;const f=document.createElement('button');if(id)f.dataset.id=id;sec.appendChild(f);try{act[op](f,{preventDefault(){}})}finally{f.remove()}}
 Object.assign(act,{
   imenu:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick,O=[];
-    if(p)O.push(['exinfo',TL('Rekorde und Verlauf','Records and history')],['exeditid','Übung bearbeiten']);
+    if(p)O.push(['exinfo',TL('Rekorde und Verlauf','Records and history')],['exeditid',devs(p).length?TL('Gerät bearbeiten','Edit machine'):'Übung bearbeiten']);if(p&&devCan(p))O.push(['devadd',TL('+ Gerät','+ Machine')]);
     if(!s.end&&nextPos(s,it)>=0)O.push(['inext','Als Nächstes machen']);
     sheet(`<h2 translate="no">${esc(p?exName(p):itB(it))}</h2>${O.length?`<div class="grp">${O.map(([k,l])=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span></button>`).join('')}</div>`:''}<div class="grp"><button class="gr dz" data-a="iop" data-op="rmitem"><span class="grow">${TL('Aus diesem Training entfernen','Remove from this workout')}</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
+  /* tap on the exercise name: its machines, records, editing. The workout stays behind it */
+  exsheet:(b,e)=>{e.preventDefault();const {s,it,i}=ctx(b),p=it&&it.pick;if(!s||!items[p])return;const L=devs(p),op=(k,l)=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span><span class="chev">›</span></button>`;
+    sheet(`<h2 translate="no">${esc(uName(p))}</h2>${devCan(p)?`<label class="lb">${TL('Geräte','Machines')}</label><div class="grp">${L.map(({id,dev})=>`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow" translate="no">${esc(dev)}</span><span class="ck">✓</span></button>`).join('')}<button class="gr" data-a="iop" data-op="devadd"><span class="grow">${TL('+ Gerät','+ Machine')}</span></button></div>`:''}<div class="grp">${op('exinfo',TL('Rekorde und Verlauf','Records and history'))}${op('exeditid',L.length?TL('Gerät bearbeiten','Edit machine'):'Übung bearbeiten')}</div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
+  /* a new machine for the exercise of this block. The first time, the machine used so far needs a name too */
+  devadd:b=>{const {s,it,i}=ctx(b),p=it&&it.pick;if(!s||!devCan(p))return;const S=devS(p),n=S.rows.length,f=(k,l,v,h)=>`<label class="lb" for="dv${k}">${l}</label><input class="in" id="dv${k}" data-f="famd" data-k="${k}" maxlength="60" value="${esc(v)}" placeholder="${TL('Hersteller oder Studio','Maker or gym')}" autocomplete="off" enterkeyhint="${h}">`;S.rows.push({id:null,dev:''});
+    sheet(`<h2>${TL('Weiteres Gerät für','Another machine for')} <span translate="no">${TL('„','“')}${esc(S.name)}${TL('“','”')}</span></h2>${f(n,TL('Neues Gerät','New machine'),'',S.fam?'done':'next')}${S.fam?'':f(0,TL('Bisheriges Gerät','Current machine'),S.rows[0].dev,'done')}<div class="list" style="margin-top:14px"><button class="btn big" data-a="devsave">${TL('Hinzufügen','Add')}</button><button class="btn2 big" data-a="close">Abbrechen</button></div>`,{da:{S,n,i,p,sid:s.id}});$('#dv'+n).focus()},
+  devsave:()=>{const c=sheetCtx?.da,s=c&&items[c.sid],it=s&&s.items[c.i];if(!it||it.pick!==c.p)return;const S=c.S;sheetEl.querySelectorAll('[data-f=famd]').forEach(x=>{S.rows[+x.dataset.k].dev=xNorm(x.value)});
+    if(!S.rows[c.n].dev){$('#dv'+c.n).focus();toast(TL('Gib dem neuen Gerät einen Namen.','Give the new machine a name.'));return}
+    if(!famCheck(S))return;closeSheet();devAt=Date.now();famApply(S);const id=S.rows[c.n].nid,un=undoFn;
+    if(it.cfg&&it.cfg[c.p])it.cfg[id]=clone(it.cfg[c.p]);it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
+    /* undo takes the machine out of this workout as well, but never sets that were entered on it */
+    if(un)undoFn=()=>{if((items[c.sid]?.items||[]).some(x=>(x.sets?.[id]||[]).some(y=>y.d||y.r>0||hasInput(y)))){toast(TL('Am neuen Gerät sind schon Sätze eingetragen.','The new machine already has sets.'));return}const o=items[c.sid]?.items.find(x=>x.opts&&x.opts.includes(id));if(o){o.opts=o.opts.filter(x=>x!==id);delete o.sets[id];if(o.cfg)delete o.cfg[id];if(o.pick===id){o.pick=c.p;makeSets(o,c.p)}}un()};
+    render()},
   swapm:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick;
     sheet(`<h2>Übung tauschen</h2>${(it.sets[p]||[]).some(x=>x.d)?`<p class="small mut" style="margin:-4px 0 12px">Eingetragene Sätze bleiben gespeichert.</p>`:''}<div class="grp">${withDevs(it.opts).map(id=>{const l=lastOf(id,s.id),d=devs(id).length;return`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow">${d?`<span translate="no">${esc(uName(id))}</span>`:esc(exName(id))}${l||d?`<span class="gs">${d?`<span translate="no">${esc(items[id].dev)}</span>`:''}${l?(d?' · ':'')+TL('zuletzt','last:')+' '+dshort(l.s.start):''}</span>`:''}</span><span class="ck">✓</span></button>`}).join('')}<button class="gr" data-a="swpick" data-id=""><span class="grow mut">+ Andere Übung</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
   swpick:b=>{const c=sheetCtx||{},id=b.dataset.id;closeSheet();if(!id)return actOn(c.mi,'addopt');if(id!==c.mp)actOn(c.mi,'pick',id)},
@@ -3409,7 +3428,7 @@ app.addEventListener('focusin',e=>{const t=e.target;if(!/^(INPUT|TEXTAREA)$/.tes
 /* das Dokument selbst scrollt nie: was iOS beim Tippen verschiebt, nach der Tastatur zurücksetzen */
 {const fix=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(scrollY||scrollX||document.documentElement.scrollTop||document.body.scrollTop)scrollTo(0,0)};document.addEventListener('focusout',()=>{setTimeout(fix,60);setTimeout(fix,400)});addEventListener('scroll',()=>{clearTimeout(fix.t);fix.t=setTimeout(fix,150)},{passive:true});window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,120));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,60)})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){unlockAudio();tick()}});
-function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;if(Date.now()-flowAt<250&&(b.closest('.fl')||b.closest('.first')))return;/* second tap of a double tap */unlockAudio();const f=act[b.dataset.a];if(f)f(b,e)}
+function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;if(Date.now()-flowAt<250&&(b.closest('.fl')||b.closest('.first')))return;/* second tap of a double tap */if(Date.now()-devAt<350)return;/* the second tap on "Add" must not hit the workout behind the sheet */unlockAudio();const f=act[b.dataset.a];if(f)f(b,e)}
 [app,sheetEl,toastEl,timerEl,$('.top')].forEach(el=>el.addEventListener('click',onClick));
 
 /* change the sets of a slot. Untouched defaults of time exercises are written out first, so they don't come back */
