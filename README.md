@@ -5,7 +5,7 @@
 **Use it now:** https://chrmx60.github.io/krafttraining/ (open in Safari on iPhone, then *Add to Home Screen*)
 
 <p>
-<img src="docs/screenshots/en-0-home.png" width="200" alt="Home: next training day">
+<img src="docs/screenshots/en-0-home.png" width="200" alt="Home: your plan, the next training day is ticked">
 <img src="docs/screenshots/en-1-blocks.png" width="200" alt="Pick the exercise that is free today">
 <img src="docs/screenshots/en-2-training.png" width="200" alt="Logging sets with last session's values">
 <img src="docs/screenshots/en-3-progress.png" width="200" alt="Progress chart and history">
@@ -39,6 +39,7 @@ And if you simply want to use my version every day: that would make me very happ
 ## Features
 
 - **Blocks with alternative exercises.** Plan → training days → blocks → exercises. A block stands for a movement pattern (e.g. "push forward") and holds several exercises. In the gym you pick the one that is free right now; the others are hidden and you can switch back any time.
+- **Several machines per exercise.** Each machine keeps its own weights and records, and you can add a new one right in the workout.
 - **Warm-up and work sets** with set types for reps, reps + weight, assisted or weighted bodyweight exercises (e.g. pull-ups), time and adaptive machine sets.
 - **Last session's values** stay visible in every field, so you always know what to beat. A short hint tells you when it's time to go a little heavier.
 - **Notes** per set and per exercise.
