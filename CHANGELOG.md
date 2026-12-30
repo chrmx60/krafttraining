@@ -9,8 +9,11 @@ Older versions were numbered v1 to v19 internally; they are listed here with the
 ## [1.0.0-alpha.24] – 2026-12-30
 The home screen shows at a glance which training day is selected. Your data is unchanged.
 ### Changed
-- All training days are in one list, always in the order of your plan, and the suggested next one has a tick. Tap another day to select it instead, then “Start workout”. Tap the selected day to see its blocks.
-- “Free workout” has its own row below.
+- The plan name is always the big title. With several plans, tap it to switch.
+- All training days are in one list, always in the order of your plan. The suggested next one has a tick; tap another day to select it instead.
+- The button names the selected day, for example “Start Full body A”.
+- Every day shows when you last trained it. The ⓘ next to it shows its blocks.
+- “Free workout” and “Past workouts” share one box below.
 - With “Suggest the next training day” switched off, no day is ticked until you pick one.
 
 ## [1.0.0-alpha.23] – 2026-12-27
