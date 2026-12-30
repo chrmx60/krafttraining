@@ -6,6 +6,13 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.24] – 2026-12-30
+The home screen shows at a glance which training day is selected. Your data is unchanged.
+### Changed
+- All training days are in one list, always in the order of your plan, and the suggested next one has a tick. Tap another day to select it instead, then “Start workout”. Tap the selected day to see its blocks.
+- “Free workout” has its own row below.
+- With “Suggest the next training day” switched off, no day is ticked until you pick one.
+
 ## [1.0.0-alpha.23] – 2026-12-27
 The help behind the question mark shows how the app works instead of describing it. Your data is unchanged.
 ### Changed

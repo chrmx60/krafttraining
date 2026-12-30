@@ -1047,12 +1047,16 @@ body.fresh main{padding-bottom:0}
 .hprog+.hero{padding-top:4dvh}
 .hero h1{overflow-wrap:break-word;font-size:38px;line-height:1.08;letter-spacing:-.9px}
 .hero p{margin:6px 0 0}
-.hsub{display:flex;align-items:center;gap:6px;max-width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--mut);font-size:17px;text-align:left}
-.hsub .chev{font-size:20px}
 .hero .btn.big{margin-top:18px;min-height:56px}
-.hero .pgs{font-size:15px;line-height:1.4;color:var(--mut)}
 .prow{min-height:56px}
+.hck{flex:none;box-sizing:border-box;width:26px;height:26px;border:1.5px solid var(--faint);border-radius:50%;display:grid;place-items:center}
+.sel .hck{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hck svg{width:16px;height:16px}
+#app .hdays .plist{margin-top:0}
+.hdays .btn:disabled{opacity:.3}
 .prow .t{font-weight:500}
+.prow.sel .t{font-weight:700}
+.hdays .t{overflow-wrap:anywhere;hyphens:auto}
 .bkl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:0 2px 0 16px;font-size:15px;color:var(--mut)}
 .bkl .link{font-size:15px;font-weight:600;padding-right:14px}
 /* UI v36 */
@@ -1687,7 +1691,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.23';
+const VER='1.0.0-alpha.24';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -1911,13 +1915,13 @@ function vHome(){
   const lastBy=id=>sess.find(s=>s.plan===id);
   const lastP=sess.find(s=>s.plan&&items[s.plan]&&(!prog||items[s.plan].prog===prog.id));let next=null;
   const rdy=plans.filter(p=>p.groups.length);if(rdy.length===1)next=rdy[0];else if(homeOpt('next')&&rdy.length){const k=lastP?rdy.findIndex(p=>p.id===lastP.plan):-1;next=rdy[(k+1)%rdy.length]}
-  const ordered=next?[next,...plans.filter(p=>p!==next)]:plans;
-  const ready=ordered.filter(p=>p.groups.length),rest=ready.filter(p=>p!==next),pgs=p=>homeOpt('blocks')?`<div class="pgs">${p.groups.map(g=>esc(bName(B(g)))).join(' · ')}</div>`:'',emp=!ready.length&&plans[0];
+  /* the ticked day: tapped by the user (ui.hsel, until a workout starts) or suggested */
+  const ready=rdy,sel=rdy.find(p=>p.id===ui.hsel)||next,pgs=p=>homeOpt('blocks')?`<div class="pgs">${p.groups.map(g=>esc(bName(B(g)))).join(' · ')}</div>`:'',emp=!ready.length&&plans[0];
   const row=(attr,t,x='')=>`<div class="prow" ${attr} role="button" tabindex="0"><div class="grow"><div class="t">${t}</div>${x}</div><span class="chev">›</span></div>`;
-  const rows=rest.map(p=>row(`data-a="planprev" data-id="${esc(p.id)}"`,esc(p.name),pgs(p))).join('')+(homeOpt('free')||!ready.length?row('data-a="free"','Freies Training'):'');
+  const rows=homeOpt('free')||!ready.length?row('data-a="free"','Freies Training'):'';
+  const day=p=>{const o=p===sel,l=o&&lastBy(p.id);return`<div class="prow${o?' sel':''}" data-a="${o?'planprev':'hsel'}" data-id="${esc(p.id)}" role="button" tabindex="0"${o?' aria-current="true"':''}><i class="hck">${o?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>':''}</i><div class="grow"><div class="t">${esc(p.name)}</div>${o?`<div class="s">${nBlk(p.groups.length)}${l?TL(' · zuletzt ',' · last: ')+dstr(l.start):''}</div>`:''}${pgs(p)}</div>${o?'<span class="chev">›</span>':''}</div>`};
   let hero;const mr=monthDue();
-  if(next){const l=lastBy(next.id);hero=`<div class="hero"><h1>${esc(next.name)}</h1><button class="hsub" data-a="planprev" data-id="${esc(next.id)}"><span>${nBlk(next.groups.length)}${l?TL(' · zuletzt ',' · last: ')+dstr(l.start):''}</span><span class="chev">›</span></button>${pgs(next)}<button class="btn big" data-a="start" data-id="${esc(next.id)}">Training starten</button></div>`}
-  else if(ready.length)hero='<h1>Training starten</h1>';
+  if(ready.length)hero=`<div class="hero hdays"><div class="plist">${ready.map(day).join('')}</div><button class="btn big" data-a="start" ${sel?`data-id="${esc(sel.id)}"`:'disabled'}>Training starten</button></div>`;
   else if(emp)hero=`<div class="hero"><h1>${esc(emp.name)}</h1><p class="mut">${TL('Hier fehlen noch Blöcke.','No blocks here yet.')}</p><button class="btn big" data-a="editplan" data-id="${esc(emp.id)}">${TL('Blöcke eintragen','Add blocks')}</button></div>`;
   else hero=`<div class="hero"><h1>${TL('Noch kein Plan','No plan yet')}</h1><button class="btn big" data-a="xin">Plan erstellen</button></div>`;
   return`${notices()}${progs().length>1&&prog?`<button class="hprog" data-a="progsw" aria-label="Plan wechseln, aktiv: ${esc(prog.name)}"><span>${esc(prog.name)}</span><svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:''}${hero}
@@ -2383,6 +2387,7 @@ const dropUndo=()=>{if(undoFn){undoFn=null;toastEl.hidden=true}};
 function mkItem(g,gid){const opts=withDevs(g.ex.filter(id=>items[id]&&!items[id].arch)),it={k:uid('i'),gid,name:g.name,...(g.own?{own:1}:{}),opts,pick:null,rest:g.rest||settings().rest,warm:g.warm,work:g.work,reps:g.reps,adapt:!!g.adapt,cfg:g.cfg?clone(g.cfg):undefined,sets:{}};
   if(opts.length===1){it.pick=opts[0];makeSets(it,opts[0])}return it}
 function newSession(name,planId,groups){
+  ui.hsel=null;
   const prevS=all('sess').filter(x=>x.end).sort((a,b)=>b.start-a.start);
   const lastPick=g=>{for(const x of prevS){const it=x.items.find(i=>i.gid&&i.gid===g.id);if(it&&it.pick)return it.pick}return null};
   toastEl.hidden=true;undoFn=null;const s={id:uid('se'),kind:'sess',plan:planId||null,name,start:Date.now(),end:null,items:groups.map(g=>mkItem(g,g.id))};
@@ -2872,6 +2877,7 @@ function homeCfgSheet(){const plans=progPlans(),O=[['next','Nächsten Trainingst
   <button class="btn2 big" data-a="close" style="margin-top:18px">Fertig</button>`)}
 Object.assign(act,{
   homecfg:()=>homeCfgSheet(),
+  hsel:b=>{ui.hsel=b.dataset.id;render()},
   hmove:b=>{const plans=progPlans(),k=plans.findIndex(p=>p.id===b.dataset.id),j=k+(+b.dataset.d);if(k<0||j<0||j>=plans.length)return;[plans[k],plans[j]]=[plans[j],plans[k]];plans.forEach((p,i)=>{p.order=i;put(p)});const y=sheetEl.querySelector('.sh')?.scrollTop||0;homeCfgSheet();const sh=sheetEl.querySelector('.sh');if(sh){sh.style.animation='none';sh.scrollTop=y}render()},
   htog:b=>{const st=settings();st.home={...(st.home||{}),[b.dataset.k]:!homeOpt(b.dataset.k)};put(st);const sh0=sheetEl.querySelector('.sh'),y=sh0?.scrollTop||0;homeCfgSheet();const sh=sheetEl.querySelector('.sh');if(sh){sh.style.animation='none';sh.scrollTop=y}render()}
 });
