@@ -6,6 +6,15 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.27] – 2026-12-31
+In a workout, everything about an exercise starts with a tap on it. Your data is unchanged.
+### Changed
+- The sheet behind the exercise name and the one behind the swap arrows show the same choice: the machines of the exercise with “+ Machine”, and the other exercises with “+ Another exercise”.
+- Before you pick an exercise, every exercise that can have machines has the arrow on the right, with “+ Machine” inside, also if it has no machines yet.
+- “+ Machine” is no longer behind the three dots.
+### Fixed
+- A quick double tap no longer hits what lies behind a sheet that just opened or closed.
+
 ## [1.0.0-alpha.26] – 2026-12-31
 A calmer home screen. Your data is unchanged.
 ### Changed
