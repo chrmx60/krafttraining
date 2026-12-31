@@ -1049,20 +1049,25 @@ body.fresh main{padding-bottom:0}
 .hero p{margin:6px 0 0}
 .hero .btn.big{margin-top:18px;min-height:56px}
 .prow{min-height:56px}
-.hck{flex:none;width:18px;height:18px}
-.hck svg{display:block;width:18px;height:18px}
-#app .hdays .plist{margin-top:18px}
-.hdays{padding-top:2dvh}
-.hday{padding:0;gap:0;min-height:68px}
-.hpk{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:68px;padding:10px 0 10px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left}
-.hpk .grow{min-width:0}.hpk .t,.hpk .s{display:block}
-.hpv{flex:none;align-self:stretch;width:52px;padding:0 14px 0 0;border:0;background:none;color:var(--faint);display:flex;align-items:center;justify-content:flex-end}
-.hpv svg{width:22px;height:22px}
-.hday+.hday::before{left:44px}
-.hdays .btn.big{overflow-wrap:anywhere;padding:12px 20px}
+.hdays{padding:4dvh 0 0}
+.hdays h1{margin:0}
+.hdays .btn.big{margin:36px 0;padding:12px 20px;overflow-wrap:anywhere}
+.hday{display:block;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:var(--mut);font:inherit;text-align:left}
+.hday:active{opacity:.45}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px}
+.hday .t{min-width:0;font-size:20px;line-height:1.25;letter-spacing:-.3px}
+.hday .s{flex:none;font-size:15px}
+.hday .chev{margin-left:8px;font-weight:400}
+.hday.sel{color:var(--ink)}
+.hday.sel .t{font-weight:600}
+.hday .pgs{margin-top:-2px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bare{margin-top:32px}
+.bare .prow{min-height:52px;padding:0}
+.bare .prow:active{background:none;opacity:.45}
+.bare .prow .t{font-weight:400}
+.bare .prow+.prow::before{left:0}
 .hdays .btn:disabled{opacity:.3}
 .prow .t{font-weight:500}
-.prow.sel .t{font-weight:700}
 .hdays .t{overflow-wrap:anywhere;hyphens:auto}
 .bkl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:0 2px 0 16px;font-size:15px;color:var(--mut)}
 .bkl .link{font-size:15px;font-weight:600;padding-right:14px}
@@ -1698,7 +1703,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.25';
+const VER='1.0.0-alpha.26';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -1915,6 +1920,9 @@ function vFirst(){const p=curProf(),auto=['Ich','Me'].includes(p.name);
     <div class="ff"><button class="link" data-a="import">${TL('Daten von früher laden','Restore earlier data')}</button>${meta.profiles.length>1?`<button class="link" data-a="profiles">${TL('Profil wechseln','Switch profile')}</button>`:''}</div></div>`;
   return`${notices(1)}<div class="first">${auto?'':`<p class="fhi">${TL('Hallo','Hi')} <span translate="no">${esc(p.name)}</span></p>`}<h1>${TL('Hast du schon einen Trainingsplan?','Do you already have a training plan?')}</h1><p class="mut">${qSub()}</p>${firstQ()}
     <div class="ff"><button class="link" data-a="oblook">${TL('Erst mal umsehen','Look around first')}</button>${meta.profiles.length>1?`<button class="link" data-a="profiles">${TL('Profil wechseln','Switch profile')}</button>`:''}</div></div>`}
+/* "3 days ago", the date from a month on */
+const ago=t=>{const D=x=>{const d=new Date(x);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())},n=Math.round((D(Date.now())-D(t))/864e5),w=Math.floor(n/7);
+  return n<=0?TL('heute','today'):n===1?TL('gestern','yesterday'):n<14?TL(`vor ${n} Tagen`,`${n} days ago`):n<31?TL(`vor ${w} Wochen`,`${w} weeks ago`):new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'short',...(n>300?{year:'numeric'}:{})})};
 function vHome(){
   if(isFresh())return vFirst();
   const prog=actProg(),plans=progPlans(prog);
@@ -1926,16 +1934,17 @@ function vHome(){
   const ready=rdy,sel=rdy.find(p=>p.id===ui.hsel)||next,pgs=p=>homeOpt('blocks')?`<div class="pgs">${p.groups.map(g=>esc(bName(B(g)))).join(' · ')}</div>`:'',emp=!ready.length&&plans[0];
   const row=(attr,t,x='')=>`<div class="prow" ${attr} role="button" tabindex="0"><div class="grow"><div class="t">${t}</div>${x}</div><span class="chev">›</span></div>`;
   const free=homeOpt('free')||!ready.length?row('data-a="free"','Freies Training'):'';
-  const day=p=>{const o=p===sel,l=lastBy(p.id);return`<div class="prow hday${o?' sel':''}"><button class="hpk" data-a="hsel" data-id="${esc(p.id)}" aria-pressed="${o}"><i class="hck">${o?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.8l5.2 5.2L20 6.5"/></svg>':''}</i><span class="grow"><span class="t">${esc(p.name)}</span><span class="s">${l?TL('Zuletzt ','Last: ')+dstr(l.start):TL('Noch nicht trainiert','Not trained yet')}</span>${pgs(p)}</span></button><button class="hpv" data-a="planprev" data-id="${esc(p.id)}" aria-label="${TL('Blöcke ansehen: ','View blocks: ')}${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg></button></div>`};
+  /* one tap selects a day, a tap on the selected day shows its blocks */
+  const day=p=>{const o=p===sel,l=lastBy(p.id);return`<button class="hday${o?' sel':''}" data-a="${o?'planprev':'hsel'}" data-id="${esc(p.id)}"${o?' aria-current="true"':''}><span class="hdr"><span class="t" translate="no">${esc(p.name)}${o?'<span class="chev">›</span>':''}</span><span class="s">${l?ago(l.start):TL('neu','new')}</span></span>${pgs(p)}</button>`};
   /* the plan name is always the big title; with several plans it switches between them */
   const h1=prog?`<h1${progs().length>1?' class="ptt"':''} translate="no">${progs().length>1?`<button data-a="progsw" aria-label="${TL('Plan wechseln, aktiv: ','Switch plan, active: ')}${esc(prog.name)}"><span>${esc(prog.name)}</span><svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`:esc(prog.name)}</h1>`:'';
   let hero;const mr=monthDue();
-  if(ready.length)hero=`<div class="hero hdays">${h1}<div class="plist">${ready.map(day).join('')}</div><button class="btn big" data-a="start" ${sel?`data-id="${esc(sel.id)}" translate="no">${TL(`${esc(sel.name)} starten`,`Start ${esc(sel.name)}`)}`:'disabled>Training starten'}</button></div>`;
+  if(ready.length)hero=`<div class="hero hdays">${h1}<button class="btn big" data-a="start" ${sel?`data-id="${esc(sel.id)}" translate="no">${TL(`${esc(sel.name)} starten`,`Start ${esc(sel.name)}`)}`:'disabled>Training starten'}</button><div class="hdl">${ready.map(day).join('')}</div></div>`;
   else if(emp)hero=`<div class="hero">${h1}<p class="mut"><span translate="no">${esc(emp.name)}</span>${TL(': Hier fehlen noch Blöcke.',': no blocks here yet.')}</p><button class="btn big" data-a="editplan" data-id="${esc(emp.id)}">${TL('Blöcke eintragen','Add blocks')}</button></div>`;
   else hero=`<div class="hero"><h1>${TL('Noch kein Plan','No plan yet')}</h1><button class="btn big" data-a="xin">Plan erstellen</button></div>`;
   const more=free+(mr?row(`data-a="mrev" data-t="${mr}"`,`<span translate="no">${TL('Dein ','Your ')+monthName(mr)}</span>`):'')+(sess.length&&homeOpt('recent')?row('data-a="allsess"','Bisherige Trainings'):'');
   return`${notices()}${hero}
-  ${more?`<div class="plist">${more}</div>`:''}${bkLine()}`;
+  ${more?`<div class="bare">${more}</div>`:''}${bkLine()}`;
 }
 /* quiet backup reminder at the end of the home screen */
 function bkLine(){const n=all('sess').filter(s=>s.end).length,lb=meta.backup?.[meta.cur]||0;
@@ -2886,7 +2895,7 @@ function homeCfgSheet(){const plans=progPlans(),O=[['next','Nächsten Trainingst
   <button class="btn2 big" data-a="close" style="margin-top:18px">Fertig</button>`)}
 Object.assign(act,{
   homecfg:()=>homeCfgSheet(),
-  hsel:b=>{ui.hsel=b.dataset.id;render()},
+  hsel:(b,e)=>{ui.hsel=b.dataset.id;render();if(e&&!e.detail)app.querySelector('.hday.sel')?.focus()},
   hmove:b=>{const plans=progPlans(),k=plans.findIndex(p=>p.id===b.dataset.id),j=k+(+b.dataset.d);if(k<0||j<0||j>=plans.length)return;[plans[k],plans[j]]=[plans[j],plans[k]];plans.forEach((p,i)=>{p.order=i;put(p)});const y=sheetEl.querySelector('.sh')?.scrollTop||0;homeCfgSheet();const sh=sheetEl.querySelector('.sh');if(sh){sh.style.animation='none';sh.scrollTop=y}render()},
   htog:b=>{const st=settings();st.home={...(st.home||{}),[b.dataset.k]:!homeOpt(b.dataset.k)};put(st);const sh0=sheetEl.querySelector('.sh'),y=sh0?.scrollTop||0;homeCfgSheet();const sh=sheetEl.querySelector('.sh');if(sh){sh.style.animation='none';sh.scrollTop=y}render()}
 });
