@@ -1133,6 +1133,8 @@ body:has(#sheet:not([hidden])) #toast.under{display:none}
 .top,.shd{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* tabs without buttons at the top: the empty bar scrolls away instead of cutting off the list */
 body:not([data-tab=training]):not(.sub) .top{position:static}
+/* iOS picks the element at the very top centre and forgets it once it is hidden or redrawn (like the headers); the blur then comes back. #edge is always there, above everything, declares the colour and paints nothing. More than 10px, or iOS ignores its colour */
+#edge{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
 #sbar{position:fixed;top:0;left:0;right:0;z-index:4;height:env(safe-area-inset-top);background:var(--bg)}
 @media (display-mode:standalone){#sbar{min-height:12px}}
 .add2{display:flex;gap:8px;margin-top:24px}.add2 .btn2{flex:1 1 0;min-width:0}
@@ -1166,6 +1168,7 @@ input.in,textarea.in{padding-left:16px;padding-right:16px}
 </style>
 </head>
 <body>
+<div id="edge" aria-hidden="true"></div>
 <div id="scr"><div id="sbar" aria-hidden="true"></div><header class="top"><button id="prof" data-a="profiles" hidden>Profil</button><button data-a="help" aria-label="Anleitung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button><button data-a="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main id="app"><p class="mut">Lädt …</p></main></div>
 <div id="timer" hidden></div>
@@ -1698,7 +1701,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.25';
+const VER='1.0.0-alpha.28';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -2261,17 +2264,17 @@ function drawChart(){
 
 /* ---------- render ---------- */
 let lastViewKey='';
-const vKey=()=>ui.tab+ui.sub+ui.id+ui.editing+(ui.sub==='plan'?'/'+ui.openG:'');
+const vKey=()=>ui.tab+ui.sub+ui.id+ui.editing+(ui.tab==='training'&&!ui.sub?'/'+(active()?.id||''):'')+(ui.sub==='plan'?'/'+ui.openG:'');
 function render(){
   while(ui.sub==='fam'&&!famLive(ui.id).length||(ui.sub==='edit'||ui.sub==='ex')&&!items[ui.id]&&ui.back){const o=ui.fam0;if(ui.sub==='fam'&&o&&o.f===ui.id&&items[o.id]){ui.sub='edit';ui.id=o.id;ui.fam0=null;break} /* the grouping was undone: back to the exercise it was started from */
     const b=ui.back;ui.tab=b?b.tab:ui.tab;ui.sub=b?b.sub:null;ui.id=b?b.id:null;ui.back=b?b.stack:null}
-  const key=vKey();
+  const key=vKey(),y0=SCR.scrollTop;
   try{app.innerHTML=view()}catch(e){console.error(e);let nt='';try{nt=notices()}catch(_){nt=loadLock?'<div class="notice"><b>Daten konnten nicht aktualisiert werden.</b> Zum Schutz wird gerade nichts gespeichert.</div>':''}app.innerHTML=nt+'<div class="notice"><b>Diese Ansicht lässt sich gerade nicht anzeigen.</b> Deine gespeicherten Daten bleiben unverändert. Über das Zahnrad kannst du ein Backup sichern oder laden.</div>'}
   document.body.classList.toggle('sub',!!ui.sub);document.body.dataset.tab=ui.tab;document.body.classList.toggle('fresh',ui.tab==='training'&&!ui.sub&&!active()&&!ui.editing&&storageOk&&isFresh());
   if(typeof runbar==='function')runbar();
   app.querySelectorAll('.setnote textarea,.ednote').forEach(noteH);
   if(active())wakeOn();else wakeOff();
-  if(key!==lastViewKey){SCR.scrollTo(0,0);lastViewKey=key}
+  if(key!==lastViewKey){SCR.scrollTo(0,0);lastViewKey=key}else if(SCR.scrollTop!==y0)SCR.scrollTop=y0;
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===ui.tab));
   $('#prof').textContent=meta.profiles.find(p=>p.id===meta.cur)?.name||'Profil';
   const c=$('#chart');chartRO.disconnect();if(c){chartRO.observe(c);drawChart()}
@@ -3415,7 +3418,7 @@ function ordSheet(focus){const s=cur();if(!s)return;const n=s.items.length;
 Object.assign(act,{
   iorder:()=>ordSheet(),
   ordmv:b=>{const s=cur();if(!s)return;const k=+b.dataset.k,d=+b.dataset.d,t=k+d;if(t<0||t>=s.items.length)return;const sh=sheetEl.querySelector('.sh'),y=sh?sh.scrollTop:0;[s.items[k],s.items[t]]=[s.items[t],s.items[k]];put(s);render();ordSheet([t,d]);const sh2=sheetEl.querySelector('.sh');if(sh2){sh2.style.animation='none';sh2.scrollTop=y}},
-  inext:b=>{const {s,it}=ctx(b);if(!s)return;const to=nextPos(s,it);if(to<0)return;s.items.splice(s.items.indexOf(it),1);s.items.splice(to,0,it);put(s);render();const el=app.querySelector(`section[data-i="${to}"]`);el&&el.scrollIntoView({block:'start',behavior:'smooth'})}
+  inext:b=>{const {s,it}=ctx(b);if(!s)return;const to=nextPos(s,it);if(to<0)return;s.items.splice(s.items.indexOf(it),1);s.items.splice(to,0,it);put(s);render();const el=app.querySelector(`section[data-i="${to}"]`);el&&el.scrollIntoView({block:'start'})}
 });
 /* Lauf-Leiste auf anderen Tabs (M7) und Tab-Leiste im Training ausblenden (H1) */
 const runEl=document.createElement('div');runEl.id='runbar';runEl.hidden=true;document.body.appendChild(runEl);runEl.addEventListener('click',onClick);
@@ -3423,8 +3426,16 @@ function runbar(){const a=active(),intrain=!!a&&ui.tab==='training'&&!ui.sub&&!u
   const show=!!a&&!intrain;if(show){if(runEl.hidden||!runEl.firstChild)runEl.innerHTML=`<button data-a="gotrain"><span class="rd"></span><b${a.name==='Freies Training'?'':' translate="no"'}>${esc(a.name)}</b><span class="rt" translate="no"></span><span class="chev">›</span></button>`;runTxt(a)}runEl.hidden=!show;document.body.classList.toggle('hasrun',show);if(ui.timerEnd)tick()}
 /* the bar shows the running rest, otherwise how long the workout has been going */
 function runTxt(a){const l=ui.timerEnd?(ui.timerEnd-Date.now())/1000:null,t=l==null||l<-180?TL('läuft','running')+' · '+dur((Date.now()-a.start)/1000):l>0?TL('Pause ','Rest ')+mmss(l):TL('Pause vorbei','Rest over'),e=runEl.querySelector('.rt');if(e.textContent!==t)e.textContent=t}
-/* fokussiertes Feld über Timer und Tastatur halten */
-app.addEventListener('focusin',e=>{const t=e.target;if(!/^(INPUT|TEXTAREA)$/.test(t.tagName))return;setTimeout(()=>{const vv=window.visualViewport,H=vv?vv.height:innerHeight,r=t.getBoundingClientRect(),tm=timerEl.hidden?0:timerEl.offsetHeight+16;const lim=H-tm-24;if(r.bottom>lim)SCR.scrollBy({top:r.bottom-lim+8,behavior:'smooth'})},320)});
+/* Keep the focused field in sight. iOS shows it above the keyboard by moving the visible part of the page (visualViewport.offsetTop), so that has to be counted in: otherwise the list scrolls a second time and jumps away. Waits until the keyboard is still (longer while iOS has not moved the page yet), corrects at most once, and never after typing or scrolling has begun */
+let keepN=0;const keepStop=()=>{keepN++};
+function keepSeen(t){const me=++keepN;let last='',same=0,n=0;const step=()=>{if(me!==keepN||document.activeElement!==t)return;
+  const v=window.visualViewport,y0=v?v.offsetTop:0,y1=y0+(v?v.height:innerHeight),k=y0+'/'+y1;same=k===last?same+1:0;last=k;
+  if(++n<16&&(n<6||same<3||!y0&&y1<innerHeight-100)){setTimeout(step,50);return}
+  const r=t.getBoundingClientRect(),hd=app.querySelector('.shd')||$('.top'),top=Math.max(y0,hd?hd.getBoundingClientRect().bottom:0)+8,bot=Math.min(y1,timerEl.hidden?1e9:timerEl.getBoundingClientRect().top)-16;
+  const d=r.bottom>bot?Math.min(r.bottom-bot,Math.max(0,r.top-top)):r.top<top?Math.max(r.top-top,Math.min(0,r.bottom-bot)):0;
+  if(Math.abs(d)>1)SCR.scrollBy({top:d,behavior:'smooth'})};setTimeout(step,50)}
+app.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&!/^(checkbox|radio)$/.test(e.target.type))keepSeen(e.target)});
+app.addEventListener('input',keepStop);SCR.addEventListener('touchmove',keepStop,{passive:true});
 /* das Dokument selbst scrollt nie: was iOS beim Tippen verschiebt, nach der Tastatur zurücksetzen */
 {const fix=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(scrollY||scrollX||document.documentElement.scrollTop||document.body.scrollTop)scrollTo(0,0)};document.addEventListener('focusout',()=>{setTimeout(fix,60);setTimeout(fix,400)});addEventListener('scroll',()=>{clearTimeout(fix.t);fix.t=setTimeout(fix,150)},{passive:true});window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,120));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,60)})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){unlockAudio();tick()}});
@@ -3434,7 +3445,7 @@ function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;if(Date.no
 /* change the sets of a slot. Untouched defaults of time exercises are written out first, so they don't come back */
 const secs=v=>/^\s*\d+(\s*[–-]\s*\d+)?\s*$/.test(String(v||''))?String(v).trim()+' s':v;
 function gset(g,f,v){gFold(g);if(f==='greps'&&tmBlk(g))v=secs(v);if(tmBlk(g)&&tmDef(g)){g.warm=0;g.reps=''}if(f==='gwarm')g.warm=Math.max(0,parseInt(v)||0);if(f==='gwork')g.work=Math.max(0,parseInt(v)||0);if(f==='greps')g.reps=v;if(f==='grest')g.rest=+v;if(f==='gad')g.adapt=v}
-const noteH=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+const noteH=t=>{const y=SCR.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+'px';if(SCR.scrollTop!==y)SCR.scrollTop=y};
 function onInput(e){
   if(!undoFn&&!toastEl.hidden)toastEl.hidden=true; /* the hint is done once something is typed */
   const t=e.target,f=t.dataset.f;if(!f)return;
