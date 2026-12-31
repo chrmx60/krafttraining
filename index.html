@@ -1068,7 +1068,7 @@ body.fresh main{padding-bottom:0}
 .bare .prow+.prow::before{left:0}
 .hdays .btn:disabled{opacity:.3}
 .prow .t{font-weight:500}
-.hdays .t{overflow-wrap:anywhere;hyphens:auto}
+.hdays .t{overflow-wrap:anywhere}
 .bkl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:0 2px 0 16px;font-size:15px;color:var(--mut)}
 .bkl .link{font-size:15px;font-weight:600;padding-right:14px}
 /* UI v36 */
@@ -1109,13 +1109,13 @@ body.hasrun main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .hero.hnone{padding-top:7dvh}.hnone .hrow{margin-bottom:0}
 h1+.empty{padding-top:0;margin-top:25px;text-align:left}h1+.empty p{margin-top:0}
 .ior{color:var(--mut);font-weight:400}
-.mgx .srow .grow{flex:1 1 0;max-width:none;hyphens:auto}.mgx .srow .gv{flex:0 0 auto;max-width:60%}@media(max-width:350px){.mgx .srow .gv{max-width:52%}}.ord .grow{hyphens:auto}.ih .swb,.ih .more,.ih .swb+.more{margin-top:1px}
+.mgx .srow .grow{flex:1 1 0;max-width:none}.mgx .srow .gv{flex:0 0 auto;max-width:60%}@media(max-width:350px){.mgx .srow .gv{max-width:52%}}.ord .grow{}.ih .swb,.ih .more,.ih .swb+.more{margin-top:1px}
 body:has(#sheet:not([hidden])) #toast.under{display:none}
 .ver{text-align:center;margin:18px 0 14px}
 @media(max-width:350px){.set .f:not(.nt) input{font-size:16px;padding-left:2px;padding-right:2px;letter-spacing:-.02em}.set .f.sgn input{padding-left:24px;padding-right:4px}.set .f.sgn .sg{width:26px}}
 
 /* ---------- 1.0.0-alpha.15: Highlights erneut ansehen, Meilenstein, Monatsrückblick ---------- */
-.str span{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.str span{overflow-wrap:break-word}
 .story .tile .v{white-space:nowrap}
 .replay{margin:14px 0 18px}
 #app .mhd{align-items:baseline}#app .mhd h2{margin:0}
@@ -1579,7 +1579,7 @@ function tr(s){if(EN&&s!=null&&/\blbs\b/.test(s)&&!/\bkg\b/.test(s)&&isLb()){con
 function tr0(s){if(!EN||s==null)return s;const k=String(s),t=k.trim();if(!t||!/[A-Za-zÄÖÜäöüß]/.test(t)||UN().has(t))return k;let v=I18N[t];if(v==null){for(const [r,f] of I18NRX){if(r.test(t)){const o=t.replace(r,f);if(o!==t){v=o.replace(/„([^“]*)“/g,'“$1”');break}}}}return v==null?k:k.replace(t,v)}
 const I18NA=['placeholder','aria-label','title'];
 const TRD=new WeakMap();
-function trNode(n){if(n.nodeType===3){const v=n.nodeValue;if(TRD.get(n)===v)return;const o=tr(v);if(o!==v){n.nodeValue=o;TRD.set(n,o)}return}if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.getAttribute('translate')==='no')return;for(const a of I18NA){if(n.hasAttribute(a)){const v=n.getAttribute(a);let d=TRD.get(n);if(d&&d[a]===v)continue;const o=tr(v);if(o!==v){n.setAttribute(a,o);if(!d)TRD.set(n,d={});d[a]=o}}}if(n.tagName==='OPTGROUP'){const v=n.label,o=tr(v);if(o!==v)n.label=o}if(n.tagName!=='TEXTAREA')for(const c of n.childNodes)trNode(c)}
+function trNode(n){if(n.nodeType===3){const v=n.nodeValue;if(v.includes('\u00ad'))return;if(TRD.get(n)===v)return;const o=tr(v);if(o!==v){n.nodeValue=o;TRD.set(n,o)}return}if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.getAttribute('translate')==='no')return;for(const a of I18NA){if(n.hasAttribute(a)){const v=n.getAttribute(a);let d=TRD.get(n);if(d&&d[a]===v)continue;const o=tr(v);if(o!==v){n.setAttribute(a,o);if(!d)TRD.set(n,d={});d[a]=o}}}if(n.tagName==='OPTGROUP'){const v=n.label,o=tr(v);if(o!==v)n.label=o}if(n.tagName!=='TEXTAREA')for(const c of n.childNodes)trNode(c)}
 if(EN){document.documentElement.lang='en';trNode(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else m.addedNodes.forEach(trNode)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18NA})}
 
 const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
@@ -1706,7 +1706,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.28';
+const VER='1.0.0-alpha.29';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -1873,7 +1873,29 @@ function bName(g){const n=(g.name||'').trim();if(!bAuto(g))return n;for(const id
   const m=g.ex.map(id=>mgOf(items[id])).find(Boolean);return m?tr(MGL[m]):n&&n!=='Zusätzlich'?n:g.ex.length?uName(g.ex[0]):TL('Neuer Block','New block')}
 /* the exercises of a block in one line */
 const gEx=g=>g.ex.length?uName(g.ex[0])+(gOr(g)?' '+gOr(g):''):TL('Noch keine Übung','No exercise yet');
-const shy=t=>String(t).replace(/[^\s\-()]{16,}/g,w=>w.replace(/([a-zäöüß]{3})(?=(?:schulter|bank|brust|trizeps|bizeps|bein|waden|seit|front|kabel|latzug|drück|press|maschine|heben|heber|beuge|streck|rudern|curl|ziehen|schritt)[a-zäöüß]*)/gi,'$1\u00ad'));
+/* Hyphens in long words, mostly exercise names. Browsers would need to know the language of every single name, so the app knows the building blocks itself.
+   Only words that do not fit on a line of their own get soft hyphens */
+const HYW=new Map(('kurz lang hantel hanteln schulter schultern drück drücken drücker druck presse pressen press bank brust trizeps bizeps bein beine arme waden wade latzug latziehen klimmzug klimmzüge klimm zug züge ziehen zieher seit seitlich seitliche heben heber hebe front kabel maschine maschinen gerät geräte beuge beugen beuger beugung streck strecken strecker streckung rudern ruder curl curls crunch crunches schritt schritte ausfall kreuz knie kniebeuge kniebeugen liege stütz stütze stützen hüft hüfte gesäß bauch rumpf rücken nacken ober unter schenkel kicks kick back fly flys flies butterfly schräg flach außen innen rotation rotatoren vorgebeugt vorgebeugte vorgebeugtes ein-armig ein-armige ein-armiges einbeinig einbeinige einbeiniges beidarmig beidbeinig muskel muskeln muskulatur training trainings kraft-training kraft plan pläne ein-stellung ein-stellungen gewicht gewichte gewichts körper wieder holung holungen wieder-holung wieder-holungen überzug überzüge über kopf überkopf hammer konzentration konzentrations fuß zehen hand gelenk adduktoren abduktoren adduktion abduktion ex-tension ex-tensions hyper hyper-extension hyper-extensions unter-stützt unter-stützte unter-stützung unter-stützungs rollen seil springen sprung sprünge hampel mann berg steigen steiger lauf laufen band lauf roll rad fahrrad trainer ergometer stehend stehende stehendes sitzend sitzende sitzendes liegend liegende liegendes breit breite breiter enger griff reverse negativ mehr zweck multi turm wand stand schlitten zusatz satz sätze aufwärm arbeits pause pausen grund übung übungen dumb bell bells dumbbell dumbbells bar barbell barbells kettle kettlebell kettlebells pull pulls push downs down ups over head overhead pulldown pulldowns pushdown pushdowns pullover pullovers shoulder shoulders chest weight weights weighted lift-ing lift lifts dead deadlift deadlifts ham string strings hamstring hamstrings glute glutes bridge bridges lunge lunges romanian stiff legged triceps biceps skull crush-er crush-ers step calf raise raises side lateral machine machines assisted standing seated incline decline cross cross-over cross-overs cable cables bent hip thrust thrusts abductor adductor abduction adduction body quadriceps arm armen blatt fixatoren schmidt hacken schwung schwünge bereich bereiche mobilisation manschette bench leg legs power trap ergo brücke swing swings squat squats split splits sumo schwingen schwingung schwingungen schleudern schleuder medizin ball bälle fliegen fliegend fliegende fliegendes verlauf verlaufs diagramm diagramme scheibe scheiben kugel gürtel band bänder griffe griffen ganz geschwindigkeit').split(' ').map(w=>[w.replace(/-/g,''),w])),
+  HYV=/[aeiouyäöü]/i,HYO=/^(?:sch[lmnrw]?|ch[lr]?|ph[lr]?|th[r]?|sh[r]?|st?r|spr?|[bpgkf]l|[bpgkfdt]r|kn|qu|zw|.)$/i,/* sounds a word can start with */HYS=/^(?:sch[lmnrw]?|ch[lr]?|ph[lr]?|thr?|shr?|str?|spr?|spl|s[lmnwck]|[bpgkfc]l|[bpgkfdtcw]r|kn|gn|qu|zw|pf[lr]?|[^aeiouyäöü])?[aeiouyäöü]/i,HYC=new Map();
+/* the word as its known parts; what is left over stays in one piece. Fewest unknown letters win, then fewest parts */
+function hyParts(w){const l=w.toLowerCase(),n=l.length,B=[[0,0,[]]],lt=(a,b)=>!b||a[0]<b[0]||a[0]===b[0]&&a[1]<b[1];
+  for(let i=0;i<n;i++){const b=B[i];for(let j=i+1;j<=n;j++){const k=HYW.has(l.slice(i,j)),u=!k&&j-i>=3&&HYV.test(l.slice(i,j))&&(i===0||j===n||j-i>=5)&&(i===0||HYS.test(l.slice(i,j)))&&!(b[2].length&&!b[3]);if(!k&&!u&&!(j-i<=2&&b[3]&&/^(?:s|n|e|en|es|er)$/.test(l.slice(i,j))))continue;
+      const glue=!k&&!u,c=glue?[b[0]+1,b[1],[...b[2].slice(0,-1),b[2][b[2].length-1]+w.slice(i,j)],0]:[b[0]+(k?0:j-i),b[1]+1,[...b[2],w.slice(i,j)],k?1:0];if(glue)c[3]=2;if(lt(c,B[j]))B[j]=c}
+    if(!B[i+1])B[i+1]=[1e3+n,99,[w.slice(0,i+1)],0]}
+  return B[n][0]<n?B[n][2]:[w]}
+/* syllables of one part: the break is before the last sound between two vowels */
+const hySyl=p=>{const k0=HYW.get(p.toLowerCase());if(k0&&k0.includes('-')){let i=0;return[...k0].map(x=>x==='-'?'\u00ad':p[i++]).join('')}const c=[];const re=/[aeiouyäöü]([^aeiouyäöü]+)(?=[aeiouyäöü])/gi;let m;while(m=re.exec(p)){const s=m[1],e=m.index+1+s.length;let k=s.length-1;for(let j=0;j<k;j++)if(HYO.test(s.slice(j)))k=j;if(/^ck/i.test(s))k=0;const at=m.index+1+k;if(at>=3&&p.length-at>=3)c.push(at);re.lastIndex=e}return c.reduceRight((t,i)=>t.slice(0,i)+'\u00ad'+t.slice(i),p)};
+function hyWord(w,deep){if(w.length>60)return w;const key=(deep?1:0)+w;let r=HYC.get(key);if(r==null){const P=hyParts(w);r=P.map(p=>deep||P.length<2&&w.length>8||p.length>11?hySyl(p):p).join('\u00ad');HYC.set(key,r)}return r}
+
+/* a word that runs over two lines did not fit on one. First it breaks between its parts, and a part that is still too long between syllables */
+function hyphenate(root){const W=document.createTreeWalker(root,4),N=[];let t;while(t=W.nextNode())if(/\p{L}{9,}/u.test(t.nodeValue)&&t.parentElement&&!t.parentElement.closest('script,style,textarea,select,[contenteditable]'))N.push(t);
+  const g=document.createRange(),two=(t,i,n)=>{/* from the second letter: the first one also reports the hyphen on the line before */g.setStart(t,i+1);g.setEnd(t,i+n);const q=g.getClientRects();for(let k=1;k<q.length;k++)if(Math.abs(q[k].top-q[0].top)>q[0].height/2)return true;return false};
+  const pass=(L,re,f)=>L.map(t=>[t,[...t.nodeValue.matchAll(re)].filter(m=>two(t,m.index,m[0].length))]).filter(x=>x[1].length).map(([t,M])=>{let v=t.nodeValue;for(const m of M.reverse())v=v.slice(0,m.index)+f(m[0])+v.slice(m.index+m[0].length);if(v!==t.nodeValue)t.nodeValue=v;return t});
+  pass(pass(N,/\p{L}{9,}/gu,w=>hyWord(w)),/\p{L}{6,}/gu,w=>hyWord(w,1))}
+new MutationObserver(M=>{const R=new Set();for(const m of M)for(const n of m.addedNodes){const e=n.nodeType===1?n:n.parentElement;if(e&&e.isConnected)R.add(e)}for(const e of R){let p=e.parentElement;while(p&&!R.has(p))p=p.parentElement;if(!p)hyphenate(e)}}).observe(document.body,{childList:true,subtree:true});
+{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;const W=document.createTreeWalker(document.body,4);let t;while(t=W.nextNode())if(t.nodeValue.includes('\u00ad'))t.nodeValue=t.nodeValue.replace(/\u00ad/g,'');hyphenate(document.body)})}
+/* copied names must not carry the invisible hyphens into a field */
+document.addEventListener('input',e=>{const t=e.target,v=t&&t.value;if(typeof v==='string'&&v.includes('\u00ad'))t.value=v.replace(/\u00ad/g,'')},true);
 const nBlk=n=>n+' '+(n===1?TL('Block','block'):TL('Blöcke','blocks'));
 const BLKHINT=()=>TL('Ein Block ist eine Bewegung, z. B. „Nach vorne drücken“. Im Training machst du daraus eine Übung.','A block is one movement, e.g. “Push forward”. In a workout you do one exercise from it.');
 const gOr=g=>{const u=units(g.ex),n=u.length-1;return n<1?'':n===1?TL('oder ','or ')+uName(u[1].id):TL(`oder ${n} andere`,`or ${n} others`)};
@@ -2003,7 +2025,7 @@ function greyOf(sets,last){const by={},n={},ty=x=>x.t==='a'||x.t==='ad'?x.t:'w';
   return sets.map(x=>{const t=ty(x),l=by[t]||[];n[t]=(n[t]||0)+1;return l[n[t]-1]||l[l.length-1]})}
 function vItem(s,it,i){
   const p=it.pick;
-  let h=`<section class="card" data-i="${i}"><div class="ih"><div><h3>${p?`<a href="#" data-a="exsheet" data-id="${esc(p)}"${devs(p).length?' translate="no"':''}>${esc(shy(uName(p)))}${devs(p).length?` <span class="ior">${esc(items[p].dev)}</span>`:''}</a>`:`<span translate="no">${esc(itB(it))}</span>`}</h3></div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="${TL('Optionen für diesen Block','Options for this block')}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
+  let h=`<section class="card" data-i="${i}"><div class="ih"><div><h3>${p?`<a href="#" data-a="exsheet" data-id="${esc(p)}"${devs(p).length?' translate="no"':''}>${esc(uName(p))}${devs(p).length?` <span class="ior">${esc(items[p].dev)}</span>`:''}</a>`:`<span translate="no">${esc(itB(it))}</span>`}</h3></div>${p?`<button class="swb" data-a="swapm" aria-label="Übung tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button>`:''}<button class="more" data-a="imenu" aria-label="${TL('Optionen für diesen Block','Options for this block')}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
   if(!p){
     const lastPick=lastPickOf(s,it),fst=!all('sess').some(x=>x.end)&&s.items.findIndex(x=>!x.pick)===i;
     h+=`${fst?'<p class="small mut pkhint">Tippe die Übung an, die du heute machst.</p>':''}<div class="pkg">${units(it.opts).map(({id,L})=>{const row=(id,cl,t)=>{const l=lastOf(id,s.id);return`<button class="pko${cl}${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${t}</span><span class="pks"${id===lastPick&&l?` role="img" aria-label="${TL('zuletzt gewählt','last used')}, ${dshort(l.s.start)}"`:''}>${l?dshort(l.s.start):''}</span></button>`};
@@ -2168,7 +2190,7 @@ function vFam(f){
   const L=famLive(f);if(!L.length)return head('Nicht gefunden',1);
   const mg=mgOf(L[0]);
   const row=e=>`<button class="gr" data-a="exopen" data-id="${esc(e.id)}"><span class="grow" translate="no">${esc(e.dev)}</span>${e===L[0]?`<span class="gv">${TL('Hauptgerät','Main machine')}</span>`:''}<span class="chev">›</span></button>`;
-  return`${head(`<span translate="no">${esc(shy(L[0].fn))}</span>`,1,dotsBtn('fammore',f,TL('Mehr zu dieser Übung','More for this exercise')))}
+  return`${head(`<span translate="no">${esc(L[0].fn)}</span>`,1,dotsBtn('fammore',f,TL('Mehr zu dieser Übung','More for this exercise')))}
   <h2 class="gh2">${TL('Geräte','Machines')}</h2><div class="grp famg">${L.map(row).join('')}<button class="gr" data-a="famadd" data-id="${esc(f)}"><span class="grow mut">${TL('+ Gerät','+ Machine')}</span></button></div>
   <div class="grp edg">${selRow('Muskelgruppe','data-f="fammg"',[['','Keine'],...MG],mg)}</div>`;
 }
@@ -2179,7 +2201,7 @@ const dotsBtn=(a,id,l)=>`<button class="more ract" data-a="${a}" data-id="${esc(
 const devRow=e=>!e.arch&&!devs(e.id).length&&e.type!=='reps'&&e.type!=='time';
 function vEdit(id){const e=items[id];if(!e)return head('Nicht gefunden',1);const dv=devs(id).length>0,ty=exTypes(e),sub=[dv?`<span translate="no">${esc(e.fn)}</span>`:'',e.arch?'Archiviert':''].filter(Boolean).join(' · ');
   const set=`${dv?'':selRow('Muskelgruppe','data-f="edmg"',[['','Keine'],...MG],mgOf(e))}${ty.length>1?selRow(TL('Was du einträgst','What you log'),'data-f="edtype"',ty.map(k=>[k,TYPES[k]]),e.type):''}${e.type==='weight'?`<label class="cb"><input type="checkbox" data-f="edside" ${e.side?'checked':''}> Gewicht je Seite</label>`:''}`;
-  return`${head(`<span translate="no">${esc(shy(dv?e.dev:e.name))}</span>`,1,dotsBtn('exmore',id,TL('Mehr zu dieser Übung','More for this exercise')))}${sub?`<p class="mut small exst">${sub}</p>`:''}
+  return`${head(`<span translate="no">${esc(dv?e.dev:e.name)}</span>`,1,dotsBtn('exmore',id,TL('Mehr zu dieser Übung','More for this exercise')))}${sub?`<p class="mut small exst">${sub}</p>`:''}
   <textarea class="in ednote" data-f="ednote" rows="1" maxlength="2000" aria-label="Notiz zur Übung" placeholder="${TL('Notiz, z. B. Sitzeinstellung','Note, e.g. seat setting')}">${esc(e.note||'')}</textarea>
   ${set?`<div class="grp edg">${set}</div>`:''}${devRow(e)?`<h2 class="gh2">${TL('Geräte','Machines')}</h2><div class="grp"><button class="gr" data-a="famnew" data-id="${esc(id)}"><span class="grow">${TL('+ Gerät','+ Machine')}</span></button></div>`:''}${hist(id).length?`<div class="grp edg"><button class="gr" data-a="exrec"><span class="grow">${TL('Rekorde und Verlauf','Records and history')}</span><span class="chev">›</span></button></div>`:''}`}
 function vExercise(id){
@@ -2204,7 +2226,7 @@ function vExercise(id){
     rm=`<h2>Wiederholungs-Rekorde</h2><table class="rmt"><tbody>${rows}</tbody></table>`;
   }
   const own=ui.back?.sub==='edit'&&ui.back.id===id; /* opened from the page of the exercise, which already shows name and note */
-  return`${own?head(TL('Rekorde und Verlauf','Records and history'),1):head(`<span translate="no">${esc(shy(devs(id).length?e.dev:e.name))}</span>`,1,'<button class="link ract" data-a="exedit">Bearbeiten</button>')}${(sub=>sub&&!own?`<p class="mut small exst">${sub}</p>`:'')([devs(id).length?`<span translate="no">${esc(e.fn)}</span>`:'',e.arch?'Archiviert':'',t==='weight'?'':devs(id).length?esc(tr(TYPES[t])):TYPES[t],mgOf(e)?esc(tr(MGL[mgOf(e)])):''].filter(Boolean).join(' · '))}${e.note&&!own?`<button class="exnote" data-a="exnote" data-id="${esc(e.id)}" aria-label="Notiz zur Übung bearbeiten: ${esc(e.note)}">${ICON.note}<span>${esc(e.note)}</span></button>`:''}
+  return`${own?head(TL('Rekorde und Verlauf','Records and history'),1):head(`<span translate="no">${esc(devs(id).length?e.dev:e.name)}</span>`,1,'<button class="link ract" data-a="exedit">Bearbeiten</button>')}${(sub=>sub&&!own?`<p class="mut small exst">${sub}</p>`:'')([devs(id).length?`<span translate="no">${esc(e.fn)}</span>`:'',e.arch?'Archiviert':'',t==='weight'?'':devs(id).length?esc(tr(TYPES[t])):TYPES[t],mgOf(e)?esc(tr(MGL[mgOf(e)])):''].filter(Boolean).join(' · '))}${e.note&&!own?`<button class="exnote" data-a="exnote" data-id="${esc(e.id)}" aria-label="Notiz zur Übung bearbeiten: ${esc(e.note)}">${ICON.note}<span>${esc(e.note)}</span></button>`:''}
   ${!ET?`<p class="mut exnone">${TL('Nach dem ersten Training mit dieser Übung siehst du hier Rekorde und Verlauf.','After your first workout with this exercise you’ll see records and history here.')}</p>`:`<div class="seg vseg"><button class="${ET==='rek'?'on':''}" data-a="vtab" data-k="exTab" data-v="rek">Rekorde</button><button class="${ET==='ver'?'on':''}" data-a="vtab" data-k="exTab" data-v="ver">Verlauf</button></div>${ET==='ver'?`${new Set(R0.h.map(h=>new Date(h.s.start).toDateString())).size<2?'':`<div class="seg mseg">${ms.map(m=>`<button class="${m[0]===mk?'on':''}" data-a="metric" data-m="${m[0]}">${(t==='time'?{maxR:'Längste Zeit',tot:'Zeit gesamt'}[m[0]]:SHORT[m[0]])||uTxt(m[1])}</button>`).join('')}</div>
   <svg id="chart" role="img" aria-label="Verlauf ${esc(uTxt(md[1]))}"></svg>`}<h2>Alle Trainings</h2>${R0.h.slice().reverse().map(h=>{const m=metr(h.sets);return`<div class="hist"><div class="row"><span class="d sp">${dstr(h.s.start)}</span></div>${setLines(t,h.sets)}</div>`}).join('')}`:`<div class="rlist">${tiles}</div>${rm}`}`}`;
 }
@@ -2987,7 +3009,7 @@ function exSuggest(name,type,pool){const k=exKey(name),xk=xKey(name),out=[];
   return{list:out.slice(0,5).map(o=>o.e),sure:sure?top.e.id:null}}
 
 const XF='krafttracker-plaene',XV=1,XTYPES=['weight','reps','assist','carry','time'];
-const xNorm=v=>String(v??'').replace(/\s+/g,' ').trim();
+const xNorm=v=>String(v??'').replace(/\u00ad/g,'').replace(/\s+/g,' ').trim();
 const xKey=v=>xNorm(v).toLocaleLowerCase('de-DE');
 const xInt=(v,lo,hi)=>{if(v==null||v==='')return undefined;const n=Math.round(+String(v).replace(',','.'));return isFinite(n)?Math.min(hi,Math.max(lo,n)):NaN};
 const xReps=v=>v==null||v===''?undefined:xNorm(v).replace(/\s*[-–—]\s*/g,'–').slice(0,20);
@@ -3488,7 +3510,7 @@ function onInput(e){
   if(f==='dwake'){const st=settings();st.wake=t.checked;put(st);if(t.checked)wakeOn();else wakeOff();return}
   if(f==='impf'&&e.type==='change'){const file=t.files&&t.files[0];if(file)file.text().then(txt=>{const ta=$('#imp');if(ta){ta.value=txt;act.impprev()}});return}
   if(f==='impsel'&&e.type==='change'){const c=sheetCtx&&sheetCtx.bk;if(c)bkSheet(c.b,+t.value);return}
-  if(f==='mq'){if(e.type!=='input')return;const q=t.value.trim().toLowerCase();sheetEl.querySelectorAll('[data-a=exmerge2]').forEach(r=>{r.hidden=!!q&&!r.textContent.toLowerCase().includes(q)});sheetEl.querySelectorAll('.mgsec').forEach(g=>{g.hidden=![...g.querySelectorAll('[data-a=exmerge2]')].some(r=>!r.hidden)});const nh=$('#mqnone');if(nh)nh.hidden=[...sheetEl.querySelectorAll('[data-a=exmerge2]')].some(r=>!r.hidden);return}
+  if(f==='mq'){if(e.type!=='input')return;const q=t.value.trim().toLowerCase();sheetEl.querySelectorAll('[data-a=exmerge2]').forEach(r=>{r.hidden=!!q&&!r.textContent.replace(/\u00ad/g,'').toLowerCase().includes(q)});sheetEl.querySelectorAll('.mgsec').forEach(g=>{g.hidden=![...g.querySelectorAll('[data-a=exmerge2]')].some(r=>!r.hidden)});const nh=$('#mqnone');if(nh)nh.hidden=[...sheetEl.querySelectorAll('[data-a=exmerge2]')].some(r=>!r.hidden);return}
 }
 app.addEventListener('input',onInput);app.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='sec'){const {sets,j}=ctx(t);const x=sets&&sets[j];if(x)t.value=tStr(x.r)}});sheetEl.addEventListener('input',onInput);sheetEl.addEventListener('change',onInput);app.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='checkbox')onInput(e)});
 /* Enter in reps field jumps to kg, in kg field marks set done */
