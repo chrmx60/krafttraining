@@ -1698,7 +1698,7 @@ const del=id=>{delete items[id];persist()};
 const planSort=(a,b)=>(a.order??a.created??0)-(b.order??b.created??0);
 const homeOpt=k=>(settings().home?.[k]??k!=='blocks')!==false;
 /* shown at the bottom of Settings; raise it with every release */
-const VER='1.0.0-alpha.25';
+const VER='1.0.0-alpha.26';
 const settings=()=>items.settings||{id:'settings',kind:'set',rest:120};
 const active=()=>all('sess').find(s=>!s.end);
 const exName=id=>items[id]?.name||'Gelöschte Übung';
@@ -1995,8 +1995,8 @@ function vItem(s,it,i){
   if(!p){
     const lastPick=lastPickOf(s,it),fst=!all('sess').some(x=>x.end)&&s.items.findIndex(x=>!x.pick)===i;
     h+=`${fst?'<p class="small mut pkhint">Tippe die Übung an, die du heute machst.</p>':''}<div class="pkg">${units(it.opts).map(({id,L})=>{const row=(id,cl,t)=>{const l=lastOf(id,s.id);return`<button class="pko${cl}${id===lastPick?' lp':''}" data-a="pick" data-id="${esc(id)}"><i class="rd"></i><span class="grow">${t}</span><span class="pks"${id===lastPick&&l?` role="img" aria-label="${TL('zuletzt gewählt','last used')}, ${dshort(l.s.start)}"`:''}>${l?dshort(l.s.start):''}</span></button>`};
-      if(!L.length)return row(id,'',esc(exName(id)));const op=!!ui.open[s.id+':'+(it.k||i)+':'+id],nt=v=>`<span translate="no">${esc(v)}</span>`;
-      return`<div class="pkr">${row(id,'',nt(uName(id))+`<span class="gs" translate="no">${esc(items[id].dev)}</span>`)}<button class="pkd${op?' op':''}" data-a="fopen" data-id="${esc(id)}" aria-expanded="${op}" aria-label="${TL('Andere Geräte','Other machines')}: ${esc(uName(id))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>${op?L.slice(1).map(x=>row(x,' dv',nt(items[x].dev))).join(''):''}`}).join('')}<button class="pko add" data-a="addopt"><i class="rd pl">+</i><span class="grow">Andere Übung</span></button></div></section>`;
+      if(!devCan(id))return row(id,'',esc(exName(id)));const op=!!ui.open[s.id+':'+(it.k||i)+':'+id],nt=v=>`<span translate="no">${esc(v)}</span>`;
+      return`<div class="pkr">${row(id,'',L.length?nt(uName(id))+`<span class="gs" translate="no">${esc(items[id].dev)}</span>`:esc(exName(id)))}<button class="pkd${op?' op':''}" data-a="fopen" data-id="${esc(id)}" aria-expanded="${op}" aria-label="${TL('Geräte','Machines')}: ${esc(uName(id))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>${op?L.slice(1).map(x=>row(x,' dv',nt(items[x].dev))).join('')+`<button class="pko add dv" data-a="devadd" data-id="${esc(id)}"><i class="rd pl">+</i><span class="grow">${TL('Gerät','Machine')}</span></button>`:''}`}).join('')}<button class="pko add" data-a="addopt"><i class="rd pl">+</i><span class="grow">Andere Übung</span></button></div></section>`;
     return h;
   }
   const type=exType(p),sets=it.sets[p]||[],last=lastOf(p,s.id);
@@ -2295,7 +2295,7 @@ function flow(title,body,o={},ctx){if(sheetEl.hidden)toastEl.classList.add('unde
   const sh=sheetEl.querySelector('.sh');sh.classList.add('fl');if(was)sh.classList.add('nx');sh.setAttribute('aria-label',sh.querySelector('h2').textContent);flowAt=Date.now();if(!was)try{history.pushState({kt:1},'',location.href)}catch(e){}}
 const flRow=(attr,t,sub)=>`<button class="gr" ${attr}><span class="grow"><b>${t}</b>${sub?`<span class="gs">${sub}</span>`:''}</span><span class="chev">›</span></button>`;
 function closeSheet(){if(sheetCtx&&(sheetCtx.xw===5||sheetCtx.xr)){try{localStorage.removeItem(ROOT+'.xpend.'+meta.cur)}catch(e){}}sheetEl.hidden=true;sheetEl.innerHTML='';sheetCtx=null}
-sheetEl.addEventListener('click',e=>{if(e.target===sheetEl)closeSheet()});
+sheetEl.addEventListener('click',e=>{if(e.target===sheetEl&&Date.now()-devAt>=350)closeSheet()});
 /* Enter confirms the single name field of a screen */
 document.addEventListener('keydown',e=>{const a={obn:'obname',sbn:'selbstgo',npn:'newplansave',xsn:'xsok',prgr:'progrensave',drn:'dayrensave',grpn:'repsave',prn:'prensave',pnew:'padd'}[e.target.id];if(a&&e.key==='Enter'&&!e.isComposing){e.preventDefault();act[a](e.target)}else if(e.key==='Escape'&&sheetEl.querySelector('.fl'))closeSheet()});
 /* UI v4: Sheet nach unten wegwischen. Nur wenn das Sheet ganz oben steht; geänderte Eingaben werden nie verworfen (federt zurück). */
@@ -3364,6 +3364,13 @@ Object.assign(act,{
 
 /* can this exercise get another machine? And its group as it is now, ready for famApply. A maker in the name is taken as the current machine */
 let devAt=0;
+/* what can be done in this block instead: the machines of the exercise, then the other exercises. nm: the sheet does not name the exercise itself */
+function exChoice(s,it,nm){const p=it.pick,L=devs(p),D=devCan(p),mine=L.length?L.map(e=>e.id):[p],q=x=>`<span translate="no">${esc(x)}</span>`,
+    row=(id,t,sub)=>`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow">${t}${sub?`<span class="gs">${sub}</span>`:''}</span><span class="ck">✓</span></button>`,
+    last=id=>(l=>l?TL('zuletzt','last:')+' '+dshort(l.s.start):'')(lastOf(id,s.id)),
+    add=(a,l)=>`<button class="gr" ${a}><span class="grow">${l}</span></button>`,
+    own=D?(L.length?L.map(e=>row(e.id,q(e.dev),last(e.id))).join(''):''):'',oth=withDevs(it.opts).filter(id=>!mine.includes(id)&&(items[id]&&!items[id].arch||(it.sets[id]||[]).some(x=>x.d)));
+  return`${D?`<label class="lb">${nm?TL('Geräte für ','Machines for ')+q(uName(p)):TL('Geräte','Machines')}</label><div class="grp">${own}${add('data-a="iop" data-op="devadd"',TL('+ Gerät','+ Machine'))}</div>`:''}<label class="lb">${TL('Andere Übungen','Other exercises')}</label><div class="grp">${oth.map(id=>devs(id).length?row(id,`${q(uName(id))} <span class="mut" translate="no">${esc(items[id].dev)}</span>`,last(id)):row(id,esc(exName(id)),last(id))).join('')}${add('data-a="swpick" data-id=""','+ Andere Übung')}</div>`}
 const devCan=id=>{const e=items[id];return!!e&&(devs(id).length>0||devRow(e))};
 const devS=id=>{const e=items[id],S=e.fam&&famS(e.fam);if(S)return S;const m=famMatch(e.name,e.type),d=m&&!m.fam&&m.L.length===1&&m.L[0]===id&&m.D[id];return{fam:null,name:d?m.fn:e.name,rows:[{id,dev:d||''}],main:0,was:[]}};
 sheetEl.addEventListener('keydown',e=>{const c=sheetCtx?.da;if(!c||e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT')return;e.preventDefault();const o=$('#dv0');if(e.target.id==='dv'+c.n&&o&&o!==e.target&&!o.value.trim())o.focus();else act.devsave()});
@@ -3372,24 +3379,24 @@ sheetEl.addEventListener('keydown',e=>{const c=sheetCtx?.da;if(!c||e.key!=='Ente
 function actOn(i,op,id){const sec=app.querySelector(`section[data-i="${i}"]`);if(!sec)return;const f=document.createElement('button');if(id)f.dataset.id=id;sec.appendChild(f);try{act[op](f,{preventDefault(){}})}finally{f.remove()}}
 Object.assign(act,{
   imenu:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick,O=[];
-    if(p)O.push(['exinfo',TL('Rekorde und Verlauf','Records and history')],['exeditid',devs(p).length?TL('Gerät bearbeiten','Edit machine'):'Übung bearbeiten']);if(p&&devCan(p))O.push(['devadd',TL('+ Gerät','+ Machine')]);
+    if(p)O.push(['exinfo',TL('Rekorde und Verlauf','Records and history')],['exeditid',devs(p).length?TL('Gerät bearbeiten','Edit machine'):'Übung bearbeiten']);
     if(!s.end&&nextPos(s,it)>=0)O.push(['inext','Als Nächstes machen']);
     sheet(`<h2 translate="no">${esc(p?exName(p):itB(it))}</h2>${O.length?`<div class="grp">${O.map(([k,l])=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span></button>`).join('')}</div>`:''}<div class="grp"><button class="gr dz" data-a="iop" data-op="rmitem"><span class="grow">${TL('Aus diesem Training entfernen','Remove from this workout')}</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
   /* tap on the exercise name: its machines, records, editing. The workout stays behind it */
-  exsheet:(b,e)=>{e.preventDefault();const {s,it,i}=ctx(b),p=it&&it.pick;if(!s||!items[p])return;const L=devs(p),op=(k,l)=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span><span class="chev">›</span></button>`;
-    sheet(`<h2 translate="no">${esc(uName(p))}</h2>${devCan(p)?`<label class="lb">${TL('Geräte','Machines')}</label><div class="grp">${L.map(({id,dev})=>`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow" translate="no">${esc(dev)}</span><span class="ck">✓</span></button>`).join('')}<button class="gr" data-a="iop" data-op="devadd"><span class="grow">${TL('+ Gerät','+ Machine')}</span></button></div>`:''}<div class="grp">${op('exinfo',TL('Rekorde und Verlauf','Records and history'))}${op('exeditid',L.length?TL('Gerät bearbeiten','Edit machine'):'Übung bearbeiten')}</div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
+  exsheet:(b,e)=>{e.preventDefault();const {s,it,i}=ctx(b),p=it&&it.pick;if(!s||!items[p])return;const op=(k,l)=>`<button class="gr" data-a="iop" data-op="${k}"><span class="grow">${l}</span><span class="chev">›</span></button>`;
+    sheet(`<h2 translate="no">${esc(uName(p))}</h2>${exChoice(s,it)}<div class="grp">${op('exinfo',TL('Rekorde und Verlauf','Records and history'))}${op('exeditid',devs(p).length?TL('Gerät bearbeiten','Edit machine'):'Übung bearbeiten')}</div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
   /* a new machine for the exercise of this block. The first time, the machine used so far needs a name too */
-  devadd:b=>{const {s,it,i}=ctx(b),p=it&&it.pick;if(!s||!devCan(p))return;const S=devS(p),n=S.rows.length,f=(k,l,v,h)=>`<label class="lb" for="dv${k}">${l}</label><input class="in" id="dv${k}" data-f="famd" data-k="${k}" maxlength="60" value="${esc(v)}" placeholder="${TL('Hersteller oder Studio','Maker or gym')}" autocomplete="off" enterkeyhint="${h}">`;S.rows.push({id:null,dev:''});
-    sheet(`<h2>${TL('Weiteres Gerät für','Another machine for')} <span translate="no">${TL('„','“')}${esc(S.name)}${TL('“','”')}</span></h2>${f(n,TL('Neues Gerät','New machine'),'',S.fam?'done':'next')}${S.fam?'':f(0,TL('Bisheriges Gerät','Current machine'),S.rows[0].dev,'done')}<div class="list" style="margin-top:14px"><button class="btn big" data-a="devsave">${TL('Hinzufügen','Add')}</button><button class="btn2 big" data-a="close">Abbrechen</button></div>`,{da:{S,n,i,p,sid:s.id}});$('#dv'+n).focus()},
-  devsave:()=>{const c=sheetCtx?.da,s=c&&items[c.sid],it=s&&s.items[c.i];if(!it||it.pick!==c.p)return;const S=c.S;sheetEl.querySelectorAll('[data-f=famd]').forEach(x=>{S.rows[+x.dataset.k].dev=xNorm(x.value)});
+  devadd:b=>{const {s,it,i}=ctx(b),p=b.dataset.id||it&&it.pick;if(!s||!devCan(p))return;const S=devS(p),n=S.rows.length,f=(k,l,v,h)=>`<label class="lb" for="dv${k}">${l}</label><input class="in" id="dv${k}" data-f="famd" data-k="${k}" maxlength="60" value="${esc(v)}" placeholder="${TL('Hersteller oder Studio','Maker or gym')}" autocomplete="off" enterkeyhint="${h}">`;S.rows.push({id:null,dev:''});
+    sheet(`<h2>${TL('Weiteres Gerät für','Another machine for')} <span translate="no">${TL('„','“')}${esc(S.name)}${TL('“','”')}</span></h2>${f(n,TL('Neues Gerät','New machine'),'',S.fam?'done':'next')}${S.fam?'':f(0,TL('Bisheriges Gerät','Current machine'),S.rows[0].dev,'done')}<div class="list" style="margin-top:14px"><button class="btn big" data-a="devsave">${TL('Hinzufügen','Add')}</button><button class="btn2 big" data-a="close">Abbrechen</button></div>`,{da:{S,n,i,p,was:it.pick||null,sid:s.id}});$('#dv'+n).focus()},
+  devsave:()=>{const c=sheetCtx?.da,s=c&&items[c.sid],it=s&&s.items[c.i];if(!it||(it.pick||null)!==c.was)return;const S=c.S;sheetEl.querySelectorAll('[data-f=famd]').forEach(x=>{S.rows[+x.dataset.k].dev=xNorm(x.value)});
     if(!S.rows[c.n].dev){$('#dv'+c.n).focus();toast(TL('Gib dem neuen Gerät einen Namen.','Give the new machine a name.'));return}
     if(!famCheck(S))return;closeSheet();devAt=Date.now();famApply(S);const id=S.rows[c.n].nid,un=undoFn;
     if(it.cfg&&it.cfg[c.p])it.cfg[id]=clone(it.cfg[c.p]);it.opts.push(id);it.pick=id;makeSets(it,id);put(s);
     /* undo takes the machine out of this workout as well, but never sets that were entered on it */
-    if(un)undoFn=()=>{if((items[c.sid]?.items||[]).some(x=>(x.sets?.[id]||[]).some(y=>y.d||y.r>0||hasInput(y)))){toast(TL('Am neuen Gerät sind schon Sätze eingetragen.','The new machine already has sets.'));return}const o=items[c.sid]?.items.find(x=>x.opts&&x.opts.includes(id));if(o){o.opts=o.opts.filter(x=>x!==id);delete o.sets[id];if(o.cfg)delete o.cfg[id];if(o.pick===id){o.pick=c.p;makeSets(o,c.p)}}un()};
+    if(un)undoFn=()=>{if((items[c.sid]?.items||[]).some(x=>(x.sets?.[id]||[]).some(y=>y.d||y.r>0||hasInput(y)))){toast(TL('Am neuen Gerät sind schon Sätze eingetragen.','The new machine already has sets.'));return}const o=items[c.sid]?.items.find(x=>x.opts&&x.opts.includes(id));if(o){o.opts=o.opts.filter(x=>x!==id);delete o.sets[id];if(o.cfg)delete o.cfg[id];if(o.pick===id){o.pick=c.was;if(c.was)makeSets(o,c.was)}}un()};
     render()},
-  swapm:b=>{const {s,it,i}=ctx(b);if(!s)return;const p=it.pick;
-    sheet(`<h2>Übung tauschen</h2>${(it.sets[p]||[]).some(x=>x.d)?`<p class="small mut" style="margin:-4px 0 12px">Eingetragene Sätze bleiben gespeichert.</p>`:''}<div class="grp">${withDevs(it.opts).map(id=>{const l=lastOf(id,s.id),d=devs(id).length;return`<button class="gr${id===p?' on':''}" data-a="swpick" data-id="${esc(id)}" aria-pressed="${id===p}"><span class="grow">${d?`<span translate="no">${esc(uName(id))}</span>`:esc(exName(id))}${l||d?`<span class="gs">${d?`<span translate="no">${esc(items[id].dev)}</span>`:''}${l?(d?' · ':'')+TL('zuletzt','last:')+' '+dshort(l.s.start):''}</span>`:''}</span><span class="ck">✓</span></button>`}).join('')}<button class="gr" data-a="swpick" data-id=""><span class="grow mut">+ Andere Übung</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
+  swapm:b=>{const {s,it,i}=ctx(b),p=it&&it.pick;if(!s||!p)return;
+    sheet(`<h2>Übung tauschen</h2>${(it.sets[p]||[]).some(x=>x.d)?`<p class="small mut" style="margin:-4px 0 12px">Eingetragene Sätze bleiben gespeichert.</p>`:''}${exChoice(s,it,1)}<button class="btn2 big" data-a="close">Fertig</button>`,{mi:i,mp:p})},
   swpick:b=>{const c=sheetCtx||{},id=b.dataset.id;closeSheet();if(!id)return actOn(c.mi,'addopt');if(id!==c.mp)actOn(c.mi,'pick',id)},
   iop:b=>{const c=sheetCtx||{},op=b.dataset.op;closeSheet();actOn(c.mi,op,c.mp)},
   smenu:()=>{const s=cur();if(!s)return;if(s.end){if(s.items.length>1)ordSheet();return}sheet(`<h2>${esc(s.name)}</h2><div class="grp"><button class="gr" data-a="sop" data-op="timer"><span class="grow">${TL('Pause starten','Start rest')}</span></button>${s.items.length>1?'<button class="gr" data-a="sop" data-op="iorder"><span class="grow">Reihenfolge ändern</span></button>':''}</div><div class="grp"><button class="gr dz" data-a="sop" data-op="discard"><span class="grow">Training verwerfen</span></button></div><button class="btn2 big" data-a="close">Fertig</button>`)},
@@ -3428,7 +3435,7 @@ app.addEventListener('focusin',e=>{const t=e.target;if(!/^(INPUT|TEXTAREA)$/.tes
 /* das Dokument selbst scrollt nie: was iOS beim Tippen verschiebt, nach der Tastatur zurücksetzen */
 {const fix=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(scrollY||scrollX||document.documentElement.scrollTop||document.body.scrollTop)scrollTo(0,0)};document.addEventListener('focusout',()=>{setTimeout(fix,60);setTimeout(fix,400)});addEventListener('scroll',()=>{clearTimeout(fix.t);fix.t=setTimeout(fix,150)},{passive:true});window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,120));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,60)})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){unlockAudio();tick()}});
-function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;if(Date.now()-flowAt<250&&(b.closest('.fl')||b.closest('.first')))return;/* second tap of a double tap */if(Date.now()-devAt<350)return;/* the second tap on "Add" must not hit the workout behind the sheet */unlockAudio();const f=act[b.dataset.a];if(f)f(b,e)}
+function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;if(Date.now()-flowAt<250&&(b.closest('.fl')||b.closest('.first')))return;/* second tap of a double tap */if(Date.now()-devAt<350)return;/* the second tap on "Add" must not hit the workout behind the sheet */unlockAudio();const f=act[b.dataset.a];if(f)f(b,e);if(/^(swpick|devadd|exsheet|swapm|iop|addopt)$/.test(b.dataset.a))devAt=Date.now()}
 [app,sheetEl,toastEl,timerEl,$('.top')].forEach(el=>el.addEventListener('click',onClick));
 
 /* change the sets of a slot. Untouched defaults of time exercises are written out first, so they don't come back */
