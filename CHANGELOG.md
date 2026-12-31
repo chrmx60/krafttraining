@@ -6,6 +6,15 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.28] – 2026-12-31
+No more jumping while you type. Your data is unchanged.
+### Changed
+- “Do this next” takes you to the exercise at once instead of scrolling there, so no field moves away under your finger.
+### Fixed
+- After tapping a field and typing, the workout could jump somewhere else. The app now takes into account how far iOS has already moved the page for the keyboard, corrects at most once, and never after you have started typing.
+- The top of the header was blurred in the installed app on iOS 26. A permanent invisible strip now tells iOS to keep that area sharp.
+- A workout started from a scrolled home screen begins at its top.
+
 ## [1.0.0-alpha.27] – 2026-12-31
 In a workout, everything about an exercise starts with a tap on it. Your data is unchanged.
 ### Changed
