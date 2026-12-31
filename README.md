@@ -5,7 +5,7 @@
 **Use it now:** https://chrmx60.github.io/krafttraining/ (open in Safari on iPhone, then *Add to Home Screen*)
 
 <p>
-<img src="docs/screenshots/en-0-home.png" width="200" alt="Home: your plan, the next training day is ticked">
+<img src="docs/screenshots/en-0-home.png" width="200" alt="Home: your plan, the next training day is selected">
 <img src="docs/screenshots/en-1-blocks.png" width="200" alt="Pick the exercise that is free today">
 <img src="docs/screenshots/en-2-training.png" width="200" alt="Logging sets with last session's values">
 <img src="docs/screenshots/en-3-progress.png" width="200" alt="Progress chart and history">

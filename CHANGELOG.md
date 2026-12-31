@@ -6,7 +6,7 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
-## [1.0.0-alpha.26] – 2026-12-31
+## [1.0.0-alpha.27] – 2026-12-31
 In a workout, everything about an exercise starts with a tap on it. Your data is unchanged.
 ### Changed
 - The sheet behind the exercise name and the one behind the swap arrows show the same choice: the machines of the exercise with “+ Machine”, and the other exercises with “+ Another exercise”.
@@ -14,6 +14,14 @@ In a workout, everything about an exercise starts with a tap on it. Your data is
 - “+ Machine” is no longer behind the three dots.
 ### Fixed
 - A quick double tap no longer hits what lies behind a sheet that just opened or closed.
+
+## [1.0.0-alpha.26] – 2026-12-31
+A calmer home screen. Your data is unchanged.
+### Changed
+- The home screen has no boxes, ticks or icons any more: plan name, start button, training days as plain text. The selected day is black and bold, the others are grey.
+- The start button is above the days, so it always stays in the same place.
+- Every day shows how long ago you trained it, for example “3 days ago”.
+- Tap a day to select it, tap the selected day to see its blocks.
 
 ## [1.0.0-alpha.25] – 2026-12-30
 A new machine can be added right in the workout. Your data is unchanged.
