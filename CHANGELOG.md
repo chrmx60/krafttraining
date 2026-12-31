@@ -6,6 +6,12 @@ The first public test version is `1.0.0-alpha.1`.
 
 Older versions were numbered v1 to v19 internally; they are listed here with their new numbers.
 
+## [1.0.0-alpha.29] – 2026-12-31
+Long exercise names break with a hyphen. Your data is unchanged.
+### Fixed
+- A long word that does not fit on one line now breaks between its parts, with a hyphen, for example “Kurzhantelschulter-drücken”. Before, it could break after any letter and without a hyphen.
+- This works everywhere in the app, for German and English names in both languages. Words that fit are left alone, and the names you saved are not touched.
+
 ## [1.0.0-alpha.28] – 2026-12-31
 No more jumping while you type. Your data is unchanged.
 ### Changed
